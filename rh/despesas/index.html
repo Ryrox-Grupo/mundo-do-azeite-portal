@@ -289,6 +289,8 @@ select.campo-t{appearance:auto}
 .balcao b{display:block;font:700 26px var(--ft);margin:10px 0}.balcao .nifg{font:700 46px var(--ft);letter-spacing:.04em;color:#0f1e36;margin:8px 0}.balcao span{font-size:16px;color:var(--txt)}
 .nav-b button{font-size:10.5px}
 .opc.pess{display:flex;align-items:center;gap:12px}.opc.pess .av{width:40px;height:40px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px var(--f);flex:none}
+.tot-l{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 0;font-weight:600}.tot-l b{font:700 26px var(--ft)}
+label.btn{display:block}
 .pedc{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pedc summary{list-style:none;cursor:pointer}.pedc summary::-webkit-details-marker{display:none}
 .pedc summary b{display:block;margin-top:5px;font-size:15px}.pedc summary small{display:block;color:var(--mudo);font-size:13px;margin-top:2px}.pedc summary small b{display:inline;margin:0;font-size:13px;color:var(--txt)}
@@ -321,7 +323,7 @@ select.campo-t{appearance:auto}
     </div>
   </section>
 </main>
-<footer>Versão 0.7 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.8 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -464,7 +466,7 @@ function login(){const n=norm(document.getElementById('lNome').value),c=document
 function acimaAut(x){if(!x.dest||x.dest.tipo!=='aut')return false;const p=E.pedidos.find(p=>p.id===x.dest.ref);return p&&saldoCod(p)<0}
 function cartaoDesp(x,modo){const [et,cl]=EST[x.estado];
   return `<div class="desp">${x.foto?`<img src="${x.foto}" onclick="verFoto(this.src)">`:`<span style="width:48px;height:48px;border-radius:8px;background:#eef0ee;display:flex;align-items:center;justify-content:center;color:#8a97ab;flex:none">${navIc('lista')}</span>`}
-    <div class="m"><b>${esc(x.tipo==='geral'?x.cat:'Compra')}${x.forn?' · '+esc(x.forn):''}</b><small>${dd(x.data)} · ${esc(destTxt(x))}</small>${x.maq?`<small>Máquina/viatura: ${esc(x.maq)}</small>`:''}<small>${esc(x.desc)}</small>
+    <div class="m"><b>${esc(x.tipo==='geral'?x.cat:'Compra')}${x.forn?' · '+esc(x.forn):''}</b><small>${dd(x.data)} · ${x.lote?'<b>'+x.lote+'</b> · ':''}${esc(destTxt(x))}</small>${x.maq?`<small>Máquina/viatura: ${esc(x.maq)}</small>`:''}<small>${esc(x.desc)}</small>
     <small>${PAG[x.pag]}${x.emp?' · '+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim()):''}${modo==='esc'?' · '+esc(nomeOp(x.opId)):''}</small>${acimaAut(x)?`<small class="dif">Acima do autorizado</small>`:''}</div>
     <div class="v">${eur(x.valor)}<br><span class="vb ${cl}">${et}</span></div></div>`}
 function ecraLista(){const l=E.despesas.filter(x=>x.opId===E.opId).sort((a,b)=>b.criada.localeCompare(a.criada));
@@ -494,6 +496,7 @@ const ICN={
   'Portagens':'<path d="M5 21L9 3M19 21L15 3M12 6v2M12 11v2M12 16v2"/>',
   'Combustível':'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
   'Alojamento':'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+  viagem:'<path d="M3 17h18M5 17l1.5-6h11L19 17M7 11l1-4h8l1 4"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
   ordem:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M15.5 11.5l1.5 1.5 3-3"/>',
   'Outras':'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   revolut:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
@@ -505,22 +508,22 @@ const PAG2=[['revolut','Cartão Revolut'],['credito','A crédito'],['proprio','D
 function nv(){return V.n=V.n||{emp:empresasDe(E.opId).length===1?empresasDe(E.opId)[0]:'',lido:{},nif:'',doc:'',iva:'',nifCli:null,p:0,tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
 function rer(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
 function nLer(){const n=nv();['desc','valor','forn','com','maq','nif','doc','iva','data'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value})}
-function passos(n){return n.tipo==='geral'?['tipo','cat','dest','foto','valor','pag','fim']:['tipo','dest','foto','valor','pag','fim']}
+function passos(n){if(n.tipo==='viagem')return ['tipo','dest','lote'];return n.tipo==='geral'?['tipo','cat','dest','foto','valor','pag','fim']:['tipo','dest','foto','valor','pag','fim']}
 function ir(d){nLer();const n=nv();n.p=Math.max(0,Math.min(passos(n).length-1,n.p+d));V.tentou=false;telApp()}
 function esc_(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref='';n.cat=''}if(k==='dt'){n.ref='';return telApp()}ir(1)}
-function numeros(){const mk=marcaAtual(),g=nv().tipo==='geral';return [...TEC.map(t=>({id:t.id,dt:'tec',t:t.tit})),...OBRAS.filter(o=>mk==='grupo'||o.marca===mk).map(o=>({id:o.id,dt:'obra',t:o.tit})),...(g?[]:meusCodigos().map(p=>({id:p.id,dt:'aut',t:p.motivo})))]}
+function numeros(){const mk=marcaAtual(),g=nv().tipo!=='compra';return [...TEC.map(t=>({id:t.id,dt:'tec',t:t.tit})),...OBRAS.filter(o=>mk==='grupo'||o.marca===mk).map(o=>({id:o.id,dt:'obra',t:o.tit})),...(g?[]:meusCodigos().map(p=>({id:p.id,dt:'aut',t:p.motivo})))]}
 function porNumero(inp){const v=norm(inp.value).replace(/\s/g,'').toUpperCase(),n=nv(),m=document.getElementById('numMsg');if(!v){m.textContent='';return}
   const l=numeros(),x=l.find(o=>o.id===v)||(/^\d+$/.test(v)?l.filter(o=>o.id.replace(/\D/g,'').replace(/^0+/,'')===v.replace(/^0+/,'')):[]).find(()=>1);
   if(x){n.dt=x.dt;n.ref=x.id;m.innerHTML='';ir(1)}else{const ped=E.pedidos.find(p=>p.id===v&&p.opId===E.opId);m.textContent=ped&&ped.estado==='pedido'?'Este código ainda não foi autorizado.':ped?'Este código já não tem saldo ou foi recusado.':'Número não encontrado.'}}
 const tile=(k,v,t,ic,on)=>`<button class="tile ${on?'on':''}" onclick="esc_('${k}','${v}')">${SV_(ICN[ic||v])}<span>${t}</span></button>`;
-function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(!String(n.desc).trim())F.push('em que gastou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return n.tipo==='geral'?'Indique a obra, a Técnica ou quem lhe deu a ordem.':'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
+function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(n.tipo==='compra'&&!String(n.desc).trim())F.push('o que comprou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return n.tipo!=='compra'?'Indique a obra, a Técnica ou quem lhe deu a ordem.':'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
 function seguinte(){nLer();const n=nv(),s=passos(n)[n.p],f=faltaPasso(n,s);if(f){V.tentou=f;return telApp()}ir(1)}
 function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusCodigos();
   const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
   let h=`<div class="passos">${P.map((_,i)=>`<i class="${i<=n.p?'on':''}"></i>`).join('')}</div>`,pe='';
   const voltar=n.p?`<button class="voltar" onclick="ir(-1)">‹ Voltar</button>`:`<button class="voltar" onclick="V={ecra:'inicio'};telApp()">‹ Cancelar</button>`;
-  if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, alojamento, outra','geral',n.tipo==='geral')}</div>`;
-  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="${n.tipo==='geral'?'Obra ou Técnica':'Obra, Técnica ou código'}" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${(n.tipo==='geral'?[['tec','Técnica'],['obra','Obra'],['ordem','Ordem de serviço']]:[['tec','Técnica'],['obra','Obra'],['aut','Código']]).map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
+  if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, alojamento, outra','geral',n.tipo==='geral')}${tile('tipo','viagem','Várias despesas de uma vez<small>Uma viagem: junta os talões todos e envia</small>','viagem',n.tipo==='viagem')}</div>`;
+  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="${n.tipo!=='compra'?'Obra ou Técnica':'Obra, Técnica ou código'}" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${(n.tipo!=='compra'?[['tec','Técnica'],['obra','Obra'],['ordem','Ordem de serviço']]:[['tec','Técnica'],['obra','Obra'],['aut','Código']]).map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
     if(n.dt==='ordem')h+=`<p class="mudo" style="text-align:center;margin:2px 0 8px">Quem lhe deu a ordem? A despesa vai a essa pessoa para confirmar.</p>`+autorizadores().map(o=>botaoPessoa(o,n.ref===o.id,`esc_('ref','${o.id}')`)).join('');
     const op=(id,t,sub)=>`<button class="opc ${n.ref===id?'on':''}" onclick="esc_('ref','${id}')"><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
     if(n.dt==='tec')h+=TEC.map(t=>op(t.id,t.tit,t.id+(t.maq?' · '+t.maq:''))).join('');
@@ -533,10 +536,23 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
     h+=`<h2 class="perg">Quanto foi?</h2>${estadoLeitura(n)}
     <div class="valor-g"><input id="n_valor" inputmode="decimal" placeholder="0,00" value="${esc(n.valor)}"><span>€</span></div>
     ${lb('forn','Fornecedor / loja')}<input class="campo" id="n_forn" value="${esc(n.forn)}" placeholder="ex.: Agriloja">
-    ${lb('desc','Em que gastou')}<input class="campo" id="n_desc" value="${esc(n.desc)}" placeholder="ex.: 2 filtros de óleo">
+    ${n.tipo==='compra'?`${lb('desc','O que comprou')}<input class="campo" id="n_desc" value="${esc(n.desc)}" placeholder="ex.: 2 filtros de óleo">`:''}
     ${n.cat==='Representação'?`<input class="campo" id="n_com" placeholder="Com quem" value="${esc(n.com)}">`:''}
     ${emps.length>1?`<label class="cmp2">Fatura em nome de</label><div class="seg" style="margin-bottom:10px">${emps.map(id=>`<button class="${n.emp===id?'on':''}" onclick="nLer();nv().emp='${id}';rer()">${esc(EMP(id).nome.split(/[,-]/)[0].trim())}</button>`).join('')}</div>`:''}`;pe='seg'}
   if(s==='pag')h+=`<h2 class="perg">Como pagou?</h2><div class="tiles um">${PAG2.map(([v,t])=>tile('pag',v,t+(v==='revolut'?`<small>Saldo ${eur(saldoRevolut(E.opId))}</small>`:v==='proprio'?'<small>A empresa devolve-lhe</small>':'<small>Fica em dívida ao fornecedor</small>'),v,n.pag===v)).join('')}</div>`;
+  if(s==='lote'){n.itens=n.itens||[];const I=n.itens,ed=n.ed!=null?I[n.ed]:null;
+    if(ed){const L=ed.lido||{};h+=`<h2 class="perg">Talão ${n.ed+1}</h2><div class="resumo" style="align-items:center"><img src="${ed.foto}" onclick="verFoto(this.src)"><div>${estadoLeitura(ed)}</div></div>
+      <label class="cmp2">Que despesa</label><div class="seg" style="margin-bottom:10px">${CATS2.map(([v,t])=>`<button class="${ed.cat===v?'on':''}" onclick="lLer();lote().cat='${v}';rer()">${t}</button>`).join('')}</div>
+      <div class="valor-g"><input id="l_valor" inputmode="decimal" placeholder="0,00" value="${esc(ed.valor)}"><span>€</span></div>
+      <label class="cmp2">Fornecedor / loja${L.forn?' <span class="lido">lido</span>':''}</label><input class="campo" id="l_forn" value="${esc(ed.forn)}">
+      <label class="cmp2">Como pagou</label><div class="seg" style="margin-bottom:6px">${PAG2.map(([v,t])=>`<button class="${ed.pag===v?'on':''}" onclick="lLer();lote().pag='${v}';rer()">${t}</button>`).join('')}</div>
+      ${V.tentou?`<p class="erro" style="text-align:center">${V.tentou}</p>`:''}
+      <button class="btn p g" onclick="guardarItem()">Guardar talão</button><button class="voltar" onclick="apagarItem()">Apagar este talão</button>`;return h}
+    const tot=I.reduce((a,x)=>a+(parseFloat(String(x.valor).replace(',','.'))||0),0);
+    h+=`<h2 class="perg">Talões da viagem</h2><p class="mudo" style="text-align:center;margin:-8px 0 10px">${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}</p>`+
+      I.map((x,i)=>`<div class="desp" onclick="nv().ed=${i};V.tentou=false;telApp()" style="cursor:pointer"><img src="${x.foto}"><div class="m"><b>${esc(x.cat||'—')}${x.forn?' · '+esc(x.forn):''}</b><small>${(PAG2.find(p=>p[0]===x.pag)||[,''])[1]}</small></div><div class="v">${eur(parseFloat(String(x.valor).replace(',','.')))}</div></div>`).join('')+
+      `<label class="btn s g" style="text-align:center;border:2px dashed var(--marca);color:var(--marca)">+ Juntar talão<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],novoItem,1200)"></label>
+      ${I.length?`<div class="tot-l"><span>${I.length} talão(ões)</span><b>${eur(tot)}</b></div><button class="btn p g" onclick="enviarLote()">Enviar tudo</button>`:'<p class="mudo" style="text-align:center">Tire a fotografia de cada talão. Pode juntar quantos quiser.</p>'}`;return h+voltar}
   if(s==='fim'){h+=`<h2 class="perg">Confirme e envie</h2><div class="resumo">${n.foto?`<img src="${n.foto}" onclick="verFoto(this.src)">`:''}
       <div><b class="vv">${eur(parseFloat(String(n.valor).replace(',','.')))}</b><span>${esc(n.desc)}</span>
       <small>${n.tipo==='geral'?esc(n.cat)+' · ':''}${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}${n.maq?' · '+esc(n.maq):''}</small><small>${(PAG2.find(x=>x[0]===n.pag)||[,''])[1]}</small></div></div>${(n.leit||{}).estado==='feito'&&(n.leit.faltam||[]).length?`<div class="aviso-a">Ao talão falta: ${n.leit.faltam.join(', ')}.</div>`:''}`;pe='env';
@@ -545,12 +561,31 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
   if(V.tentou&&typeof V.tentou==='string')h+=`<p class="erro" style="text-align:center">${V.tentou}</p>`;
   const rod=pe==='seg'?`<button class="btn p g" onclick="seguinte()">Seguinte</button>`:pe==='env'?`<button class="btn p g" onclick="enviar()">Enviar despesa</button>`:'';
   return h+rod+voltar}
+const lote=()=>{const n=nv();return n.itens[n.ed]};
+function lLer(){const x=lote();if(!x)return;const v=document.getElementById('l_valor'),f=document.getElementById('l_forn');if(v)x.valor=v.value;if(f)x.forn=f.value}
+function novoItem(u){const n=nv(),x={foto:u,cat:'',valor:'',forn:'',pag:n.ultPag||null,lido:{}};n.itens.push(x);n.ed=n.itens.length-1;V.tentou=false;telApp();lerItem(u,x)}
+async function lerItem(u,x){const meu=x.leit={estado:'lendo'};const r=await lerDados(u);if(x.leit!==meu)return;
+  const aqui=V.ecra==='nova'&&lote()===x;if(aqui)lLer();
+  if(!r||r.d.legivel===false)meu.estado='falhou';else{const d=r.d;if(!String(x.valor).trim()&&d.total!=null){x.valor=String(d.total).replace('.',',');x.lido.valor=1}
+    if(!String(x.forn).trim()&&d.fornecedor){x.forn=d.fornecedor;x.lido.forn=1}x.ler=d;meu.estado='feito';meu.faltam=faltamNoTalao(d)}
+  if(aqui)rer()}
+function guardarItem(){lLer();const x=lote(),F=[];if(!x.cat)F.push('que despesa');if(!(parseFloat(String(x.valor).replace(',','.'))>0))F.push('o valor');if(!String(x.forn).trim())F.push('o fornecedor');if(!x.pag)F.push('como pagou');
+  if(F.length){V.tentou='Falta: '+F.join(', ')+'.';return rer()}nv().ultPag=x.pag;nv().ed=null;V.tentou=false;telApp()}
+function apagarItem(){const n=nv();n.itens.splice(n.ed,1);n.ed=null;V.tentou=false;telApp()}
+function enviarLote(){const n=nv();if(n.itens.some(x=>!x.cat||!(parseFloat(String(x.valor).replace(',','.'))>0)||!String(x.forn).trim()||!x.pag)){V.tentou=false;n.ed=n.itens.findIndex(x=>!x.cat||!(parseFloat(String(x.valor).replace(',','.'))>0)||!String(x.forn).trim()||!x.pag);V.tentou='Complete este talão.';return telApp()}
+  E.n.via=(E.n.via||0)+1;const lt=num('VIA',E.n.via),t=agora(),ids=[];
+  n.itens.forEach(it=>{E.n.dsp++;const d=it.ler||{};const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:t,data:d.data||agora().slice(0,10),tipo:'geral',cat:it.cat,lote:lt,dest:{tipo:n.dt,ref:n.ref},maq:'',desc:it.cat,foto:it.foto,
+    valor:Math.round(parseFloat(String(it.valor).replace(',','.'))*100)/100,forn:String(it.forn).trim(),nif:(d.nif_fornecedor||''),doc:(d.numero_documento||''),emp:n.emp||empresasDe(E.opId)[0]||'',faltam:(it.leit||{}).faltam||null,nifCli:d.nif_cliente||null,pag:it.pag,estado:'enviada',hist:[]};
+    if(n.dt==='ordem')x.ordem={por:n.ref,estado:'pedida',hist:[{acao:'pedida',por:E.opId,em:t}]};E.despesas.push(x);ids.push(x.id)});
+  V={ecra:'feito',id:ids[0],lote:lt,n_:ids.length};gravar()}
 function enviar(){const n=nv();E.n.dsp++;
   const dt=n.dt;
-  const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),nif:String(n.nif).trim(),doc:String(n.doc).trim(),iva:parseFloat(String(n.iva).replace(',','.'))||null,emp:n.emp,faltam:(n.leit||{}).faltam||null,nifCli:n.nifCli||null,leitura:n.leitura||null,pag:n.pag,estado:'enviada',hist:[]};
+  const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:(n.desc.trim()||(n.tipo==='geral'?n.cat:'')),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),nif:String(n.nif).trim(),doc:String(n.doc).trim(),iva:parseFloat(String(n.iva).replace(',','.'))||null,emp:n.emp,faltam:(n.leit||{}).faltam||null,nifCli:n.nifCli||null,leitura:n.leitura||null,pag:n.pag,estado:'enviada',hist:[]};
   if(dt==='ordem'){const t=agora();x.ordem={por:n.ref,estado:'pedida',hist:[{acao:'pedida',por:E.opId,em:t}]}}
   E.despesas.push(x);V={ecra:'feito',id:x.id};gravar()}
 function ecraFeito(){const x=E.despesas.find(d=>d.id===V.id);
+  if(V.lote){const l=E.despesas.filter(d=>d.lote===V.lote);return `<div class="feito-g"><span>✓</span><h2 class="perg">Viagem enviada</h2><p class="mudo">${V.lote} · ${l.length} talões · ${eur(l.reduce((a,d)=>a+d.valor,0))}</p></div>
+    <button class="btn p g" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s g" onclick="V={ecra:'inicio'};telApp()">Terminar</button>`}
   return `<div class="feito-g"><span>✓</span><h2 class="perg">Despesa enviada</h2><p class="mudo">${x.id} · ${eur(x.valor)}</p></div>
     <button class="btn p g" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s g" onclick="V={ecra:'inicio'};telApp()">Terminar</button>`}
 function ecraPedir(){V.pp=V.pp||{para:null};const pp=V.pp;
@@ -569,8 +604,9 @@ function pedir(){lerPP();const pp=V.pp,m=(pp.mot||'').trim(),v=parseFloat(String
   V={ecra:'inicio',sep:'pedidos'};gravar()}
 function ecraAut(){const l=pedidosParaMim(),ords=ordensParaMim(),feitos=E.pedidos.filter(p=>p.por===E.opId).sort((a,b)=>b.em.localeCompare(a.em)).slice(0,8);
   let h=`<h2 class="perg">Autorizações</h2>`;
-  if(ords.length)h+=`<div class="sec-t">Ordens de serviço a confirmar</div>`+ords.map(x=>`<div class="cart">${cartaoDesp(x)}<p class="mudo" style="margin:0 0 6px">${esc(nomeOp(x.opId))} diz que foi por ordem sua.</p>
-      <input class="campo" id="on_${x.id}" placeholder="Nota (obrigatória para recusar)"><div class="sim"><button class="btn p g" onclick="ordem('${x.id}',true)">Confirmar</button><button class="btn v g" onclick="ordem('${x.id}',false)">Não dei</button></div></div>`).join('');
+  const grupos=[];ords.forEach(x=>{const g=x.lote&&grupos.find(g=>g.lote===x.lote);g?g.l.push(x):grupos.push({lote:x.lote,l:[x]})});
+  if(ords.length)h+=`<div class="sec-t">Ordens de serviço a confirmar</div>`+grupos.map(({lote,l})=>{const x=l[0];return `<div class="cart">${lote?`<b>Viagem ${lote}</b> · ${l.length} talões · ${eur(l.reduce((a,d)=>a+d.valor,0))}`:''}${l.map(d=>cartaoDesp(d)).join('')}<p class="mudo" style="margin:0 0 6px">${esc(nomeOp(x.opId))} diz que foi por ordem sua.</p>
+      <input class="campo" id="on_${x.id}" placeholder="Nota (obrigatória para recusar)"><div class="sim"><button class="btn p g" onclick="ordem('${x.id}',true)">Confirmar</button><button class="btn v g" onclick="ordem('${x.id}',false)">Não dei</button></div></div>`}).join('');
   h+=`<div class="sec-t">Pedidos de código</div>`;
   h+=l.length?l.map(p=>`<div class="cart"><b>${esc(nomeOp(p.opId))}</b> <small class="mudo">· ${hora(p.criado)}</small><p style="margin:6px 0 2px;font-size:16px">${esc(p.motivo)}</p>
     <label class="cmp">Valor que autoriza</label><div class="valor-g" style="margin:0 0 6px"><input id="av_${p.id}" inputmode="decimal" value="${p.valor?String(p.valor).replace('.',','):''}" placeholder="0,00"><span>€</span></div>
@@ -580,7 +616,7 @@ function ecraAut(){const l=pedidosParaMim(),ords=ordensParaMim(),feitos=E.pedido
   return h}
 function ordem(id,sim){const x=E.despesas.find(d=>d.id===id),e=document.getElementById('on_'+id),nota=(e&&e.value||'').trim();
   if(!sim&&!nota){e.placeholder='Escreva porque não confirma';e.focus();return}if(x.dest.ref!==E.opId)return;
-  const t=agora();x.ordem.estado=sim?'confirmada':'recusada';x.ordem.em=t;x.ordem.hist.push({acao:x.ordem.estado,por:E.opId,em:t,nota});if(!sim)x.estado='recusada';gravar()}
+  const t=agora();(x.lote?E.despesas.filter(d=>d.lote===x.lote&&d.ordem&&d.ordem.estado==='pedida'):[x]).forEach(d=>{d.ordem.estado=sim?'confirmada':'recusada';d.ordem.em=t;d.ordem.hist.push({acao:d.ordem.estado,por:E.opId,em:t,nota});if(!sim)d.estado='recusada'});gravar()}
 function autorizar(id,sim){const p=E.pedidos.find(x=>x.id===id),nota=((document.getElementById('an_'+id)||{}).value||'').trim(),v=parseFloat(((document.getElementById('av_'+id)||{}).value||'').replace(',','.'));
   if(!sim&&!nota){document.getElementById('an_'+id).placeholder='Escreva porque recusa';document.getElementById('an_'+id).focus();return}
   if(sim&&!(v>0)){document.getElementById('av_'+id).focus();return}
@@ -610,10 +646,10 @@ function estadoLeitura(n){const r=n.leit||{};
   if(r.estado==='feito'){const fl=r.faltam||[];return fl.length?`<div class="aviso-a">Ao talão falta: ${fl.join(', ')}. Peça uma fatura completa da próxima vez.</div>`:`<div class="ok-v" style="text-align:center">Talão com todos os elementos ✓</div>`}
   if(r.estado==='falhou')return `<div class="aviso-a" style="text-align:center">Não consegui ler o talão. Escreva o valor e o fornecedor.</div>`;return ''}
 const comTempo=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
-async function lerTalao(u){const n=nv(),meu=n.leit={estado:'lendo'};let d=null;
-  try{const r=await comTempo(fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:'image/jpeg'})}),15000);
-    const j=await r.json();if(j.ok){d=j.dados;n.leitura='claude'}}catch(e){}
-  if(!d){try{d=await comTempo(ocrTelemovel(u),25000);n.leitura='telemovel'}catch(e){d=null}}
+async function lerDados(u){try{const r=await comTempo(fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:'image/jpeg'})}),15000);
+    const j=await r.json();if(j.ok)return {d:j.dados,via:'claude'}}catch(e){}
+  try{return {d:await comTempo(ocrTelemovel(u),25000),via:'telemovel'}}catch(e){return null}}
+async function lerTalao(u){const n=nv(),meu=n.leit={estado:'lendo'};const r=await lerDados(u);const d=r&&r.d;if(r)n.leitura=r.via;
   if(n.leit!==meu)return; // tirou outra fotografia entretanto
   const aqui=V.ecra==='nova'&&V.n===n;if(aqui)nLer(); // guardar primeiro o que ele já escreveu
   if(!d||d.legivel===false){meu.estado='falhou'}else{aplicarLeitura(n,d);meu.estado='feito';meu.faltam=faltamNoTalao(d)}
