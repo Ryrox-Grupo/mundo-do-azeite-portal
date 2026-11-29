@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f1e36"/>
+  <circle cx="256" cy="206" r="122" fill="none" stroke="#008bd2" stroke-width="32"/>
+  <g fill="none" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M206 276V150a14 14 0 0 1 14-14h52a14 14 0 0 1 14 14v126" stroke="#ffffff" stroke-width="20"/>
+    <rect x="222" y="158" width="48" height="34" rx="5" stroke="#3fb4ef" stroke-width="14"/>
+    <path d="M286 190h16a12 12 0 0 1 12 12v40a11 11 0 0 0 22 0v-62l-18-20" stroke="#3fb4ef" stroke-width="14"/>
+    <path d="M192 276h110" stroke="#ffffff" stroke-width="20"/>
+  </g>
+  <text x="256" y="436" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="88" letter-spacing="10" fill="#ffffff">RYROX</text>
+</svg>
