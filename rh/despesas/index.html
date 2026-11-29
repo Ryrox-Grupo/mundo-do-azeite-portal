@@ -258,6 +258,28 @@ select.campo-t{appearance:auto}
 .esc-tabs button.on{background:#0f1e36;color:#fff;border-color:#0f1e36}
 .esc-top{background:#0f1e36}
 .kpi b.az{color:#008bd2}
+.perg{font:700 26px var(--ft);text-align:center;margin:8px 0 16px;color:#0f1e36}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}.tiles.um{grid-template-columns:1fr}.tiles.tres{grid-template-columns:1fr 1fr 1fr}
+.tile{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:112px;border:2px solid var(--linha);background:#fff;border-radius:18px;padding:14px 10px;font:600 16px var(--f);color:var(--txt);cursor:pointer;text-align:center}
+.tiles.um .tile{flex-direction:row;justify-content:flex-start;gap:16px;min-height:84px;padding:14px 18px;text-align:left}
+.tiles.tres .tile{min-height:96px;font-size:15px}
+.tile svg{color:var(--marca);flex:none}.tile small{display:block;font-weight:400;font-size:13px;color:var(--mudo)}
+.tile.on{border-color:var(--marca);background:var(--claro)}
+.tile:active{transform:scale(.98)}
+.opc{display:block;width:100%;text-align:left;border:2px solid var(--linha);background:#fff;border-radius:14px;padding:13px 16px;margin-bottom:8px;font:16px var(--f);cursor:pointer;color:var(--txt)}
+.opc b{display:block}.opc small{color:var(--mudo)}.opc.on{border-color:var(--marca);background:var(--claro)}
+.grande-t{min-height:260px;gap:10px}.grande-t svg{width:64px;height:64px;color:var(--marca)}.grande-t b{font-size:18px}
+.valor-g{display:flex;align-items:center;justify-content:center;gap:6px;margin:0 0 14px}
+.valor-g input{width:70%;border:0;border-bottom:3px solid var(--marca);background:none;font:700 52px var(--ft);text-align:center;padding:4px;outline:none;color:var(--txt)}
+.valor-g span{font:700 40px var(--ft);color:var(--mudo)}
+.mais summary{color:var(--mudo);font-weight:600;font-size:14.5px;margin:4px 0 10px;list-style:none}.mais summary::before{content:'+ '}
+.btn.g{padding:18px;font-size:18px;border-radius:16px}
+.voltar{display:block;margin:14px auto 0;background:none;border:0;color:var(--mudo);font:600 15px var(--f);cursor:pointer;padding:8px 16px}
+.resumo{display:flex;gap:14px;background:#fff;border:1px solid var(--linha);border-radius:16px;padding:14px;margin-bottom:6px}
+.resumo img{width:90px;height:110px;object-fit:cover;border-radius:10px;cursor:pointer;flex:none}
+.resumo div{display:flex;flex-direction:column;gap:4px}.resumo .vv{font:700 34px var(--ft)}.resumo small{color:var(--mudo)}
+.feito-g{text-align:center;padding:30px 0 10px}.feito-g span{display:inline-flex;width:84px;height:84px;border-radius:50%;background:var(--verde);color:#fff;font-size:44px;align-items:center;justify-content:center}
+
 </style>
 </head>
 <body>
@@ -283,7 +305,7 @@ select.campo-t{appearance:auto}
     </div>
   </section>
 </main>
-<footer>Versão 0.1 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.2 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -403,63 +425,79 @@ function ecraLista(){const l=E.despesas.filter(x=>x.opId===E.opId).sort((a,b)=>b
   if(eChefe(E.opId)||eAdmin(E.opId)){const n=pedidosParaMim().length;if(n)h+=`<div class="alerta" style="border-color:var(--aviso)"><b style="color:#7a5a06">${n} pedido(s) de código à espera da sua autorização</b><br><button class="mini" onclick="V={ecra:'aut'};telApp()">Ver pedidos</button></div>`}
   esp.forEach(p=>h+=`<div class="aviso-a">À espera do código da chefia (${esc(p.para==='adm'?'administração':nomeOp(p.para))}) · ${esc(p.motivo)}</div>`);
   cods.forEach(p=>h+=`<div class="ok-v">Código autorizado <span class="cod">${p.id}</span><br><small>${esc(p.motivo)} · por ${esc(nomeOp(p.por))}</small></div>`);
-  h+=`<button class="btn p" onclick="V={ecra:'nova'};telApp()">+ Nova despesa</button><div class="sec-t">As minhas despesas</div>`;
+  h+=`<button class="btn p g" onclick="V={ecra:'nova'};telApp()">+ Nova despesa</button><div class="sec-t">As minhas despesas</div>`;
   return h+(l.length?l.map(x=>cartaoDesp(x)).join(''):'<p class="vazio">Ainda não lançou despesas.</p>')}
-function nv(){return V.n=V.n||{tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
-function nSet(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref=''}if(k==='dt')n.ref='';const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
+// ---------- nova despesa: uma pergunta por ecrã, botões grandes ----------
+const SV_=p=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
+const ICN={
+  compra:'<path d="M3 4h2l2.4 11h10.2L20 7H6.3"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/>',
+  geral:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/>',
+  tec:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>',
+  obra:'<path d="M3 20h18M5 20v-6a7 7 0 0 1 14 0v6"/><path d="M10 8V5h4v3"/>',
+  aut:'<circle cx="8" cy="15" r="4"/><path d="M11 12l8-8M16 7l2 2M14 9l2 2"/>',
+  'Alimentação':'<path d="M7 3v8a2 2 0 0 0 2 2v8M5 3v5M9 3v5M17 3c-2 2-2 6 0 8v10"/>',
+  'Representação':'<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 13h18"/>',
+  'Portagens':'<path d="M5 21L9 3M19 21L15 3M12 6v2M12 11v2M12 16v2"/>',
+  'Combustível':'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
+  'Alojamento':'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+  'Outras':'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
+  revolut:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
+  credito:'<path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
+  proprio:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5z"/>',
+  foto:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'};
+const CATS2=[['Alimentação','Alimentação'],['Representação','Representação'],['Portagens','Portagens'],['Combustível','Combustível'],['Alojamento','Alojamento'],['Outras','Outras']];
+const PAG2=[['revolut','Cartão Revolut'],['credito','A crédito'],['proprio','Do meu bolso']];
+function nv(){return V.n=V.n||{p:0,tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
 function rer(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
-function nLer(){const n=nv();['desc','valor','forn','data','com'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value});['ref','cat','maq'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value})}
-const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" onclick="nLer();nSet('${k}','${v}')">${t}</button>`).join('')}</div>`;
-const sel=(k,opts,cur,ph)=>`<select class="campo-t" id="n_${k}" onchange="nLer();rer()"><option value="">${ph}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
-function faltas(n){const f=[];if(!n.tipo)f.push('o tipo de despesa');
-  if(n.tipo==='compra'&&!n.ref)f.push(n.dt==='aut'?'um código da chefia':'a obra ou o serviço da Técnica');
-  if(n.tipo==='geral'&&!n.cat)f.push('a categoria');
-  if(!String(n.desc).trim())f.push('a descrição');if(!n.foto)f.push('a fotografia do talão ou fatura');
-  if(!(parseFloat(String(n.valor).replace(',','.'))>0))f.push('o valor');if(!n.pag)f.push('como pagou');return f}
-function ecraNova(){const n=nv(),mk=marcaAtual(),cods=meusCodigos();
+function nLer(){const n=nv();['desc','valor','forn','com','maq'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value})}
+function passos(n){return ['tipo',n.tipo==='geral'?'cat':'dest','foto','valor','pag','fim']}
+function ir(d){nLer();const n=nv();n.p=Math.max(0,Math.min(passos(n).length-1,n.p+d));V.tentou=false;telApp()}
+function esc_(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref='';n.cat=''}if(k==='dt'){n.ref='';return telApp()}ir(1)}
+const tile=(k,v,t,ic,on)=>`<button class="tile ${on?'on':''}" onclick="esc_('${k}','${v}')">${SV_(ICN[ic||v])}<span>${t}</span></button>`;
+function faltaPasso(n,s){if(s==='valor')return !(parseFloat(String(n.valor).replace(',','.'))>0)?'Escreva o valor.':!String(n.desc).trim()?'Diga em poucas palavras o que foi.':'';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
+function seguinte(){nLer();const n=nv(),s=passos(n)[n.p],f=faltaPasso(n,s);if(f){V.tentou=f;return telApp()}ir(1)}
+function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusCodigos();
   const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
-  let h=`<div class="sec-t" style="margin-top:2px">1 · Que despesa é?</div>${seg('tipo',[['compra','Compra para obra ou serviço'],['geral','Despesa geral']],n.tipo)}`;
-  if(n.tipo==='compra'){
-    h+=`<div class="sec-t">2 · Para onde vai</div><p class="mudo" style="margin:0 0 6px">Só pode comprar para um serviço da Técnica aberto, para a requisição geral de uma obra, ou com um código dado pela chefia.</p>
-      ${seg('dt',[['tec','Serviço da Técnica'],['obra','Requisição de obra'],['aut','Código da chefia']],n.dt)}`;
-    if(n.dt==='tec')h+=sel('ref',TEC.map(t=>[t.id,t.id+' · '+t.tit+(t.maq?' · '+t.maq:'')]),n.ref,'Escolher o serviço aberto');
-    if(n.dt==='obra')h+=sel('ref',obras.map(o=>[o.id,o.id+' · '+o.tit]),n.ref,'Escolher a obra');
-    if(n.dt==='aut')h+=cods.length?sel('ref',cods.map(p=>[p.id,p.id+' · '+p.motivo]),n.ref,'Escolher o código')+`<button class="mini" onclick="nLer();V.ecra='pedir';telApp()">Pedir outro código</button>`
-      :`<div class="bloq">Não tem nenhum código autorizado. Peça à chefia antes de comprar.</div><button class="btn s" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
-  if(n.tipo==='geral'){
-    h+=`<div class="sec-t">2 · Categoria</div><div class="seg">${CATS.map(c=>`<button class="${n.cat===c?'on':''}" onclick="nLer();nSet('cat','${c}')">${c}</button>`).join('')}</div>`;
-    if(n.cat==='Representação')h+=`<input class="campo-t" id="n_com" placeholder="Com quem (cliente, fornecedor…)" value="${esc(n.com)}" oninput="nLer()">`;
-    h+=`<label class="cmp">Obra ou serviço a que se liga (se houver)</label>`+sel('ref',[...obras.map(o=>[o.id,o.id+' · '+o.tit]),...TEC.map(t=>[t.id,t.id+' · '+t.tit])],n.ref,'Nenhuma (despesa geral)')}
-  if(n.tipo){
-    h+=`<div class="sec-t">3 · O que comprou</div><label class="cmp" style="margin-top:0">Máquina ou viatura (se for para uma)</label>${sel('maq',MAQS.map(m=>[m,m]),n.maq,'Nenhuma')}
-      <textarea class="campo-t" id="n_desc" rows="2" placeholder="Descrição: o que foi e para quê" oninput="nLer()">${esc(n.desc)}</textarea>
-      <div class="sec-t">4 · Fotografia do talão ou fatura</div>
-      <label class="talao ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>tocar para repetir</small>`:'<span style="font-size:30px">📷</span>Tirar fotografia<small>Com o NIF da empresa, se possível</small>'}<input type="file" accept="image/*" capture="environment" hidden onchange="nLer();comprimir(this.files[0],u=>{nv().foto=u;telApp()},900)"></label>
-      <div class="sec-t">5 · Valor</div>
-      <div class="duo"><input class="campo-t" id="n_valor" inputmode="decimal" placeholder="Valor (€)" value="${esc(n.valor)}" oninput="nLer()"><input class="campo-t" id="n_data" type="date" value="${esc(n.data)}" onchange="nLer()"></div>
-      <input class="campo-t" id="n_forn" placeholder="Fornecedor / loja" value="${esc(n.forn)}" oninput="nLer()">
-      <div class="sec-t">6 · Como pagou</div>${seg('pag',Object.entries(PAG),n.pag)}
-      ${n.pag==='proprio'?'<p class="mudo">Fica na sua conta corrente: a empresa devolve-lhe o valor depois de validada.</p>':''}
-      ${n.pag==='revolut'?`<p class="mudo">Sai do saldo do seu cartão (agora ${eur(saldoRevolut(E.opId))}).</p>`:''}
-      ${n.pag==='credito'?'<p class="mudo">Fica em dívida ao fornecedor, para pagar pela empresa.</p>':''}`;
-    const f=faltas(n);h+=f.length&&V.tentou?`<p class="erro">Falta: ${f.join(', ')}.</p>`:'';
-    h+=`<button class="btn p" onclick="nLer();enviar()">Enviar despesa</button>`}
-  return h+`<button class="btn s" onclick="V={ecra:'inicio'};telApp()">Cancelar</button>`}
-function enviar(){const n=nv();if(faltas(n).length){V.tentou=true;return rer()}E.n.dsp++;
-  const dt=n.tipo==='compra'?n.dt:(n.ref?(n.ref.startsWith('TEC')?'tec':'obra'):null);
+  let h=`<div class="passos">${P.map((_,i)=>`<i class="${i<=n.p?'on':''}"></i>`).join('')}</div>`,pe='';
+  const voltar=n.p?`<button class="voltar" onclick="ir(-1)">‹ Voltar</button>`:`<button class="voltar" onclick="V={ecra:'inicio'};telApp()">‹ Cancelar</button>`;
+  if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, outra despesa','geral',n.tipo==='geral')}</div>`;
+  if(s==='dest'){h+=`<h2 class="perg">Para onde é?</h2><div class="tiles tres">${[['tec','Técnica'],['obra','Obra'],['aut','Código']].map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
+    const op=(id,t,sub)=>`<button class="opc ${n.ref===id?'on':''}" onclick="esc_('ref','${id}')"><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
+    if(n.dt==='tec')h+=TEC.map(t=>op(t.id,t.tit,t.id+(t.maq?' · '+t.maq:''))).join('');
+    if(n.dt==='obra')h+=obras.map(o=>op(o.id,o.tit,o.id)).join('');
+    if(n.dt==='aut')h+=cods.map(p=>op(p.id,p.motivo,p.id)).join('')+`<button class="btn ${cods.length?'s':'p'}" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
+  if(s==='cat')h+=`<h2 class="perg">Que despesa?</h2><div class="tiles">${CATS2.map(([v,t])=>tile('cat',v,t,v,n.cat===v)).join('')}</div>`;
+  if(s==='foto'){h+=`<h2 class="perg">Fotografia do talão</h2>
+    <label class="talao grande-t ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>Tocar para repetir</small>`:`${SV_(ICN.foto)}<b>Tirar fotografia</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{nv().foto=u;V.tentou=false;telApp()},900)"></label>`;pe='seg'}
+  if(s==='valor'){h+=`<h2 class="perg">Quanto foi?</h2>
+    <div class="valor-g"><input id="n_valor" inputmode="decimal" placeholder="0,00" value="${esc(n.valor)}"><span>€</span></div>
+    <input class="campo" id="n_desc" placeholder="O que foi (ex.: 2 filtros de óleo)" value="${esc(n.desc)}">
+    ${n.cat==='Representação'?`<input class="campo" id="n_com" placeholder="Com quem" value="${esc(n.com)}">`:''}
+    <details class="mais" ${n.maq||n.forn?'open':''}><summary>Máquina, viatura ou loja (opcional)</summary>
+      <select class="campo" id="n_maq"><option value="">Sem máquina nem viatura</option>${MAQS.map(m=>`<option ${n.maq===m?'selected':''}>${esc(m)}</option>`).join('')}</select>
+      <input class="campo" id="n_forn" placeholder="Loja / fornecedor" value="${esc(n.forn)}"></details>`;pe='seg'}
+  if(s==='pag')h+=`<h2 class="perg">Como pagou?</h2><div class="tiles um">${PAG2.map(([v,t])=>tile('pag',v,t+(v==='revolut'?`<small>Saldo ${eur(saldoRevolut(E.opId))}</small>`:v==='proprio'?'<small>A empresa devolve-lhe</small>':'<small>Fica em dívida ao fornecedor</small>'),v,n.pag===v)).join('')}</div>`;
+  if(s==='fim'){h+=`<h2 class="perg">Confirme e envie</h2><div class="resumo">${n.foto?`<img src="${n.foto}" onclick="verFoto(this.src)">`:''}
+      <div><b class="vv">${eur(parseFloat(String(n.valor).replace(',','.')))}</b><span>${esc(n.desc)}</span>
+      <small>${esc(n.tipo==='geral'?n.cat:destTxt({dest:{tipo:n.dt,ref:n.ref}}))}${n.maq?' · '+esc(n.maq):''}</small><small>${(PAG2.find(x=>x[0]===n.pag)||[,''])[1]}</small></div></div>`;pe='env'}
+  if(V.tentou&&typeof V.tentou==='string')h+=`<p class="erro" style="text-align:center">${V.tentou}</p>`;
+  const rod=pe==='seg'?`<button class="btn p g" onclick="seguinte()">Seguinte</button>`:pe==='env'?`<button class="btn p g" onclick="enviar()">Enviar despesa</button>`:'';
+  return h+rod+voltar}
+function enviar(){const n=nv();E.n.dsp++;
+  const dt=n.tipo==='compra'?n.dt:null;
   const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),pag:n.pag,estado:'enviada',hist:[]};
   E.despesas.push(x);V={ecra:'feito',id:x.id};gravar()}
 function ecraFeito(){const x=E.despesas.find(d=>d.id===V.id);
-  return `<div class="ok-v" style="text-align:center;padding:18px"><b style="font:700 22px var(--ft)">Despesa enviada ✓</b><br>${x.id} · ${eur(x.valor)}<br><small>${PAG[x.pag]}${x.pag==='proprio'?' · fica a receber '+eur(x.valor):''}</small></div>
-    ${cartaoDesp(x)}<button class="btn p" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Ver as minhas despesas</button>`}
+  return `<div class="feito-g"><span>✓</span><h2 class="perg">Despesa enviada</h2><p class="mudo">${x.id} · ${eur(x.valor)}</p></div>
+    <button class="btn p g" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s g" onclick="V={ecra:'inicio'};telApp()">Terminar</button>`}
 function ecraPedir(){const q=quemAutoriza(E.opId);
-  return `<div class="cart"><h3>Pedir código à chefia</h3><p class="mudo">Vai comprar algo que não tem obra nem serviço da Técnica aberto. O pedido vai para <b>${q==='adm'?'a administração':esc(nomeOp(q))}</b>, que lhe dá um código. A despesa fica nesse código até o escritório apurar o centro de custo.</p>
-    <textarea class="campo-t" id="p_mot" rows="3" placeholder="O que vai comprar e para quê (máquina, local…)"></textarea>
-    <input class="campo-t" id="p_val" inputmode="decimal" placeholder="Valor aproximado (€)">
-    <p class="erro" id="p_err"></p>
-    <button class="btn p" onclick="pedir()">Enviar pedido</button><button class="btn s" onclick="V.ecra='nova';telApp()">Voltar</button></div>`}
+  return `<h2 class="perg">Pedir código</h2><p class="mudo" style="text-align:center;margin-top:-6px">Vai para ${q==='adm'?'a administração':esc(nomeOp(q))}</p>
+    <input class="campo" id="p_mot" placeholder="O que vai comprar">
+    <div class="valor-g"><input id="p_val" inputmode="decimal" placeholder="0,00"><span>€</span></div>
+    <p class="erro" id="p_err" style="text-align:center"></p>
+    <button class="btn p g" onclick="pedir()">Pedir</button><button class="voltar" onclick="V.ecra='nova';telApp()">‹ Voltar</button>`}
 function pedir(){const m=document.getElementById('p_mot').value.trim(),v=parseFloat((document.getElementById('p_val').value||'').replace(',','.'))||null;
-  if(!m){document.getElementById('p_err').textContent='Escreva o que vai comprar e para quê.';return}
+  if(!m){document.getElementById('p_err').textContent='Diga o que vai comprar.';return}
   E.n.aut++;E.pedidos.push({id:num('AUT',E.n.aut),opId:E.opId,para:quemAutoriza(E.opId),criado:agora(),motivo:m,valor:v,estado:'pedido',centro:null});
   V={ecra:'inicio'};gravar()}
 function ecraAut(){const l=pedidosParaMim(),feitos=E.pedidos.filter(p=>p.por===E.opId).slice(-5).reverse();
