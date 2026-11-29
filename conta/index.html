@@ -105,7 +105,7 @@ const URL_SB = "https://dxhpsgyysphzaeatafit.supabase.co";
 const KEY = "sb_publishable_bCbZeDaIvcuvT1gQ_jDV2A_7F8DarY4";
 const token = new URLSearchParams(location.search).get("t") || "";
 const app = document.getElementById("app");
-const eur = v => (Math.round(v * 100) / 100).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+const eur = v => { const s = (Math.round(v * 100) / 100).toFixed(2).split("."); return s[0].replace(/\B(?=(\d{3})+(?!\d))/g, " ") + "," + s[1] + " €"; };
 
 async function rpc(nome, corpo) {
   const r = await fetch(URL_SB + "/rest/v1/rpc/" + nome, { method: "POST",
