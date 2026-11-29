@@ -288,6 +288,7 @@ select.campo-t{appearance:auto}
 .balcao{background:#fff;border:3px solid var(--marca);border-radius:20px;padding:26px 18px;text-align:center;margin-top:10px}.balcao small{color:var(--mudo);font-weight:600;text-transform:uppercase;letter-spacing:.08em}
 .balcao b{display:block;font:700 26px var(--ft);margin:10px 0}.balcao .nifg{font:700 46px var(--ft);letter-spacing:.04em;color:#0f1e36;margin:8px 0}.balcao span{font-size:16px;color:var(--txt)}
 .nav-b button{font-size:10.5px}
+.opc.pess{display:flex;align-items:center;gap:12px}.opc.pess .av{width:40px;height:40px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px var(--f);flex:none}
 .pedc{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pedc summary{list-style:none;cursor:pointer}.pedc summary::-webkit-details-marker{display:none}
 .pedc summary b{display:block;margin-top:5px;font-size:15px}.pedc summary small{display:block;color:var(--mudo);font-size:13px;margin-top:2px}.pedc summary small b{display:inline;margin:0;font-size:13px;color:var(--txt)}
@@ -300,7 +301,7 @@ select.campo-t{appearance:auto}
 <body>
 <header class="topo">
   <img src="img/logo-grupo.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>DESPESAS</span></b><br><small>Minuta · compras para obras e serviços da Técnica, e despesas gerais</small></div>
-  <div class="minuta">Protótipo: os dados ficam só neste browser. Para testar: <b>Tratorista</b> / 5555 (Agro), o chefe dele é <b>Manuel</b> / 6666; <b>Udine</b> / 1111 (Crew, chefe); <b>David</b> / 2222 (Indústria); <b>Ricardo</b> e <b>Rosa</b> entram no Grupo (o primeiro código de 4 números fica a ser o seu).
+  <div class="minuta">Protótipo: os dados ficam só neste browser. Para testar: <b>Tratorista</b> / 5555 (Agro), o chefe dele é <b>Manuel</b> / 6666; <b>Udine</b> / 1111 (Crew, chefe); <b>David</b> / 2222 (Indústria); <b>Bruno</b> / 7777 e <b>Luís</b> / 8888 (chefias); <b>Ricardo</b> e <b>Rosa</b> entram no Grupo (o primeiro código de 4 números fica a ser o seu).
     <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div>
 </header>
 <main>
@@ -320,7 +321,7 @@ select.campo-t{appearance:auto}
     </div>
   </section>
 </main>
-<footer>Versão 0.6 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.7 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -335,6 +336,8 @@ const OPS=[
   {id:'op-teste-agro2',nome:'Manuel',nomeCompleto:'Manuel Teste',cod:'6666',marca:'agro',funcao:'Chefe de equipa',chefe:true,equipa:'teste-agro'},
   {id:'op-teste-crew',nome:'Udine',nomeCompleto:'Udine (teste Crew)',cod:'1111',marca:'crew',funcao:'Chefe de equipa (prestador)',chefe:true,equipa:'udine'},
   {id:'op-crew-1',nome:'Trabalhador Crew 1',nomeCompleto:'Trabalhador Crew 1 (teste)',cod:'4444',marca:'crew',equipa:'udine'},
+  {id:'op-bruno',nome:'Bruno',nomeCompleto:'Bruno (teste)',cod:'7777',marca:'grupo',funcao:'Chefia',chefe:true},
+  {id:'op-luis',nome:'Luís',nomeCompleto:'Luís Costa (teste)',cod:'8888',marca:'grupo',funcao:'Chefia',chefe:true},
   {id:'op-teste-ind',nome:'David',nomeCompleto:'David (teste Indústria)',cod:'2222',marca:'industria',funcao:'Serralheiro'}];
 const OP=id=>OPS.find(o=>o.id===id);
 const EMPRESAS=[
@@ -343,7 +346,7 @@ const EMPRESAS=[
   {id:'inocargo',nome:'Inocargo, Lda.',nif:'515809462',morada:'Zona Industrial de Viana do Alentejo, Lote 16',cp:'7090-220 Viana do Alentejo',marca:'industria'},
   {id:'ruralterra',nome:'Ruralterra - Investimentos, Unipessoal, Lda.',nif:'515811637',morada:'Zona Industrial de Viana do Alentejo, Lote 16',cp:'7090-220 Viana do Alentejo',marca:'grupo'}];
 const EMP=id=>EMPRESAS.find(e=>e.id===id);
-const ACESSO_BASE={agro:['alaranjado'],crew:['alaranjado'],industria:['ryrox']};
+const ACESSO_BASE={grupo:['alaranjado','ryrox','inocargo','ruralterra'],agro:['alaranjado'],crew:['alaranjado'],industria:['ryrox']};
 function empresasDe(id){const o=OP(id);if(!o)return[];if(o.admin)return EMPRESAS.map(e=>e.id);return (E.empAcesso&&E.empAcesso[id])||ACESSO_BASE[o.marca]||[]}
 const eAdmin=id=>!!(OP(id)||{}).admin;
 const eChefe=id=>!!(OP(id)||{}).chefe;
@@ -405,9 +408,13 @@ function saldoRevolut_antigo(id){return E.mov.filter(m=>m.opId===id).reduce((s,m
 function aReceber(id){return E.despesas.filter(x=>x.opId===id&&x.pag==='proprio'&&['enviada','aprovada'].includes(x.estado)).reduce((s,x)=>s+x.valor,0)}
 function destTxt(x){const d=x.dest||{};if(d.tipo==='tec'){const t=TEC.find(t=>t.id===d.ref);return d.ref+(t?' · '+t.tit:'')}
   if(d.tipo==='obra'){const o=OBRAS.find(o=>o.id===d.ref);return d.ref+(o?' · '+o.tit:'')}
+  if(d.tipo==='ordem'){const o=x.ordem||{};return 'Ordem de serviço de '+nomeOp(d.ref)+(o.estado==='confirmada'?' (confirmada)':o.estado==='recusada'?' (recusada)':' (por confirmar)')}
   if(d.tipo==='aut'){const p=E.pedidos.find(p=>p.id===d.ref);return d.ref+(p&&p.por?' · autorizado por '+nomeOp(p.por):'')+(p&&p.centro?' → '+p.centro:'')}return 'Sem obra nem serviço'}
 function quemAutoriza(id){return chefeDe(id)||'op-ricardo'}
 const podeAutorizar=o=>o.chefe||o.admin;
+const autorizadores=()=>OPS.filter(o=>o.id!==E.opId&&(o.admin||(o.chefe&&o.marca==='grupo')||o.id===chefeDe(E.opId))).sort((a,b)=>(b.id===chefeDe(E.opId))-(a.id===chefeDe(E.opId)));
+const botaoPessoa=(o,on,go)=>`<button class="opc pess ${on?'on':''}" onclick="${go}"><span class="av">${esc(o.nome[0])}</span><span><b>${esc(o.nome)}</b><small>${esc(o.funcao||'')}${o.id===chefeDe(E.opId)?' · o seu chefe':''}</small></span></button>`;
+function ordensParaMim(){return E.despesas.filter(x=>x.ordem&&x.ordem.estado==='pedida'&&x.dest.ref===E.opId)}
 function pedidosParaMim(){const me=E.opId;return E.pedidos.filter(p=>p.estado==='pedido'&&p.para===me)}
 const gastoCod=id=>E.despesas.filter(x=>x.dest&&x.dest.ref===id&&x.estado!=='recusada').reduce((s,x)=>s+x.valor,0);
 const saldoCod=p=>Math.round(((p.valorAut||0)-gastoCod(p.id))*100)/100;
@@ -418,7 +425,7 @@ function meusCodigos(){return E.pedidos.filter(p=>p.opId===E.opId&&p.estado==='d
 // ---------- telemóvel ----------
 const IC={lista:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/>',nova:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',aut:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',conta:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>',emp:'<path d="M4 21V5a1 1 0 0 1 1-1h9a1 1 0 0 1 1 1v16M15 9h4a1 1 0 0 1 1 1v11M3 21h18M8 8h3M8 12h3M8 16h3"/>'};
 const navIc=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
-function navBaixo(){const sec=V.ecra==='inicio'?'lista':V.ecra,pa=pedidosParaMim().length;
+function navBaixo(){const sec=V.ecra==='inicio'?'lista':V.ecra,pa=pedidosParaMim().length+ordensParaMim().length;
   const b=(k,n,bol)=>`<button class="${sec===k||(k==='lista'&&sec==='inicio')?'on':''}" onclick="V={ecra:'${k==='lista'?'inicio':k}'};telApp()">${navIc(k)}${n}${bol?`<span class="bol">${bol}</span>`:''}</button>`;
   return `<nav class="nav-b">${b('lista','Despesas')}${b('nova','Nova')}${eChefe(E.opId)||eAdmin(E.opId)?b('aut','Autorizações',pa):''}${b('emp','Empresas')}${b('conta','Conta')}</nav>`}
 function telApp(){
@@ -464,7 +471,7 @@ function ecraLista(){const l=E.despesas.filter(x=>x.opId===E.opId).sort((a,b)=>b
   const ped=E.pedidos.filter(p=>p.opId===E.opId).sort((a,b)=>b.criado.localeCompare(a.criado)),ab=V.sep||'compras';
   let h=`<div class="saldo"><div><small>Cartão Revolut</small><b>${eur(saldoRevolut(E.opId))}</b></div><div><small>A receber</small><b>${eur(aReceber(E.opId))}</b></div></div>`;
   semDespesa(E.opId).forEach(t=>h+=`<div class="alerta"><b>Compra no cartão sem despesa</b><br>${eur(t.valor)} · ${esc(t.com)} · ${hora(t.em)}<br><button class="btn p" style="padding:11px;font-size:15px" onclick="lancarDoCartao('${t.id}')">Lançar esta despesa</button></div>`);
-  const n=pedidosParaMim().length;if(n)h+=`<div class="alerta" style="border-color:var(--aviso)"><b style="color:#7a5a06">${n} pedido(s) de código à espera de si</b><br><button class="mini" onclick="V={ecra:'aut'};telApp()">Ver pedidos</button></div>`;
+  const n=pedidosParaMim().length+ordensParaMim().length;if(n)h+=`<div class="alerta" style="border-color:var(--aviso)"><b style="color:#7a5a06">${n} pedido(s) à espera da sua autorização</b><br><button class="mini" onclick="V={ecra:'aut'};telApp()">Ver pedidos</button></div>`;
   h+=`<button class="btn p g" onclick="V={ecra:'nova'};telApp()">+ Nova despesa</button>
     <div class="tabs" style="margin:14px 0 10px"><button class="${ab==='compras'?'on':''}" onclick="V.sep='compras';telApp()">Despesas (${l.length})</button><button class="${ab==='pedidos'?'on':''}" onclick="V.sep='pedidos';telApp()">Pedidos de código (${ped.length})</button></div>`;
   if(ab==='pedidos')return h+(ped.length?ped.map(p=>cartaoPedido(p)).join(''):'<p class="vazio">Ainda não pediu nenhum código.</p>');
@@ -487,12 +494,13 @@ const ICN={
   'Portagens':'<path d="M5 21L9 3M19 21L15 3M12 6v2M12 11v2M12 16v2"/>',
   'Combustível':'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
   'Alojamento':'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
+  ordem:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M15.5 11.5l1.5 1.5 3-3"/>',
   'Outras':'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   revolut:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
   credito:'<path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
   proprio:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5z"/>',
   foto:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'};
-const CATS2=[['Alimentação','Alimentação'],['Representação','Representação'],['Portagens','Portagens'],['Combustível','Combustível'],['Alojamento','Alojamento'],['Outras','Outras']];
+const CATS2=[['Alimentação','Alimentação'],['Representação','Representação'],['Portagens','Portagens'],['Alojamento','Alojamento'],['Outras','Outras']]; // o combustível fica no módulo dos combustíveis
 const PAG2=[['revolut','Cartão Revolut'],['credito','A crédito'],['proprio','Do meu bolso']];
 function nv(){return V.n=V.n||{emp:empresasDe(E.opId).length===1?empresasDe(E.opId)[0]:'',lido:{},nif:'',doc:'',iva:'',nifCli:null,p:0,tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
 function rer(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
@@ -500,19 +508,20 @@ function nLer(){const n=nv();['desc','valor','forn','com','maq','nif','doc','iva
 function passos(n){return n.tipo==='geral'?['tipo','cat','dest','foto','valor','pag','fim']:['tipo','dest','foto','valor','pag','fim']}
 function ir(d){nLer();const n=nv();n.p=Math.max(0,Math.min(passos(n).length-1,n.p+d));V.tentou=false;telApp()}
 function esc_(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref='';n.cat=''}if(k==='dt'){n.ref='';return telApp()}ir(1)}
-function numeros(){const mk=marcaAtual();return [...TEC.map(t=>({id:t.id,dt:'tec',t:t.tit})),...OBRAS.filter(o=>mk==='grupo'||o.marca===mk).map(o=>({id:o.id,dt:'obra',t:o.tit})),...meusCodigos().map(p=>({id:p.id,dt:'aut',t:p.motivo}))]}
+function numeros(){const mk=marcaAtual(),g=nv().tipo==='geral';return [...TEC.map(t=>({id:t.id,dt:'tec',t:t.tit})),...OBRAS.filter(o=>mk==='grupo'||o.marca===mk).map(o=>({id:o.id,dt:'obra',t:o.tit})),...(g?[]:meusCodigos().map(p=>({id:p.id,dt:'aut',t:p.motivo})))]}
 function porNumero(inp){const v=norm(inp.value).replace(/\s/g,'').toUpperCase(),n=nv(),m=document.getElementById('numMsg');if(!v){m.textContent='';return}
   const l=numeros(),x=l.find(o=>o.id===v)||(/^\d+$/.test(v)?l.filter(o=>o.id.replace(/\D/g,'').replace(/^0+/,'')===v.replace(/^0+/,'')):[]).find(()=>1);
   if(x){n.dt=x.dt;n.ref=x.id;m.innerHTML='';ir(1)}else{const ped=E.pedidos.find(p=>p.id===v&&p.opId===E.opId);m.textContent=ped&&ped.estado==='pedido'?'Este código ainda não foi autorizado.':ped?'Este código já não tem saldo ou foi recusado.':'Número não encontrado.'}}
 const tile=(k,v,t,ic,on)=>`<button class="tile ${on?'on':''}" onclick="esc_('${k}','${v}')">${SV_(ICN[ic||v])}<span>${t}</span></button>`;
-function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(!String(n.desc).trim())F.push('em que gastou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return 'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
+function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(!String(n.desc).trim())F.push('em que gastou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return n.tipo==='geral'?'Indique a obra, a Técnica ou quem lhe deu a ordem.':'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
 function seguinte(){nLer();const n=nv(),s=passos(n)[n.p],f=faltaPasso(n,s);if(f){V.tentou=f;return telApp()}ir(1)}
 function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusCodigos();
   const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
   let h=`<div class="passos">${P.map((_,i)=>`<i class="${i<=n.p?'on':''}"></i>`).join('')}</div>`,pe='';
   const voltar=n.p?`<button class="voltar" onclick="ir(-1)">‹ Voltar</button>`:`<button class="voltar" onclick="V={ecra:'inicio'};telApp()">‹ Cancelar</button>`;
-  if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, outra despesa','geral',n.tipo==='geral')}</div>`;
-  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="Obra, Técnica ou código" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${[['tec','Técnica'],['obra','Obra'],['aut','Código']].map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
+  if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, alojamento, outra','geral',n.tipo==='geral')}</div>`;
+  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="${n.tipo==='geral'?'Obra ou Técnica':'Obra, Técnica ou código'}" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${(n.tipo==='geral'?[['tec','Técnica'],['obra','Obra'],['ordem','Ordem de serviço']]:[['tec','Técnica'],['obra','Obra'],['aut','Código']]).map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
+    if(n.dt==='ordem')h+=`<p class="mudo" style="text-align:center;margin:2px 0 8px">Quem lhe deu a ordem? A despesa vai a essa pessoa para confirmar.</p>`+autorizadores().map(o=>botaoPessoa(o,n.ref===o.id,`esc_('ref','${o.id}')`)).join('');
     const op=(id,t,sub)=>`<button class="opc ${n.ref===id?'on':''}" onclick="esc_('ref','${id}')"><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
     if(n.dt==='tec')h+=TEC.map(t=>op(t.id,t.tit,t.id+(t.maq?' · '+t.maq:''))).join('');
     if(n.dt==='obra')h+=obras.map(o=>op(o.id,o.tit,o.id)).join('');
@@ -539,21 +548,18 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
 function enviar(){const n=nv();E.n.dsp++;
   const dt=n.dt;
   const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),nif:String(n.nif).trim(),doc:String(n.doc).trim(),iva:parseFloat(String(n.iva).replace(',','.'))||null,emp:n.emp,faltam:(n.leit||{}).faltam||null,nifCli:n.nifCli||null,leitura:n.leitura||null,pag:n.pag,estado:'enviada',hist:[]};
+  if(dt==='ordem'){const t=agora();x.ordem={por:n.ref,estado:'pedida',hist:[{acao:'pedida',por:E.opId,em:t}]}}
   E.despesas.push(x);V={ecra:'feito',id:x.id};gravar()}
 function ecraFeito(){const x=E.despesas.find(d=>d.id===V.id);
   return `<div class="feito-g"><span>✓</span><h2 class="perg">Despesa enviada</h2><p class="mudo">${x.id} · ${eur(x.valor)}</p></div>
     <button class="btn p g" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s g" onclick="V={ecra:'inicio'};telApp()">Terminar</button>`}
-function ecraPedir(){V.pp=V.pp||{para:quemAutoriza(E.opId),q:''};const pp=V.pp,qq=norm(pp.q);
-  const sug=[...new Set([chefeDe(E.opId),...OPS.filter(o=>o.admin).map(o=>o.id)].filter(Boolean))].filter(id=>id!==E.opId);
-  const lista=(qq?OPS.filter(o=>podeAutorizar(o)&&o.id!==E.opId&&norm(o.nome+' '+o.nomeCompleto).includes(qq)):sug.map(OP)).slice(0,5);
+function ecraPedir(){V.pp=V.pp||{para:null};const pp=V.pp;
   return `<h2 class="perg">Pedir código</h2>
     <input class="campo" id="p_mot" placeholder="O que vai comprar" value="${esc(pp.mot||'')}">
     <div class="valor-g"><input id="p_val" inputmode="decimal" placeholder="0,00" value="${esc(pp.val||'')}"><span>€</span></div>
-    <div class="sec-t">Quem autoriza</div>
-    <input class="pesq" id="p_q" placeholder="Procurar outra pessoa" value="${esc(pp.q)}" oninput="lerPP();V.pp.q=this.value;telApp();const e=document.getElementById('p_q');e.focus();e.setSelectionRange(e.value.length,e.value.length)">
-    <div style="margin-top:8px">${lista.map(o=>`<button class="opc ${pp.para===o.id?'on':''}" onclick="lerPP();V.pp.para='${o.id}';telApp()"><b>${esc(o.nome)}</b><small>${esc(o.funcao||'')}${o.id===chefeDe(E.opId)?' · o seu chefe':''}</small></button>`).join('')||'<p class="vazio">Ninguém encontrado.</p>'}</div>
+    <div class="sec-t">A quem pede</div>${autorizadores().map(o=>botaoPessoa(o,pp.para===o.id,`lerPP();V.pp.para='${o.id}';telApp()`)).join('')}
     <p class="erro" id="p_err" style="text-align:center"></p>
-    <button class="btn p g" onclick="pedir()">Pedir a ${esc(nomeOp(pp.para))}</button><button class="voltar" onclick="V.pp=null;V.ecra='nova';telApp()">‹ Voltar</button>`}
+    <button class="btn p g" onclick="pedir()">${pp.para?'Pedir a '+esc(nomeOp(pp.para)):'Pedir'}</button><button class="voltar" onclick="V.pp=null;V.ecra='nova';telApp()">‹ Voltar</button>`}
 function lerPP(){const m=document.getElementById('p_mot'),v=document.getElementById('p_val');if(m)V.pp.mot=m.value;if(v)V.pp.val=v.value}
 function pedir(){lerPP();const pp=V.pp,m=(pp.mot||'').trim(),v=parseFloat(String(pp.val||'').replace(',','.'));
   if(!m){document.getElementById('p_err').textContent='Diga o que vai comprar.';return}
@@ -561,14 +567,20 @@ function pedir(){lerPP();const pp=V.pp,m=(pp.mot||'').trim(),v=parseFloat(String
   if(!pp.para){document.getElementById('p_err').textContent='Escolha quem autoriza.';return}
   E.n.aut++;const t=agora();E.pedidos.push({id:num('AUT',E.n.aut),opId:E.opId,para:pp.para,criado:t,motivo:m,valor:v,estado:'pedido',centro:null,hist:[{acao:'pedido',por:E.opId,em:t}]});
   V={ecra:'inicio',sep:'pedidos'};gravar()}
-function ecraAut(){const l=pedidosParaMim(),feitos=E.pedidos.filter(p=>p.por===E.opId).sort((a,b)=>b.em.localeCompare(a.em)).slice(0,8);
-  let h=`<h2 class="perg">Pedidos de código</h2>`;
+function ecraAut(){const l=pedidosParaMim(),ords=ordensParaMim(),feitos=E.pedidos.filter(p=>p.por===E.opId).sort((a,b)=>b.em.localeCompare(a.em)).slice(0,8);
+  let h=`<h2 class="perg">Autorizações</h2>`;
+  if(ords.length)h+=`<div class="sec-t">Ordens de serviço a confirmar</div>`+ords.map(x=>`<div class="cart">${cartaoDesp(x)}<p class="mudo" style="margin:0 0 6px">${esc(nomeOp(x.opId))} diz que foi por ordem sua.</p>
+      <input class="campo" id="on_${x.id}" placeholder="Nota (obrigatória para recusar)"><div class="sim"><button class="btn p g" onclick="ordem('${x.id}',true)">Confirmar</button><button class="btn v g" onclick="ordem('${x.id}',false)">Não dei</button></div></div>`).join('');
+  h+=`<div class="sec-t">Pedidos de código</div>`;
   h+=l.length?l.map(p=>`<div class="cart"><b>${esc(nomeOp(p.opId))}</b> <small class="mudo">· ${hora(p.criado)}</small><p style="margin:6px 0 2px;font-size:16px">${esc(p.motivo)}</p>
     <label class="cmp">Valor que autoriza</label><div class="valor-g" style="margin:0 0 6px"><input id="av_${p.id}" inputmode="decimal" value="${p.valor?String(p.valor).replace('.',','):''}" placeholder="0,00"><span>€</span></div>
     <input class="campo" id="an_${p.id}" placeholder="Nota (obrigatória para recusar)">
     <div class="sim"><button class="btn p g" onclick="autorizar('${p.id}',true)">Autorizar</button><button class="btn v g" onclick="autorizar('${p.id}',false)">Recusar</button></div></div>`).join(''):'<p class="vazio" style="text-align:center">Não há pedidos à espera de si.</p>';
   if(feitos.length)h+=`<div class="sec-t">O que já decidiu</div>`+feitos.map(p=>cartaoPedido(p,'esc')).join('');
   return h}
+function ordem(id,sim){const x=E.despesas.find(d=>d.id===id),e=document.getElementById('on_'+id),nota=(e&&e.value||'').trim();
+  if(!sim&&!nota){e.placeholder='Escreva porque não confirma';e.focus();return}if(x.dest.ref!==E.opId)return;
+  const t=agora();x.ordem.estado=sim?'confirmada':'recusada';x.ordem.em=t;x.ordem.hist.push({acao:x.ordem.estado,por:E.opId,em:t,nota});if(!sim)x.estado='recusada';gravar()}
 function autorizar(id,sim){const p=E.pedidos.find(x=>x.id===id),nota=((document.getElementById('an_'+id)||{}).value||'').trim(),v=parseFloat(((document.getElementById('av_'+id)||{}).value||'').replace(',','.'));
   if(!sim&&!nota){document.getElementById('an_'+id).placeholder='Escreva porque recusa';document.getElementById('an_'+id).focus();return}
   if(sim&&!(v>0)){document.getElementById('av_'+id).focus();return}
@@ -639,7 +651,7 @@ function escritorio(){const el=document.getElementById('esc');if(!el)return;
     h+=l.length?`<table><tr><th></th><th>Despesa</th><th>Destino</th><th>Pagamento</th><th style="text-align:right">Valor</th><th>Estado</th><th></th></tr>`+l.map(x=>{const [et,cl]=EST[x.estado];
       return `<tr><td>${x.foto?`<img class="thumb" src="${x.foto}" onclick="verFoto(this.src)">`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${x.emp?'<b>'+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim())+'</b> · ':''}${esc(x.forn)}${x.doc?' · '+esc(x.doc):''}${x.faltam&&x.faltam.length?' · <b class="dif">talão sem '+esc(x.faltam.join(', '))+'</b>':''}${x.nif?' · NIF '+esc(x.nif):''} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
         <td><small>${esc(destTxt(x))}</small>${acimaAut(x)?'<br><small class="dif">Acima do autorizado</small>':''}</td><td><small>${PAG[x.pag]}</small></td><td style="text-align:right"><b>${eur(x.valor)}</b></td><td><span class="vb ${cl}">${et}</span></td>
-        <td>${x.estado==='enviada'?`<button class="mini" onclick="decidir('${x.id}','aprovada')">Validar</button> <button class="mini" onclick="decidir('${x.id}','recusada')">Recusar</button>`:''}${x.estado==='aprovada'&&x.pag==='proprio'?`<button class="mini" onclick="reembolsar('${x.id}')">Reembolsado</button>`:''}</td></tr>`}).join('')+'</table>':'<p class="vazio">Nada por validar.</p>'}
+        <td>${x.estado==='enviada'&&x.ordem&&x.ordem.estado==='pedida'?`<small class="mudo">À espera de ${esc(nomeOp(x.dest.ref))}</small>`:x.estado==='enviada'?`<button class="mini" onclick="decidir('${x.id}','aprovada')">Validar</button> <button class="mini" onclick="decidir('${x.id}','recusada')">Recusar</button>`:''}${x.estado==='aprovada'&&x.pag==='proprio'?`<button class="mini" onclick="reembolsar('${x.id}')">Reembolsado</button>`:''}</td></tr>`}).join('')+'</table>':'<p class="vazio">Nada por validar.</p>'}
   if(VE.tab==='codigos'){const l=[...E.pedidos].sort((a,b)=>b.criado.localeCompare(a.criado));
     const opts=[...OBRAS.map(o=>[o.id,o.id+' · '+o.tit]),...TEC.map(x=>[x.id,x.id+' · '+x.tit]),['Gerais','Despesas gerais da empresa']];
     h+=`<p class="mudo">Cada código regista quem pediu, a quem, quem autorizou, quando e quanto. Quando se sabe o centro de custo, escolhe-se aqui e as despesas desse código passam para lá.</p>`;
