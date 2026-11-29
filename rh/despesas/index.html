@@ -299,6 +299,8 @@ label.btn{display:block}
 .tal-v{display:flex;align-items:baseline;gap:4px}.tal-v input{width:120px;border:0;border-bottom:2px solid var(--marca);font:700 28px var(--ft);padding:0 2px;outline:none;background:none}.tal-v span{font:700 22px var(--ft);color:var(--mudo)}.tal-v em{font-style:normal;background:var(--claro);color:var(--escuro);border-radius:6px;padding:0 6px;font-size:11px;margin-left:6px}
 .tal-x{border:0;background:none;color:var(--mudo);font-size:18px;cursor:pointer;padding:2px 6px}
 .tile.on2{background:var(--marca);border-color:var(--marca);color:#fff}.tile.on2 svg{color:#fff}.tiles label.tile{cursor:pointer}.tiles label.tile svg{width:40px;height:40px}
+.ped-acoes{display:flex;gap:8px;margin:-2px 0 10px}.ped-acoes .btn{margin-top:6px;padding:11px;font-size:15px}
+.cod-b{margin-top:16px;border-top:2px dashed var(--linha);padding-top:12px}.cod-b b{display:block;font:700 44px var(--ft);letter-spacing:.06em;color:#c0392b;margin:0}
 .pedc{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pedc summary{list-style:none;cursor:pointer}.pedc summary::-webkit-details-marker{display:none}
 .pedc summary b{display:block;margin-top:5px;font-size:15px}.pedc summary small{display:block;color:var(--mudo);font-size:13px;margin-top:2px}.pedc summary small b{display:inline;margin:0;font-size:13px;color:var(--txt)}
@@ -331,7 +333,7 @@ label.btn{display:block}
     </div>
   </section>
 </main>
-<footer>Versão 0.12 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.13 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -483,6 +485,7 @@ function ecraLista(){const l=E.despesas.filter(x=>x.opId===E.opId).sort((a,b)=>b
   const ped=E.pedidos.filter(p=>p.opId===E.opId).sort((a,b)=>b.criado.localeCompare(a.criado)),ab=V.sep||'compras';
   let h=`<div class="saldo"><div><small>Cartão Revolut</small><b>${eur(saldoRevolut(E.opId))}</b></div><div><small>A receber</small><b>${eur(aReceber(E.opId))}</b></div></div>`;
   semDespesa(E.opId).forEach(t=>h+=`<div class="alerta"><b>Compra no cartão sem despesa</b><br>${eur(t.valor)} · ${esc(t.com)} · ${hora(t.em)}<br><button class="btn p" style="padding:11px;font-size:15px" onclick="lancarDoCartao('${t.id}')">Lançar esta despesa</button></div>`);
+  meusCodigos().filter(p=>!E.despesas.some(x=>x.dest&&x.dest.ref===p.id)).forEach(p=>h+=`<div class="ok-v"><b>${esc(nomeOp(p.por))} autorizou ${p.id}</b> · ${eur(p.valorAut)}<br><small>${esc(p.motivo)}</small><div class="ped-acoes"><button class="btn p" onclick="usarCodigo('${p.id}')">Lançar despesa</button><button class="btn s" onclick="V={ecra:'emp',cod:'${p.id}'};telApp()">Mostrar ao balcão</button></div></div>`);
   const n=pedidosParaMim().length+ordensParaMim().length;if(n)h+=`<div class="alerta" style="border-color:var(--aviso)"><b style="color:#7a5a06">${n} pedido(s) à espera da sua autorização</b><br><button class="mini" onclick="V={ecra:'aut'};telApp()">Ver pedidos</button></div>`;
   h+=`<button class="btn p g" onclick="V={ecra:'nova'};telApp()">+ Nova despesa</button>
     <div class="tabs" style="margin:14px 0 10px"><button class="${ab==='compras'?'on':''}" onclick="V.sep='compras';telApp()">Despesas (${l.length})</button><button class="${ab==='pedidos'?'on':''}" onclick="V.sep='pedidos';telApp()">Pedidos de código (${ped.length})</button></div>`;
@@ -492,7 +495,8 @@ function lancarDoCartao(id){const t=E.rev.find(x=>x.id===id);V={ecra:'nova',n:{p
 function cartaoPedido(p,modo){const ds=E.despesas.filter(x=>x.dest&&x.dest.ref===p.id),st=p.estado==='pedido'?['À espera','e-env']:p.estado==='recusado'?['Recusado','e-rec']:saldoCod(p)>0?['Autorizado','e-apr']:['Gasto','e-reemb'];
   return `<details class="pedc"><summary><div><span class="cod">${p.id}</span> <span class="vb ${st[1]}">${st[0]}</span><b>${esc(p.motivo)}</b>
       <small>${p.estado==='dado'?`Autorizado por <b>${esc(nomeOp(p.por))}</b> · ${eur(p.valorAut)} · ${saldoCod(p)<0?'<span class="dif">passou '+eur(-saldoCod(p))+'</span>':'resta '+eur(saldoCod(p))}`:p.estado==='recusado'?`Recusado por <b>${esc(nomeOp(p.por))}</b>`:`Pedido a <b>${esc(nomeOp(p.para))}</b>`}${modo==='esc'?' · de '+esc(nomeOp(p.opId)):''}</small></div></summary>
-    <div class="rasto">${rasto(p)}</div>${ds.length?'<div class="sec-t" style="margin:8px 0 4px">Compras com este código</div>'+ds.map(x=>`<div class="linha"><span>${dd(x.data)} · ${esc(x.desc)}</span><b>${eur(x.valor)}</b></div>`).join(''):''}</details>`}
+    <div class="rasto">${rasto(p)}</div>${ds.length?'<div class="sec-t" style="margin:8px 0 4px">Compras com este código</div>'+ds.map(x=>`<div class="linha"><span>${dd(x.data)} · ${esc(x.desc)}</span><b>${eur(x.valor)}</b></div>`).join(''):''}</details>${modo!=='esc'&&p.opId===E.opId&&p.estado==='dado'&&saldoCod(p)>0?`<div class="ped-acoes"><button class="btn p" onclick="usarCodigo('${p.id}')">Lançar despesa</button><button class="btn s" onclick="V={ecra:'emp',cod:'${p.id}'};telApp()">Mostrar ao balcão</button></div>`:''}`}
+function usarCodigo(id){const p=E.pedidos.find(x=>x.id===id);V={ecra:'nova'};const n=nv();Object.assign(n,{tipo:'compra',dt:'aut',ref:id,desc:p.motivo,itens:[]});n.p=passos(n).indexOf('taloes');telApp()}
 // ---------- nova despesa: uma pergunta por ecrã, botões grandes ----------
 const SV_=p=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${p}</svg>`;
 const ICN={
@@ -546,7 +550,7 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
     if(n.dt==='aut')h+=cods.map(p=>op(p.id,p.motivo,p.id+' · '+nomeOp(p.por)+' autorizou '+eur(p.valorAut)+' · resta '+eur(saldoCod(p)))).join('')+`<button class="btn ${cods.length?'s':'p'}" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
   if(s==='cat')h+=`<h2 class="perg">Que despesa?</h2><div class="tiles">${CATS2.map(([v,t])=>tile('cat',v,t,v,n.cat===v)).join('')}</div>`;
   if(s==='taloes'){n.itens=n.itens||[];const I=n.itens,emps=empresasDe(E.opId),port=n.cat==='Portagens';
-    h+=`<h2 class="perg">${I.length>1?I.length+' talões':'Talão'}</h2>${port?'<p class="mudo" style="text-align:center;margin:-8px 0 10px">Junte as portagens todas do percurso, uma a uma.</p>':''}`+
+    h+=`<h2 class="perg">${I.length>1?I.length+' talões':'Talão'}</h2>${n.dt==='aut'?`<p class="mudo" style="text-align:center;margin:-8px 0 10px">Código <b>${n.ref}</b> · a fatura tem de ter este código escrito.</p>`:''}${port?'<p class="mudo" style="text-align:center;margin:-8px 0 10px">Junte as portagens todas do percurso, uma a uma.</p>':''}`+
       I.map((x,i)=>{const L=x.lido||{};return `<div class="tal">${x.foto?mini(x.foto,1):`<label class="pdf sem">+ talão<input type="file" accept="image/*,application/pdf" hidden onchange="ficheiro(this.files[0],u=>fotoItem(${i},u))"></label>`}
         <div class="tal-c"><div class="tal-v"><input id="t_v${i}" inputmode="decimal" placeholder="0,00" value="${esc(x.valor)}"><span>€</span>${L.valor?'<em>lido</em>':''}</div>
         <input class="campo" id="t_f${i}" placeholder="Fornecedor / loja" value="${esc(x.forn)}">${estadoLeitura(x).replace('pode escrever já','')}</div>
@@ -578,6 +582,7 @@ async function lerItem(u,x){const meu=x.leit={estado:'lendo'};const r=await lerD
   const n=nv(),aqui=V.ecra==='nova'&&n.itens&&n.itens.includes(x);if(aqui)tLer();
   if(!r||r.d.legivel===false)meu.estado='falhou';else{const d=r.d;if(!String(x.valor).trim()&&d.total!=null){x.valor=String(d.total).replace('.',',');x.lido.valor=1}
     if(!String(x.forn).trim()&&d.fornecedor){x.forn=d.fornecedor;x.lido.forn=1}x.ler=d;x.via=r.via;meu.estado='feito';meu.faltam=faltamNoTalao(d);
+    if(n.dt==='aut'&&String(d.codigo_pedido||'').replace(/\s/g,'').toUpperCase()!==n.ref)meu.faltam.push('código '+n.ref+' escrito na fatura');
     const ec=d.nif_cliente&&EMPRESAS.find(e=>e.nif===String(d.nif_cliente).replace(/\D/g,'').slice(-9));if(ec&&!n.emp&&empresasDe(E.opId).includes(ec.id))n.emp=ec.id}
   if(aqui){const foco=document.activeElement&&document.activeElement.id;rer();if(foco){const e=document.getElementById(foco);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(z){}}}}}
 function enviar(){const n=nv(),I=n.itens||[],t=agora(),dt=n.dt,ids=[];let lt=null;
@@ -627,9 +632,10 @@ function autorizar(id,sim){const p=E.pedidos.find(x=>x.id===id),nota=((document.
   if(p.para!==E.opId)return; // só quem foi escolhido autoriza
   const t=agora();p.estado=sim?'dado':'recusado';p.por=E.opId;p.em=t;p.nota=nota;if(sim)p.valorAut=Math.round(v*100)/100;
   p.hist=p.hist||[];p.hist.push({acao:p.estado,por:E.opId,em:t,valor:sim?p.valorAut:null,nota});gravar()}
-function ecraEmpresas(){const l=empresasDe(E.opId).map(EMP);
-  if(V.balcao){const e=EMP(V.balcao);return `<div class="balcao"><small>Fatura em nome de</small><b>${esc(e.nome)}</b><div class="nifg">NIF ${e.nif.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}</div><span>${esc(e.morada)}<br>${esc(e.cp)}</span></div><button class="btn s g" onclick="V.balcao=null;telApp()">Fechar</button>`}
-  return `<h2 class="perg">Fatura em nome de</h2><p class="mudo" style="text-align:center;margin:-8px 0 12px">Peça sempre a fatura com estes dados.</p>`+
+function ecraEmpresas(){const l=empresasDe(E.opId).map(EMP),cod=V.cod;
+  if(cod&&!V.balcao&&l.length===1)V.balcao=l[0].id;
+  if(V.balcao){const e=EMP(V.balcao);return `<div class="balcao"><small>Fatura em nome de</small><b>${esc(e.nome)}</b><div class="nifg">NIF ${e.nif.replace(/(\d{3})(\d{3})(\d{3})/,'$1 $2 $3')}</div><span>${esc(e.morada)}<br>${esc(e.cp)}</span>${cod?`<div class="cod-b"><small>Escreva na fatura</small><b>${cod}</b></div>`:''}</div><button class="btn s g" onclick="V.balcao=null;V.cod=null;telApp()">Fechar</button>`}
+  return `<h2 class="perg">Fatura em nome de</h2><p class="mudo" style="text-align:center;margin:-8px 0 12px">Peça sempre a fatura com estes dados.</p>${cod?`<div class="aviso-a" style="text-align:center">Peça ao fornecedor para escrever na fatura o código <b>${cod}</b>.</div>`:''}`+
     (l.length?l.map(e=>`<div class="empc"><b>${esc(e.nome)}</b><div class="nifl">NIF <span>${e.nif}</span></div><small>${esc(e.morada)} · ${esc(e.cp)}</small>
       <div class="sim"><button class="btn s" onclick="copiar('${e.nif}',this)">Copiar NIF</button><button class="btn p" onclick="V.balcao='${e.id}';telApp()">Mostrar ao balcão</button></div></div>`).join(''):'<p class="vazio" style="text-align:center">Ainda não tem empresas atribuídas. Fale com o escritório.</p>')}
 function copiar(t,b){try{navigator.clipboard.writeText(t);b.textContent='Copiado ✓'}catch(e){b.textContent=t}}
@@ -689,7 +695,8 @@ function extrair(t){const T=t.replace(/\s+/g,' ');
   const doc=(T.match(/\b(F[TSR]|FS|FR|VD|NC)\s?[A-Z0-9]{0,8}\/\d+/)||[])[0]||null;
   const iva=(T.match(/IVA.{0,25}?(\d{1,5}[.,]\d{2})/i)||[])[1];
   const forn=(t.split('\n').map(x=>x.trim()).find(x=>/[A-Za-zÀ-ú]{3}/.test(x))||null);
-  return {fornecedor:forn,nif_fornecedor:nifs[0]||null,nif_cliente:nifs[1]||null,numero_documento:doc,data,total:tot.length?Math.max(...tot):null,iva:num(iva),descricao:null,legivel:t.trim().length>20}}
+  const codp=((T.match(/AUT[\s.\-_]*(\d{1,4})/i)||[])[1]);
+  return {codigo_pedido:codp?'AUT-'+codp.padStart(4,'0'):null,fornecedor:forn,nif_fornecedor:nifs[0]||null,nif_cliente:nifs[1]||null,numero_documento:doc,data,total:tot.length?Math.max(...tot):null,iva:num(iva),descricao:null,legivel:t.trim().length>20}}
 
 // ---------- escritório ----------
 let VE={tab:'validar'};
