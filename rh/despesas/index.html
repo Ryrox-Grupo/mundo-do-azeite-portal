@@ -320,7 +320,7 @@ select.campo-t{appearance:auto}
     </div>
   </section>
 </main>
-<footer>Versão 0.5 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.6 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -505,7 +505,7 @@ function porNumero(inp){const v=norm(inp.value).replace(/\s/g,'').toUpperCase(),
   const l=numeros(),x=l.find(o=>o.id===v)||(/^\d+$/.test(v)?l.filter(o=>o.id.replace(/\D/g,'').replace(/^0+/,'')===v.replace(/^0+/,'')):[]).find(()=>1);
   if(x){n.dt=x.dt;n.ref=x.id;m.innerHTML='';ir(1)}else{const ped=E.pedidos.find(p=>p.id===v&&p.opId===E.opId);m.textContent=ped&&ped.estado==='pedido'?'Este código ainda não foi autorizado.':ped?'Este código já não tem saldo ou foi recusado.':'Número não encontrado.'}}
 const tile=(k,v,t,ic,on)=>`<button class="tile ${on?'on':''}" onclick="esc_('${k}','${v}')">${SV_(ICN[ic||v])}<span>${t}</span></button>`;
-function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.desc).trim())F.push('em que gastou');if(!n.data)F.push('a data');if(!String(n.doc).trim())F.push('o n.º do talão');if(!String(n.forn).trim())F.push('o fornecedor');if(!/^\d{9}$/.test(String(n.nif).trim()))F.push('o NIF do fornecedor (9 números)');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return 'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
+function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(!String(n.desc).trim())F.push('em que gastou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return 'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
 function seguinte(){nLer();const n=nv(),s=passos(n)[n.p],f=faltaPasso(n,s);if(f){V.tentou=f;return telApp()}ir(1)}
 function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusCodigos();
   const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
@@ -519,26 +519,18 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
     if(n.dt==='aut')h+=cods.map(p=>op(p.id,p.motivo,p.id+' · '+nomeOp(p.por)+' autorizou '+eur(p.valorAut)+' · resta '+eur(saldoCod(p)))).join('')+`<button class="btn ${cods.length?'s':'p'}" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
   if(s==='cat')h+=`<h2 class="perg">Que despesa?</h2><div class="tiles">${CATS2.map(([v,t])=>tile('cat',v,t,v,n.cat===v)).join('')}</div>`;
   if(s==='foto'){h+=`<h2 class="perg">Fotografia do talão</h2>
-    <label class="talao grande-t ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>Tocar para repetir</small>`:`${SV_(ICN.foto)}<b>Tirar fotografia</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{nv().foto=u;V.tentou=false;lerTalao(u)},1400)"></label>
-    ${V.lendo?`<div class="lendo"><i></i>${esc(V.lendo)}</div>`:''}`;pe=V.lendo?'':'seg'}
-  if(s==='valor'){const L=n.lido||{},lid=Object.keys(L).length,f=k=>{const v=String(n[k]??'').trim();return v?'':' falta'},
-      cp=(k,ph,x='')=>`<label class="cmp2${f(k)}">${ph}${L[k]?' <span class="lido">lido</span>':''}${f(k)?' <span class="fl">falta</span>':''}</label><input class="campo${f(k)}" id="n_${k}" value="${esc(n[k])}" ${x}>`;
-    h+=`<h2 class="perg">${lid?'Confirme os dados':'Quanto foi?'}</h2>${lid?`<p class="mudo" style="text-align:center;margin:-8px 0 10px">Lidos do talão${n.leitura==='telemovel'?' (leitura simples no telemóvel)':' pela Claude'}. Corrija o que estiver mal.</p>`:''}
-    <div class="valor-g${f('valor')}"><input id="n_valor" inputmode="decimal" placeholder="0,00" value="${esc(n.valor)}"><span>€</span></div>
-    ${cp('desc','Em que gastou')}
-    <div class="duo"><div style="flex:1">${cp('data','Data','type="date"')}</div><div style="flex:1">${cp('doc','N.º do talão / fatura')}</div></div>
-    ${cp('forn','Fornecedor / loja')}
-    <div class="duo"><div style="flex:1">${cp('nif','NIF do fornecedor','inputmode="numeric" maxlength="9"')}</div><div style="flex:1"><label class="cmp2">IVA${L.iva?' <span class="lido">lido</span>':''}</label><input class="campo" id="n_iva" inputmode="decimal" value="${esc(n.iva)}" placeholder="0,00"></div></div>
-    <label class="cmp2${n.emp?'':' falta'}">Fatura em nome de${n.emp?'':' <span class="fl">falta</span>'}</label><div class="seg" style="margin-bottom:10px">${empresasDe(E.opId).map(id=>`<button class="${n.emp===id?'on':''}" onclick="nLer();nv().emp='${id}';rer()">${esc(EMP(id).nome.split(/[,-]/)[0].trim())}</button>`).join('')}</div>
-    ${lid&&!n.nifCli?'<div class="aviso-a">O talão não tem o NIF da empresa. Da próxima vez peça fatura com o NIF (ver «Empresas»).</div>':''}
-    ${n.nifCli&&!empresasDe(E.opId).some(id=>EMP(id).nif===String(n.nifCli).replace(/\D/g,'').slice(-9))?`<div class="bloq">O NIF da fatura (${esc(n.nifCli)}) não é de nenhuma das suas empresas.</div>`:''}
+    <label class="talao grande-t ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>Tocar para repetir</small>`:`${SV_(ICN.foto)}<b>Tirar fotografia</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{const n=nv();n.foto=u;V.tentou=false;lerTalao(u);n.p=passos(n).indexOf('valor');telApp()},1200)"></label>`;pe='seg'}
+  if(s==='valor'){const L=n.lido||{},f=k=>String(n[k]??'').trim()?'':' falta',lb=(k,t)=>`<label class="cmp2">${t}${L[k]?' <span class="lido">lido</span>':''}</label>`,emps=empresasDe(E.opId);
+    h+=`<h2 class="perg">Quanto foi?</h2>${estadoLeitura(n)}
+    <div class="valor-g"><input id="n_valor" inputmode="decimal" placeholder="0,00" value="${esc(n.valor)}"><span>€</span></div>
+    ${lb('forn','Fornecedor / loja')}<input class="campo" id="n_forn" value="${esc(n.forn)}" placeholder="ex.: Agriloja">
+    ${lb('desc','Em que gastou')}<input class="campo" id="n_desc" value="${esc(n.desc)}" placeholder="ex.: 2 filtros de óleo">
     ${n.cat==='Representação'?`<input class="campo" id="n_com" placeholder="Com quem" value="${esc(n.com)}">`:''}
-    <details class="mais" ${n.maq?'open':''}><summary>Máquina ou viatura (opcional)</summary>
-      <select class="campo" id="n_maq"><option value="">Sem máquina nem viatura</option>${MAQS.map(m=>`<option ${n.maq===m?'selected':''}>${esc(m)}</option>`).join('')}</select></details>`;pe='seg'}
+    ${emps.length>1?`<label class="cmp2">Fatura em nome de</label><div class="seg" style="margin-bottom:10px">${emps.map(id=>`<button class="${n.emp===id?'on':''}" onclick="nLer();nv().emp='${id}';rer()">${esc(EMP(id).nome.split(/[,-]/)[0].trim())}</button>`).join('')}</div>`:''}`;pe='seg'}
   if(s==='pag')h+=`<h2 class="perg">Como pagou?</h2><div class="tiles um">${PAG2.map(([v,t])=>tile('pag',v,t+(v==='revolut'?`<small>Saldo ${eur(saldoRevolut(E.opId))}</small>`:v==='proprio'?'<small>A empresa devolve-lhe</small>':'<small>Fica em dívida ao fornecedor</small>'),v,n.pag===v)).join('')}</div>`;
   if(s==='fim'){h+=`<h2 class="perg">Confirme e envie</h2><div class="resumo">${n.foto?`<img src="${n.foto}" onclick="verFoto(this.src)">`:''}
       <div><b class="vv">${eur(parseFloat(String(n.valor).replace(',','.')))}</b><span>${esc(n.desc)}</span>
-      <small>${n.tipo==='geral'?esc(n.cat)+' · ':''}${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}${n.maq?' · '+esc(n.maq):''}</small><small>${(PAG2.find(x=>x[0]===n.pag)||[,''])[1]}</small></div></div>`;pe='env';
+      <small>${n.tipo==='geral'?esc(n.cat)+' · ':''}${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}${n.maq?' · '+esc(n.maq):''}</small><small>${(PAG2.find(x=>x[0]===n.pag)||[,''])[1]}</small></div></div>${(n.leit||{}).estado==='feito'&&(n.leit.faltam||[]).length?`<div class="aviso-a">Ao talão falta: ${n.leit.faltam.join(', ')}.</div>`:''}`;pe='env';
     const pc=n.dt==='aut'&&E.pedidos.find(p=>p.id===n.ref),vv=parseFloat(String(n.valor).replace(',','.'));
     if(pc&&vv>saldoCod(pc))h+=`<div class="bloq">Passa ${eur(vv-saldoCod(pc))} do que ${esc(nomeOp(pc.por))} autorizou. Vai assinalado ao escritório.</div>`}
   if(V.tentou&&typeof V.tentou==='string')h+=`<p class="erro" style="text-align:center">${V.tentou}</p>`;
@@ -546,7 +538,7 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
   return h+rod+voltar}
 function enviar(){const n=nv();E.n.dsp++;
   const dt=n.dt;
-  const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),nif:String(n.nif).trim(),doc:String(n.doc).trim(),iva:parseFloat(String(n.iva).replace(',','.'))||null,emp:n.emp,nifCli:n.nifCli||null,leitura:n.leitura||null,pag:n.pag,estado:'enviada',hist:[]};
+  const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),nif:String(n.nif).trim(),doc:String(n.doc).trim(),iva:parseFloat(String(n.iva).replace(',','.'))||null,emp:n.emp,faltam:(n.leit||{}).faltam||null,nifCli:n.nifCli||null,leitura:n.leitura||null,pag:n.pag,estado:'enviada',hist:[]};
   E.despesas.push(x);V={ecra:'feito',id:x.id};gravar()}
 function ecraFeito(){const x=E.despesas.find(d=>d.id===V.id);
   return `<div class="feito-g"><span>✓</span><h2 class="perg">Despesa enviada</h2><p class="mudo">${x.id} · ${eur(x.valor)}</p></div>
@@ -601,18 +593,27 @@ function ecraConta(){const id=E.opId;
 
 // ---------- leitura do talão: Claude (Supabase) e, se não houver, leitura simples no telemóvel ----------
 const FN_TALAO='https://dxhpsgyysphzaeatafit.supabase.co/functions/v1/despesas-ler-talao';
-async function lerTalao(u){V.lendo='A ler o talão…';telApp();const n=nv();let d=null;
-  try{const r=await fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:'image/jpeg'})});
+function estadoLeitura(n){const r=n.leit||{};
+  if(r.estado==='lendo')return `<div class="lendo" style="margin:-6px 0 10px"><i></i>A ler o talão… pode escrever já</div>`;
+  if(r.estado==='feito'){const fl=r.faltam||[];return fl.length?`<div class="aviso-a">Ao talão falta: ${fl.join(', ')}. Peça uma fatura completa da próxima vez.</div>`:`<div class="ok-v" style="text-align:center">Talão com todos os elementos ✓</div>`}
+  if(r.estado==='falhou')return `<div class="aviso-a" style="text-align:center">Não consegui ler o talão. Escreva o valor e o fornecedor.</div>`;return ''}
+const comTempo=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
+async function lerTalao(u){const n=nv(),meu=n.leit={estado:'lendo'};let d=null;
+  try{const r=await comTempo(fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:'image/jpeg'})}),15000);
     const j=await r.json();if(j.ok){d=j.dados;n.leitura='claude'}}catch(e){}
-  if(!d){V.lendo='A ler o talão no telemóvel…';telApp();try{d=await ocrTelemovel(u);n.leitura='telemovel'}catch(e){d=null}}
-  V.lendo=null;if(d)aplicarLeitura(n,d);if(d&&d.legivel===false){V.tentou='Não consegui ler bem. Tire outra fotografia, mais perto e com luz.';return telApp()}
-  n.p=passos(n).indexOf('valor');V.tentou=false;telApp()}
+  if(!d){try{d=await comTempo(ocrTelemovel(u),25000);n.leitura='telemovel'}catch(e){d=null}}
+  if(n.leit!==meu)return; // tirou outra fotografia entretanto
+  const aqui=V.ecra==='nova'&&V.n===n;if(aqui)nLer(); // guardar primeiro o que ele já escreveu
+  if(!d||d.legivel===false){meu.estado='falhou'}else{aplicarLeitura(n,d);meu.estado='feito';meu.faltam=faltamNoTalao(d)}
+  if(aqui){const foco=document.activeElement&&document.activeElement.id;rer();if(foco){const e=document.getElementById(foco);if(e){e.focus();try{e.setSelectionRange(e.value.length,e.value.length)}catch(x){}}}}}
+function faltamNoTalao(d){const f=[];if(!d.nif_fornecedor)f.push('NIF do fornecedor');if(!d.nif_cliente)f.push('NIF da empresa');if(!d.numero_documento)f.push('n.º do documento');if(!d.data)f.push('data');if(d.total==null)f.push('total');return f}
 function aplicarLeitura(n,d){const L=n.lido={};const pos=(k,v)=>{if(v!=null&&String(v).trim()!==''&&!String(n[k]||'').trim()){n[k]=v;L[k]=1}};
   pos('valor',d.total!=null?String(d.total).replace('.',','):null);pos('forn',d.fornecedor);pos('nif',(d.nif_fornecedor||'').replace(/\D/g,'').slice(-9)||null);
   pos('doc',d.numero_documento);if(d.data){n.data=d.data;L.data=1}pos('iva',d.iva!=null?String(d.iva).replace('.',','):null);pos('desc',d.descricao);n.nifCli=d.nif_cliente||null;const ec=n.nifCli&&EMPRESAS.find(e=>e.nif===String(n.nifCli).replace(/\D/g,'').slice(-9));if(ec&&empresasDe(E.opId).includes(ec.id))n.emp=ec.id}
 let TSP=null;
+function reduzir(u,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.src=u})}
 async function ocrTelemovel(u){if(!TSP)TSP=carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');await TSP;
-  const r=await Tesseract.recognize(u,'por');const t=r.data.text,T=t.replace(/\s+/g,' ');
+  const r=await Tesseract.recognize(await reduzir(u,1000),'por');const t=r.data.text,T=t.replace(/\s+/g,' ');
   const num=x=>x?parseFloat(x.replace(/\s/g,'').replace(/\.(?=\d{3}\b)/g,'').replace(',','.')):null;
   const nifs=[...T.matchAll(/(?:NIF|N\.?I\.?F|Contribuinte|NIPC)[^\d]{0,12}(?:PT)?\s?(\d{9})/gi)].map(m=>m[1]);
   const tot=[...T.matchAll(/TOTAL[^\d]{0,15}(\d{1,5}[.,]\d{2})/gi)].map(m=>num(m[1]));
@@ -636,7 +637,7 @@ function escritorio(){const el=document.getElementById('esc');if(!el)return;
   h+=`<div class="esc-tabs">${t('validar','Por validar')}${t('todas','Todas')}${t('codigos','Códigos provisórios')}${t('revolut','Revolut'+(sd.length?' ⚠':''))}${t('contas','Conta corrente')}${t('pessoas','Pessoas e empresas')}</div>`;
   if(VE.tab==='validar'||VE.tab==='todas'){const l=(VE.tab==='validar'?por:[...E.despesas]).sort((a,b)=>b.criada.localeCompare(a.criada));
     h+=l.length?`<table><tr><th></th><th>Despesa</th><th>Destino</th><th>Pagamento</th><th style="text-align:right">Valor</th><th>Estado</th><th></th></tr>`+l.map(x=>{const [et,cl]=EST[x.estado];
-      return `<tr><td>${x.foto?`<img class="thumb" src="${x.foto}" onclick="verFoto(this.src)">`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${x.emp?'<b>'+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim())+'</b> · ':''}${esc(x.forn)}${x.doc?' · '+esc(x.doc):''}${x.nif?' · NIF '+esc(x.nif):''} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
+      return `<tr><td>${x.foto?`<img class="thumb" src="${x.foto}" onclick="verFoto(this.src)">`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${x.emp?'<b>'+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim())+'</b> · ':''}${esc(x.forn)}${x.doc?' · '+esc(x.doc):''}${x.faltam&&x.faltam.length?' · <b class="dif">talão sem '+esc(x.faltam.join(', '))+'</b>':''}${x.nif?' · NIF '+esc(x.nif):''} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
         <td><small>${esc(destTxt(x))}</small>${acimaAut(x)?'<br><small class="dif">Acima do autorizado</small>':''}</td><td><small>${PAG[x.pag]}</small></td><td style="text-align:right"><b>${eur(x.valor)}</b></td><td><span class="vb ${cl}">${et}</span></td>
         <td>${x.estado==='enviada'?`<button class="mini" onclick="decidir('${x.id}','aprovada')">Validar</button> <button class="mini" onclick="decidir('${x.id}','recusada')">Recusar</button>`:''}${x.estado==='aprovada'&&x.pag==='proprio'?`<button class="mini" onclick="reembolsar('${x.id}')">Reembolsado</button>`:''}</td></tr>`}).join('')+'</table>':'<p class="vazio">Nada por validar.</p>'}
   if(VE.tab==='codigos'){const l=[...E.pedidos].sort((a,b)=>b.criado.localeCompare(a.criado));
