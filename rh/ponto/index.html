@@ -207,6 +207,10 @@ html.app .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;b
 html.app .ecra{border-radius:0;height:100dvh}
 html.app .est{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
 html.app #btRede{pointer-events:none}
+.grid-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ft2{border:2px dashed #c9d4c5;border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px;justify-content:center}
+.ft2 b{font-size:13.5px}.ft2 small{font-size:11.5px;color:var(--mudo)}.ft2 .cam-ic{font-size:24px}
+.ft2.feito{border-style:solid;border-color:var(--verde)}.ft2 img{width:100%;height:72px;object-fit:cover;border-radius:8px}
 footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
 </style>
 </head>
@@ -233,7 +237,7 @@ footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
     </div>
   </section>
 </main>
-<footer>Versão 0.15 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.17 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -265,6 +269,8 @@ Object.assign(SV,{
   'CREW-APANHA':{nome:'Apanha e limpeza (Crew)',descricao:'Trabalho manual nas linhas.',epi:['Luvas de cabedal','Botas','Colete de alta visibilidade','Boné'],proibido:['Andar à frente de tratores em movimento'],preparacao:['Água e sombra para a equipa'],limpeza:['Ferramentas recolhidas e contadas']},
   'IND-REP':{nome:'Reparação em serralharia',descricao:'Soldadura e corte de metal.',epi:['Máscara de soldar','Luvas de soldador','Avental de cabedal','Botas S3','Óculos'],proibido:['Soldar perto de combustíveis','Trabalhar sem extintor por perto'],preparacao:['Verificar cabos e massa da máquina de soldar','Zona limpa de materiais inflamáveis'],limpeza:['Desligar garrafas de gás','Arrumar a bancada']},
   'IND-MONT':{nome:'Montagem de estrutura metálica',descricao:'Montagem em altura.',epi:['Capacete','Arnês','Luvas','Botas S3','Colete'],proibido:['Trabalhar em altura sem arnês preso'],preparacao:['Plataforma inspecionada','Zona isolada por baixo'],limpeza:['Recolher parafusos e sobras']}});
+if(SV['SRV-ATOM'])SV['SRV-ATOM'].lub={nome:'atomizador',horas:10,pontos:['Cardan e cruzetas do atomizador','Rolamentos da turbina']};
+if(SV['SRV-DEST'])SV['SRV-DEST'].lub={nome:'destroçador',horas:8,pontos:['Cardan e cruzetas','Rolamentos do rotor','Rolo de apoio']};
 const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png',maquina:true},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png',maquina:true},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png',maquina:true},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png',maquina:false}};
 const marcaAtual=()=>{if(!E.opId)return 'grupo';const o=OP(E.opId);if(o.marca)return o.marca;const t=aberto();return t?t.marca:'grupo'};
 const H = id => HERDADES.find(h=>h.id===id);
@@ -284,11 +290,11 @@ if(!E){ // semente: um dia anterior com guia em falta, para mostrar alertas, tra
      contadorEntrada:3412.4,contadorSaida:3420.9,jdEntrada:3412.1,jdSaida:3420.9,
      guia:{estado:'falta'},criadoOffline:false,sync:true,eventos:[]}],fila:[]};
 }
-E.provisorios=E.provisorios||[];E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};E.guias=E.guias||{};E.gps=E.gps||HERDADES[0].id;
+E.provisorios=E.provisorios||[];E.lub=E.lub||{};E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};E.guias=E.guias||{};E.gps=E.gps||HERDADES[0].id;
 E.provisorios.forEach(p=>{if(!D.operadores.find(o=>o.id===p.id))D.operadores.push(p)});
 const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function verFoto(src){const d=document.createElement('div');d.id='vf';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
-function gravar(){localStorage.setItem(CH,JSON.stringify(E));desenhar()}
+function gravar(){try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){console.warn('sem espaço para gravar',e)}desenhar()}
 const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
 const hh=s=>s?s.slice(11,16):'—';
 const dd=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
@@ -368,7 +374,8 @@ function telApp(){
   else if(V.ecra==='saida')c=ecraSaida();
   else if(V.ecra==='guia')c=ecraGuia();
   else if(V.ecra==='manut')c=ecraManut();
-  if(!gpsOk()&&['inicio','obra','maquina','saida','juntar','manut'].includes(V.ecra))c=avisoGpsTxt()+c;
+  else if(V.ecra==='fotos')c=ecraFotos();
+  if(!gpsOk()&&['inicio','obra','maquina','saida','juntar','manut','fotos'].includes(V.ecra))c=avisoGpsTxt()+c;
   if(V.ecra==='inicio'&&(APP?E.rostosDesc[E.opId]:E.rostos[E.opId]))c+=`<p style="text-align:center;margin:14px 0 0"><button class="mini" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()">Registar o rosto outra vez</button></p>`;
   else if(V.ecra==='inicio')c+=`<div class="cart" style="margin-top:14px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel, sem escrever o nome.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
   if(op.provisorio)c=`<div class="prov">Conta provisória · o seu código é <b>${op.cod}</b>${op.nif?' (4 últimos números do NIF)':' (guarde-o)'}. Também pode entrar pelo rosto. O escritório vai completar o seu registo.</div>`+c;
@@ -376,6 +383,7 @@ function telApp(){
   if(V.ecra==='obra')listaObras();
   if(V.ecra==='maquina'&&V.comMaq)listaMaq();
   if(V.ecra==='guia')infoGuia(V.turno);
+  if(V.ecra==='saida')estSaida();
 }
 const norm=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
 function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
@@ -415,7 +423,7 @@ function ecraRegisto(){const r=V.reg||{};const f=(k,ph,x='')=>`<input class="cam
   <div class="erro" id="rErro"></div>
   <button class="btn p" onclick="registar()">Registar e começar a trabalhar</button>
   <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
-function comprimir(fl,cb){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=700/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
+function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=(max||700)/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
 const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
 function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
   return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'REGISTO DE PONTO':'FOTOGRAFIA DO ROSTO'}</div>
@@ -612,6 +620,8 @@ function entrar(){if(!gpsOk())return telApp();const o=OB(V.obra),h=H(o.herdadeId
     maquinaId:V.comMaq?V.maq:null,entrada:now,saida:null,almocoIni:null,almocoFim:null,
     contadorEntrada:V.comMaq?parseFloat(String(V.cont).replace(',','.')):null,contadorSaida:null,jdEntrada:null,jdSaida:null,
     gps:posAgora(),via:E.via||'codigo',guia:{estado:'falta'},sync:false,eventos:[]};
+  if(t.maquinaId){const ult=E.turnos.filter(x=>x.maquinaId===t.maquinaId&&x.entrada).sort((a,b)=>b.entrada.localeCompare(a.entrada))[0];
+    if(!ult||ult.operadorId!==E.opId)t.troca={de:ult?ult.operadorId:null,turnoAnterior:ult?ult.id:null,checkoutFeito:!!(ult&&ult.checkout&&ult.checkout.fim)}}
   E.turnos.push(t);marcar(t,'entrada');
   if(eChefe())(V.equipa||[]).forEach((id,i)=>{const x={...t,id:t.id+'-'+i,operadorId:id,maquinaId:null,contadorEntrada:null,registadoPor:E.opId,chefeTurno:t.id,guia:{estado:'falta',ref:t.id},eventos:[]};E.turnos.push(x);marcar(x,'entrada')});
   V={ecra:'inicio'};gravar()}
@@ -624,8 +634,11 @@ const CK=[
     {k:'oleoHidr',n:'Óleo hidráulico (visor ou vareta)',op:NIV,mau:['min','abaixo'],vareta:true},
     {k:'comb',n:'Combustível',pct:true},
     {k:'adblue',n:'AdBlue',pct:true}]},
-  {sec:'Inspeção geral',itens:[
-    {k:'fugas',n:'Fugas de óleo',op:[['nao','Não há fugas'],['sim','Há fugas']],mau:['sim']},
+  {sec:'Inspeção geral (todos os dias)',itens:[
+    {k:'pneus',n:'Estado dos pneus',op:[['bom','Bons'],['gasto','Gastos'],['danificado','Furado / danificado']],mau:['gasto','danificado']},
+    {k:'fugasTravao',n:'Fugas de óleo nos engates do travão',op:[['nao','Não há fugas'],['sim','Há fugas']],mau:['sim']},
+    {k:'fugasCubos',n:'Fugas de óleo nos cubos das rodas',op:[['nao','Não há fugas'],['sim','Há fugas']],mau:['sim']},
+    {k:'fugas',n:'Outras fugas de óleo (motor, hidráulico)',op:[['nao','Não há fugas'],['sim','Há fugas']],mau:['sim']},
     {k:'limpeza',n:'Limpeza da máquina',op:[['limpa','Limpa'],['suja','Suja']],mau:['suja']}]},
   {sec:'Lubrificação',lub:true},
   {sec:'Segurança',so:'completa',itens:[
@@ -634,22 +647,24 @@ const CK=[
     {k:'colete',n:'Colete refletor',op:[['sim','Tem'],['nao','Não tem']],mau:['nao']}]}];
 const PLUB=[['eixoF','Eixo da frente'],['eixoT','Eixo traseiro'],['cilElev','Cilindros de elevação do hidráulico'],['bracos','Braços do hidráulico'],['terceiro','Terceiro ponto hidráulico']];
 const manutAberta=t=>!!(t&&t.manut&&!t.manut.fim);
-function tipoVerif(t){const ant=E.turnos.filter(x=>x.id!==t.id&&x.operadorId===t.operadorId&&x.manut&&x.manut.fim&&x.manut.tipo==='completa');
+function tipoVerif(t){if(t.troca)return {tipo:'completa',motivo:'troca de trator'};const ant=E.turnos.filter(x=>x.id!==t.id&&x.operadorId===t.operadorId&&x.manut&&x.manut.fim&&x.manut.tipo==='completa');
   if(!ant.some(x=>x.obraId===t.obraId))return {tipo:'completa',motivo:'obra nova'};
   if(!ant.some(x=>x.obraId===t.obraId&&x.maquinaId===t.maquinaId))return {tipo:'completa',motivo:'trator diferente nesta obra'};
   return {tipo:'diaria',motivo:'verificação diária'}}
 function reMan(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;gravar();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
 function comecarManut(){if(!gpsOk())return telApp();const t=aberto();t.manut={ini:agora(),fim:null,...tipoVerif(t),r:{},fotos:{},lub:{},serv:{}};marcar(t,'manut_ini');V={ecra:'manut'};gravar()}
-function mSet(k,v){aberto().manut.r[k]=v;reMan()}
-function mLub(k,v){aberto().manut.lub[k]=v;reMan()}
-function mServ(i){const S=aberto().manut.serv;S[i]=!S[i];reMan()}
-function mFoto(inp,k){comprimir(inp.files[0],u=>{aberto().manut.fotos[k]=u;reMan()})}
+function curM(){const t=aberto();return V.manutSaida?t.manutSaida:t.manut}
+function mSet(k,v){curM().r[k]=v;reMan()}
+function mLub(k,v){curM().lub[k]=v;reMan()}
+function mServ(i){const S=curM().serv;S[i]=!S[i];reMan()}
+function mFoto(inp,k){comprimir(inp.files[0],u=>{curM().fotos[k]=u;reMan()})}
 const catNiv=v=>v<17?'abaixo':v<50?'min':v<83?'meio':'max';
 function txtNiv(v){return ({abaixo:'Abaixo do mínimo',min:'No mínimo',meio:'Meio (entre mínimo e máximo)',max:'No máximo'})[catNiv(v)]}
-function mNiv(k,v){const R=aberto().manut.r;R[k]=catNiv(v);R[k+'_v']=v;reMan()}
+function mNiv(k,v){const R=curM().r;R[k]=catNiv(v);R[k+'_v']=v;reMan()}
 function txtPct(v){const q=[[0,'Vazio'],[25,'¼'],[50,'½'],[75,'¾'],[100,'Cheio']].reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a);return (Math.abs(q[0]-v)<=2?q[1]:'perto de '+q[1])+' · '+v+'%'}
 function blocoManut(t){const M=t.manut;
-  if(!M){const v=tipoVerif(t);return `<div class="alerta"><b>Verificação do trator por fazer</b><br>${v.tipo==='completa'?'Completa, porque é '+v.motivo+': níveis, fugas, limpeza, lubrificação e segurança.':'Diária: níveis, fugas e limpeza.'}<button class="btn a" onclick="comecarManut()">Começar manutenção</button></div>`}
+  if(t.troca&&!(t.checkin&&t.checkin.fim)){const de=t.troca.de&&OP(t.troca.de);return `<div class="alerta"><b>Receção do trator (check-in) por fazer</b><br>${de?`Este trator estava com ${esc(de.nome)}${t.troca.checkoutFeito?', que fez a entrega ✓.':'. <b>Não foi feita a entrega (check-out)</b>: o escritório fica avisado.'}`:'É a primeira vez que pega neste trator.'} Antes de começar, fotografe o trator tal como o recebe.<button class="btn a" onclick="V={ecra:'fotos',tipo:'checkin'};telApp()">Fazer o check-in do trator</button></div>`}
+  if(!M){const v=tipoVerif(t);return `<div class="alerta"><b>Verificação do trator por fazer</b><br>${v.tipo==='completa'?'Completa, porque é '+v.motivo+': níveis, inspeção geral e segurança.':'Diária: níveis e inspeção geral (pneus, fugas, limpeza).'}${planosLub(t).some(p=>estadoLub(t,p).vencida)?' <b>Lubrificação vencida: fazer hoje.</b>':''}<button class="btn a" onclick="comecarManut()">Começar manutenção</button></div>`}
   if(!M.fim)return `<div class="aviso-a"><b>Manutenção em curso</b> desde ${hh(M.ini)}<button class="btn a" onclick="V={ecra:'manut'};telApp()">Continuar a verificação</button></div>`;
   const c=contrariedades(t).length;return `<div class="ok-v">✓ Verificação do trator feita · ${hh(M.ini)}–${hh(M.fim)}${c?` · <b>${c} problema(s) enviado(s) à técnica</b>`:''}</div>`}
 function fotoHtml(M,k){const f=M.fotos[k];return f?`<div class="ck-foto"><img src="${f}" onclick="verFoto(this.src)"><label class="mini">Trocar fotografia<input type="file" accept="image/*" capture="environment" hidden onchange="mFoto(this,'${k}')"></label></div>`
@@ -664,38 +679,91 @@ function itemHtml(M,it){const r=M.r[it.k];let h=`<div class="ck"><div class="ck-
   else h+='<div class="seg">'+it.op.map(([v,n])=>`<button class="${r===v?(it.mau.includes(v)?'on mau':'on'):''}" onclick="mSet('${it.k}','${v}')">${n}</button>`).join('')+'</div>';
   if(it.mau&&it.mau.includes(r))h+=fotoHtml(M,it.k)+`<input class="campo-t" placeholder="O que viu? (opcional)" value="${esc(M.r['obs_'+it.k]||'')}" onchange="mSet('obs_${it.k}',this.value)">`;
   return h+'</div>'}
-function lubHtml(M){const L=M.lub;let h='';
-  if(M.tipo==='diaria'){h+=`<div class="ck"><div class="ck-n">Lubrificou a máquina hoje?</div><div class="seg">${[['nao','Não'],['sim','Sim']].map(([v,n])=>`<button class="${L.fez===v?'on':''}" onclick="mLub('fez','${v}')">${n}</button>`).join('')}</div></div>`;if(L.fez!=='sim')return h}
-  h+=`<div class="ck"><div class="ck-n">Que lubrificação fez?</div><div class="seg">${[['diaria','Diária'],['semanal','Semanal']].map(([v,n])=>`<button class="${L.tipo===v?'on':''}" onclick="mLub('tipo','${v}')">${n}</button>`).join('')}</div>
-  <div class="ck-n" style="margin-top:12px">Pontos que lubrificou</div>`+PLUB.map(([k,n])=>`<button class="vis ${L[k]?'on':''}" onclick="mLub('${k}',${!L[k]})"><span>${L[k]?'✓':''}</span>${n}</button>`).join('');
-  if(M.tipo==='completa'&&!PLUB.every(([k])=>L[k]))h+=`<label class="cmp">Porque não lubrificou os pontos que faltam?</label><input class="campo-t" value="${esc(L.motivo||'')}" onchange="mLub('motivo',this.value)">`;
-  return h+'</div>'}
+const PLANO_BASE={id:'base',nome:'Lubrificação semanal (cada 40 h de motor)',horas:40,pontos:PLUB.map(x=>x[1])};
+function planosLub(t){const l=[PLANO_BASE],sv=SV[t.servicoId];if(sv&&sv.lub)l.push({id:t.servicoId,nome:'Lubrificação do '+sv.lub.nome+' (cada '+sv.lub.horas+' h)',horas:sv.lub.horas,pontos:sv.lub.pontos});return l}
+const chaveLub=(t,p)=>t.maquinaId+'|'+p.id;
+function estadoLub(t,p){const r=E.lub[chaveLub(t,p)],h=t.contadorEntrada;if(!r)return{vencida:true,desde:null,r:null};
+  const desde=h!=null?Math.round((h-r.horas)*10)/10:null;return{vencida:desde==null||desde>=p.horas,desde,falta:desde==null?null:Math.round((p.horas-desde)*10)/10,r}}
+const lubAtiva=(t,M,p)=>!!(M&&M.forcarLub)||estadoLub(t,p).vencida||!!((M.lub||{})[p.id]||{}).fazer;
+function mLubP(id,k,v){const M=curM();M.lub=M.lub||{};M.lub[id]=M.lub[id]||{};if(k==='fazer'&&!v)M.lub[id]={};else M.lub[id][k]=v;reMan()}
+function mLubPt(id,i){const M=curM();M.lub=M.lub||{};const L=M.lub[id]=M.lub[id]||{};L.pts=L.pts||{};L.pts[i]=!L.pts[i];reMan()}
+function lubHtml(t,M){M.lub=M.lub||{};return planosLub(t).map(p=>{const e=estadoLub(t,p),L=M.lub[p.id]||{},ativo=lubAtiva(t,M,p);
+  const quem=e.r?(e.r.por==='oficina'?'na oficina':'por '+esc((OP(e.r.por)||{}).nome||'')):'';
+  let h=`<div class="ck"><div class="ck-n">${esc(p.nome)}</div><div class="mudo" style="margin-bottom:8px">${!e.r?'<b style="color:var(--perigo)">Sem registo</b> de lubrificação deste trator: fazer agora.':e.vencida?`<b style="color:var(--perigo)">Vencida:</b> ${e.desde??'?'} h de motor desde a última (${dd(e.r.em)}, ${quem}).`:`<b style="color:var(--verde)">Em dia:</b> ${e.desde} h desde a última (${dd(e.r.em)}, ${quem}). Faltam ${e.falta} h.`}</div>`;
+  if(!ativo)return h+`<button class="mini" onclick="mLubP('${p.id}','fazer',true)">Fiz a lubrificação agora</button></div>`;
+  const pts=L.pts||{};h+=p.pontos.map((n,i)=>`<button class="vis ${pts[i]?'on':''}" onclick="mLubPt('${p.id}',${i})"><span>${pts[i]?'✓':''}</span>${esc(n)}</button>`).join('');
+  if(!p.pontos.every((x,i)=>pts[i]))h+=`<label class="cmp">Porque não lubrificou os pontos que faltam?</label><input class="campo-t" value="${esc(L.motivo||'')}" onchange="mLubP('${p.id}','motivo',this.value)">`;
+  if(!e.vencida&&!M.forcarLub)h+=`<button class="mini" onclick="mLubP('${p.id}','fazer',false)">Afinal não fiz</button>`;
+  return h+'</div>'}).join('')}
 const pedServ=t=>((SV[t.servicoId]||{}).preparacao)||[];
-function faltasManut(t){const M=t.manut,f=[];
+function faltasManut(t,M=t.manut){const f=[];
   CK.forEach(s=>{if(s.so&&s.so!==M.tipo)return;
-    if(s.lub){const L=M.lub;if(M.tipo==='diaria'&&!L.fez){f.push('lubrificação (sim ou não)');return}if(M.tipo==='diaria'&&L.fez==='nao')return;
-      if(!L.tipo)f.push('tipo de lubrificação');
-      if(!PLUB.some(([k])=>L[k]))f.push('pontos lubrificados');
-      else if(M.tipo==='completa'&&!PLUB.every(([k])=>L[k])&&!(L.motivo||'').trim())f.push('porque não lubrificou tudo');return}
+    if(s.lub){planosLub(t).forEach(p=>{if(!lubAtiva(t,M,p))return;const L=(M.lub||{})[p.id]||{},pts=L.pts||{};
+      if(!p.pontos.every((x,i)=>pts[i])&&!(L.motivo||'').trim())f.push('lubrificação: pontos ou motivo')});return}
     s.itens.forEach(it=>{const r=M.r[it.k];if(r==null||r==='')f.push(it.n.toLowerCase());else if(it.mau&&it.mau.includes(r)&&!M.fotos[it.k])f.push('fotografia: '+it.n.toLowerCase())})});
-  const sp=pedServ(t);if(sp.length&&!sp.every((x,i)=>M.serv[i]))f.push('pedidos deste serviço');
+  const sp=M.forcarLub?[]:pedServ(t);if(sp.length&&!sp.every((x,i)=>M.serv[i]))f.push('pedidos deste serviço');
   return f}
-function contrariedades(t){const M=t.manut,l=[];if(!M)return l;
+function contrariedades(t,M=t.manut){const l=[];if(!M)return l;
   CK.forEach(s=>{if(s.lub||(s.so&&s.so!==M.tipo))return;s.itens.forEach(it=>{const r=M.r[it.k];if(it.mau&&it.mau.includes(r))l.push({k:it.k,n:it.n,v:it.op.find(o=>o[0]===r)[1],foto:M.fotos[it.k],obs:M.r['obs_'+it.k]})})});
-  if(M.tipo==='completa'&&M.lub.tipo&&!PLUB.every(([k])=>M.lub[k]))l.push({k:'lub',n:'Lubrificação incompleta',v:'faltou: '+PLUB.filter(([k])=>!M.lub[k]).map(x=>x[1].toLowerCase()).join(', '),obs:M.lub.motivo});
+  if(t.maquinaId)planosLub(t).forEach(p=>{if(!lubAtiva(t,M,p))return;const L=(M.lub||{})[p.id]||{},pts=L.pts||{};
+    if(!p.pontos.every((x,i)=>pts[i]))l.push({k:'lub-'+p.id,n:p.nome,v:'faltou: '+p.pontos.filter((x,i)=>!pts[i]).join(', ').toLowerCase(),obs:L.motivo})});
   return l}
-function ecraManut(){const t=aberto();if(!t||!t.manut)return '';const M=t.manut,m=MQ(t.maquinaId),f=faltasManut(t);
-  let h=`<div class="cart"><h3>Verificação do trator</h3><div class="mudo">${m.codigo} · ${m.modelo}<br>${M.tipo==='completa'?'Verificação completa ('+M.motivo+')':'Verificação diária'} · começou às ${hh(M.ini)}</div>
+function ecraManut(){const t=aberto();const M=t&&curM();if(!M)return '';const m=MQ(t.maquinaId),f=faltasManut(t,M);
+  let h=`<div class="cart"><h3>${M.forcarLub?'Entrega do trator · verificação completa':'Verificação do trator'}</h3><div class="mudo">${m.codigo} · ${m.modelo}<br>${M.tipo==='completa'?'Verificação completa ('+M.motivo+')':'Verificação diária'} · começou às ${hh(M.ini)}</div>
   <p class="mudo" style="margin:6px 0 0">Veja mesmo cada ponto. O que estiver mal tem de levar fotografia, que segue para a técnica.</p></div>`;
-  CK.forEach(s=>{if(s.so&&s.so!==M.tipo)return;h+=`<div class="ck-sec">${s.sec}</div>`+(s.lub?lubHtml(M):s.itens.map(it=>itemHtml(M,it)).join(''))});
-  const sp=pedServ(t);if(sp.length)h+=`<div class="ck-sec">Pedidos deste serviço (${(SV[t.servicoId]||{}).nome||''})</div>`+sp.map((x,i)=>`<button class="vis ${M.serv[i]?'on':''}" onclick="mServ(${i})"><span>${M.serv[i]?'✓':''}</span>${esc(x)}</button>`).join('');
-  h+=`<label class="cmp">Observações (opcional)</label><textarea class="campo-t" rows="2" onchange="aberto().manut.obs=this.value;reMan()">${esc(M.obs||'')}</textarea>`;
+  CK.forEach(s=>{if(s.so&&s.so!==M.tipo)return;h+=`<div class="ck-sec">${s.sec}</div>`+(s.lub?lubHtml(t,M):s.itens.map(it=>itemHtml(M,it)).join(''))});
+  const sp=M.forcarLub?[]:pedServ(t);if(sp.length)h+=`<div class="ck-sec">Pedidos deste serviço (${(SV[t.servicoId]||{}).nome||''})</div>`+sp.map((x,i)=>`<button class="vis ${M.serv[i]?'on':''}" onclick="mServ(${i})"><span>${M.serv[i]?'✓':''}</span>${esc(x)}</button>`).join('');
+  h+=`<label class="cmp">Observações (opcional)</label><textarea class="campo-t" rows="2" onchange="curM().obs=this.value;reMan()">${esc(M.obs||'')}</textarea>`;
   if(f.length)h+=`<div class="aviso-a">Falta: ${f.join(' · ')}</div>`;
-  return h+`<button class="btn p" ${f.length?'disabled':''} onclick="acabarManut()">Acabar manutenção · ${agora().slice(11,16)}</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar (fica em curso)</button>`}
-function acabarManut(){if(!gpsOk())return telApp();const t=aberto();if(faltasManut(t).length)return reMan();
-  t.manut.fim=agora();t.manut.tecnica=contrariedades(t).length?'por ver':null;marcar(t,'manut_fim');V={ecra:'inicio'};gravar()}
+  return h+`<button class="btn p" ${f.length?'disabled':''} onclick="acabarManut()">Acabar manutenção · ${agora().slice(11,16)}</button><button class="btn s" onclick="V={ecra:V.manutSaida?'saida':'inicio'};telApp()">Voltar (fica em curso)</button>`}
+function acabarManut(){if(!gpsOk())return telApp();const t=aberto(),M=curM(),sai=!!V.manutSaida;if(faltasManut(t,M).length)return reMan();
+  const hc=sai&&t.contSaidaTxt?parseFloat(String(t.contSaidaTxt).replace(',','.')):t.contadorEntrada;
+  M.lubFeitas=[];planosLub(t).forEach(p=>{if(!lubAtiva(t,M,p))return;const pts=((M.lub||{})[p.id]||{}).pts||{};
+    if(p.pontos.every((x,i)=>pts[i])&&hc!=null&&!isNaN(hc)){E.lub[chaveLub(t,p)]={horas:hc,em:agora(),por:t.operadorId};M.lubFeitas.push(p.nome)}});
+  M.fim=agora();M.tecnica=contrariedades(t,M).length?'por ver':null;marcar(t,sai?'checkout_verif_fim':'manut_fim');V=sai?{ecra:'fotos',tipo:'checkout'}:{ecra:'inicio'};gravar()}
 
-function ecraSaida(){const t=aberto();const m=t.maquinaId&&MQ(t.maquinaId);
+const ANG=[['frente','Frente','canto da frente, a 45°'],['traseira','Traseira','canto de trás, a 45°'],['latEsq','Lateral esquerda','de lado, a 45°'],['latDir','Lateral direita','de lado, a 45°']];
+const INT=[['painel','Interior: painel e comandos'],['cabine','Interior: banco e cabine']];
+function regFotos(t,tipo){t[tipo]=t[tipo]||{ini:agora(),fim:null,fotos:{},alfaia:null,alfaiaNome:'',alfaiaFotos:{},danosResp:null,danos:[]};return t[tipo]}
+const regAtual=()=>regFotos(aberto(),V.tipo);
+const nFotos=R=>Object.keys(R.fotos||{}).length+Object.keys(R.alfaiaFotos||{}).length+(R.danos||[]).filter(d=>d.foto).length;
+function fotoTile(k,n,dica,src,fn){return `<label class="ft2 ${src?'feito':''}">${src?`<img src="${src}">`:'<span class="cam-ic">📷</span>'}<b>${n}</b>${dica?`<small>${dica}</small>`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="${fn}(this,'${k}')"></label>`}
+function faltasFotos(R){const f=[];ANG.forEach(([k,n])=>{if(!R.fotos[k])f.push(n.toLowerCase())});INT.forEach(([k,n])=>{if(!R.fotos[k])f.push(n.toLowerCase())});
+  if(!R.alfaia)f.push('máquina acoplada (sim ou não)');else if(R.alfaia==='sim'){if(!R.alfaiaNome.trim())f.push('nome da máquina');ANG.forEach(([k,n])=>{if(!R.alfaiaFotos[k])f.push('máquina: '+n.toLowerCase())})}
+  if(!R.danosResp)f.push('danos (sim ou não)');else if(R.danosResp==='sim')R.danos.forEach((d,i)=>{if(!d.desc.trim()||!d.foto)f.push('dano '+(i+1)+': descrição e fotografia')});
+  return f}
+function regSet(k,v){const R=regAtual();R[k]=v;if(k==='danosResp'&&v==='sim'&&!R.danos.length)R.danos.push({desc:'',foto:null});reMan()}
+function fotoReg(inp,k){comprimir(inp.files[0],u=>{regAtual().fotos[k]=u;reMan()},480)}
+function fotoAlf(inp,k){comprimir(inp.files[0],u=>{regAtual().alfaiaFotos[k]=u;reMan()},480)}
+function danoSet(i,k,v){regAtual().danos[i][k]=v;reMan()}
+function danoFoto(inp,i){comprimir(inp.files[0],u=>{regAtual().danos[i].foto=u;reMan()},480)}
+function danoNovo(){regAtual().danos.push({desc:'',foto:null});reMan()}
+function ecraFotos(){const t=aberto();if(!t)return '';const tipo=V.tipo,R=regFotos(t,tipo),m=MQ(t.maquinaId),f=faltasFotos(R),ci=tipo==='checkin';
+  let h=`<div class="cart"><h3>${ci?'Receção do trator (check-in)':'Entrega do trator (check-out)'}</h3><div class="mudo">${m.codigo} · ${m.modelo}. Fotografe o trator ${ci?'tal como o recebe':'tal como o deixa'}. Estas fotografias mostram em que estado o trator passou de um tratorista para o outro.</div></div>
+  <div class="ck-sec">Trator · 4 ângulos a 45°</div><div class="grid-f">${ANG.map(([k,n,d])=>fotoTile(k,n,d,R.fotos[k],'fotoReg')).join('')}</div>
+  <div class="ck-sec">Interior</div><div class="grid-f">${INT.map(([k,n])=>fotoTile(k,n,'',R.fotos[k],'fotoReg')).join('')}</div>
+  <div class="ck-sec">Máquina acoplada</div><div class="ck"><div class="ck-n">Tem alguma máquina ou alfaia acoplada?</div><div class="seg">${[['nao','Não'],['sim','Sim']].map(([v,n])=>`<button class="${R.alfaia===v?'on':''}" onclick="regSet('alfaia','${v}')">${n}</button>`).join('')}</div>
+  ${R.alfaia==='sim'?`<input class="campo-t" placeholder="Que máquina? (ex.: atomizador 2000 L)" value="${esc(R.alfaiaNome)}" onchange="regSet('alfaiaNome',this.value)"><div class="grid-f" style="margin-top:8px">${ANG.map(([k,n,d])=>fotoTile(k,n,d,R.alfaiaFotos[k],'fotoAlf')).join('')}</div>`:''}</div>
+  <div class="ck-sec">Danos que já existem</div><div class="ck"><div class="ck-n">Há algum dano, peça partida ou amolgada?</div><div class="seg">${[['nao','Não há danos'],['sim','Há danos']].map(([v,n])=>`<button class="${R.danosResp===v?(v==='sim'?'on mau':'on'):''}" onclick="regSet('danosResp','${v}')">${n}</button>`).join('')}</div>
+  ${R.danosResp==='sim'?R.danos.map((d,i)=>`<div class="ck-n" style="margin:10px 0 4px">Dano ${i+1}</div><input class="campo-t" placeholder="O que está estragado e onde (ex.: guarda-lamas traseiro esquerdo amolgado)" value="${esc(d.desc)}" onchange="danoSet(${i},'desc',this.value)">${d.foto?`<div class="ck-foto"><img src="${d.foto}" onclick="verFoto(this.src)"><label class="mini">Trocar<input type="file" accept="image/*" capture="environment" hidden onchange="danoFoto(this,${i})"></label></div>`:`<label class="foto-obr">📷 Fotografia do dano (obrigatória)<input type="file" accept="image/*" capture="environment" hidden onchange="danoFoto(this,${i})"></label>`}`).join('')+`<button class="mini" style="margin-top:10px" onclick="danoNovo()">+ Juntar outro dano</button>`:''}</div>`;
+  if(f.length)h+=`<div class="aviso-a">Falta: ${f.join(' · ')}</div>`;
+  return h+`<button class="btn p" ${f.length?'disabled':''} onclick="acabarFotos()">${ci?'Concluir o check-in':'Concluir a entrega'}</button><button class="btn s" onclick="V={ecra:'${ci?'inicio':'saida'}'};telApp()">Voltar</button>`}
+function acabarFotos(){if(!gpsOk())return telApp();const t=aberto(),tipo=V.tipo,R=regAtual();if(faltasFotos(R).length)return reMan();
+  R.fim=agora();marcar(t,tipo+'_fim');V={ecra:tipo==='checkin'?'inicio':'saida'};gravar()}
+function comecarCheckout(){if(!gpsOk())return telApp();const t=aberto();if(!t.manutSaida){t.manutSaida={ini:agora(),fim:null,tipo:'completa',motivo:'entrega do trator',forcarLub:true,r:{},fotos:{},lub:{},serv:{}};marcar(t,'checkout_ini')}V={ecra:'manut',manutSaida:true};gravar()}
+function estSaida(){const b=document.getElementById('btSai'),t=aberto();if(!b||!t||!t.maquinaId)return;const ms=t.manutSaida,co=t.checkout;
+  b.disabled=!(String(t.contSaidaTxt||'').trim()&&t.deixa!=null&&(!t.deixa||(ms&&ms.fim&&co&&co.fim)))}
+function ecraSaidaMaq(t,m){const ms=t.manutSaida,co=t.checkout,dx=t.deixa;
+  return `<div class="cart"><h3>Picar saída · ${agora().slice(11,16)}</h3><div class="mudo">${obraTxt(OB(t.obraId)).tit} · entrada ${hh(t.entrada)}</div>
+  <label class="cmp">Horas do contador do ${m.codigo} agora</label><input class="num" id="contS" inputmode="decimal" placeholder="Entrada: ${t.contadorEntrada}" value="${esc(t.contSaidaTxt||'')}" oninput="aberto().contSaidaTxt=this.value;estSaida()" onchange="gravar()">
+  <div class="ck" style="margin-top:12px"><div class="ck-n">Amanhã continua com este trator?</div><div class="seg"><button class="${dx===false?'on':''}" onclick="aberto().deixa=false;gravar()">Sim, continuo</button><button class="${dx===true?'on':''}" onclick="aberto().deixa=true;gravar()">Não, vou deixá-lo</button></div>
+  ${dx?`<p class="mudo" style="margin:8px 0 4px">Ao deixar o trator faz a entrega (check-out): verificação completa, com toda a lubrificação, e as fotografias.</p>
+    <div class="linha"><span>1. Verificação completa</span><b>${ms&&ms.fim?'✓ feita':ms?'em curso':'por fazer'}</b></div>
+    <div class="linha"><span>2. Fotografias da entrega</span><b>${co&&co.fim?'✓ feitas':'por fazer'}</b></div>
+    ${!(ms&&ms.fim)?`<button class="btn a" onclick="comecarCheckout()">${ms?'Continuar a verificação':'Começar a verificação de entrega'}</button>`:!(co&&co.fim)?`<button class="btn a" onclick="V={ecra:'fotos',tipo:'checkout'};telApp()">Tirar as fotografias da entrega</button>`:''}`:''}</div>
+  <button class="btn v" id="btSai" disabled onclick="sair()">Confirmar SAÍDA</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function ecraSaida(){const t=aberto();const m=t.maquinaId&&MQ(t.maquinaId);if(m)return ecraSaidaMaq(t,m);
   return `<div class="cart"><h3>Picar saída · ${agora().slice(11,16)}</h3><div class="mudo">${obraTxt(OB(t.obraId)).tit} · entrada ${hh(t.entrada)}</div>
   ${m?`<label class="cmp">Horas do contador do ${m.codigo} agora</label><input class="num" id="contS" inputmode="decimal" placeholder="Entrada: ${t.contadorEntrada}" oninput="document.getElementById('btSai').disabled=!this.value">`:''}
   <button class="btn v" id="btSai" ${m?'disabled':''} onclick="sair()">Confirmar SAÍDA</button>
@@ -766,10 +834,25 @@ function escritorio(){
   if(tec.length)h+=`<h4>Para a técnica (problemas encontrados na verificação)</h4>`+tec.map(t=>{const m=MQ(t.maquinaId);
     return contrariedades(t).map(c=>`<div class="tec">${c.foto?`<img src="${c.foto}" onclick="verFoto(this.src)">`:''}<div style="flex:1"><b>${m.codigo} · ${c.n}: ${c.v}</b><br><small>${esc(OP(t.operadorId).nome)} · ${dd(t.manut.fim)} às ${hh(t.manut.fim)} · ${obraTxt(OB(t.obraId)).tit}</small>${c.obs?`<br><small>«${esc(c.obs)}»</small>`:''}
       <br>${t.manut.tecnica==='tratado'?'<small class="bate">Tratado pela técnica ✓</small>':`<button class="mini" onclick="tecTratou('${t.id}')">Simular: técnica tratou</button>`}</div></div>`).join('')}).join('');
+  const trs=[...new Set(E.turnos.filter(t=>t.maquinaId).map(t=>t.maquinaId))];
+  if(trs.length){h+=`<h4>Lubrificação por trator</h4><div style="overflow-x:auto"><table><thead><tr><th>Trator</th><th>Plano</th><th>Última</th><th>Horas desde</th><th>Estado</th><th></th></tr></thead><tbody>`;
+    trs.forEach(mid=>{const ts=E.turnos.filter(t=>t.maquinaId===mid),cont=Math.max(0,...ts.map(t=>Math.max(t.contadorSaida||0,t.contadorEntrada||0)));
+      const planos=[PLANO_BASE,...[...new Set(ts.map(t=>t.servicoId))].filter(x=>SV[x]&&SV[x].lub).map(x=>({id:x,nome:'Lubrificação do '+SV[x].lub.nome,horas:SV[x].lub.horas}))];
+      planos.forEach(p=>{const r=E.lub[mid+'|'+p.id],desde=r&&cont?Math.round((cont-r.horas)*10)/10:null,venc=!r||desde>=p.horas;
+        h+=`<tr><td><b>${MQ(mid).codigo}</b><br><small class="mudo">${cont?cont+' h no contador':''}</small></td><td>${esc(p.id==='base'?'Semanal: eixos, cilindros, braços, 3.º ponto':p.nome)}<br><small class="mudo">cada ${p.horas} h</small></td>
+        <td>${r?dd(r.em)+' · '+r.horas+' h<br><small class="mudo">'+(r.por==='oficina'?'na oficina':esc((OP(r.por)||{}).nome||''))+'</small>':'<span class="mudo">sem registo</span>'}</td>
+        <td>${desde==null?'—':desde+' h'}</td><td>${venc?'<span class="est-g g-falta">Vencida</span>':'<span class="est-g g-ass">Em dia</span>'}</td>
+        <td><button class="mini" ${cont?'':'disabled'} onclick="lubOficina('${mid}','${p.id}',${cont})">Feita na oficina</button></td></tr>`})});
+    h+=`</tbody></table></div><p class="nota">A lubrificação conta pelas horas de motor (contador do trator, confirmado com o JDLink). Se for feita nas instalações, regista-se aqui com «Feita na oficina» e o tratorista só volta a ser chamado quando vencer. As lubrificações do atomizador e do destroçador são exemplos: vêm das notas de cada serviço no Smart Farm.</p>`}
+  const regs=[];vis.forEach(t=>{if(t.checkout&&t.checkout.fim)regs.push(['Entrega (check-out)',t,t.checkout]);if(t.checkin&&t.checkin.fim)regs.push(['Receção (check-in)',t,t.checkin])});
+  if(regs.length)h+=`<h4>Trocas de trator (fotografias de entrega e receção)</h4>`+regs.map(([n,t,R])=>`<div class="guia-c"><div style="flex:1"><b>${MQ(t.maquinaId).codigo} · ${n}</b> · ${esc(OP(t.operadorId).nome)} · ${dd(R.fim)} às ${hh(R.fim)}${n.includes('check-in')&&t.troca&&t.troca.de?` · recebido de ${esc(OP(t.troca.de).nome)}${t.troca.checkoutFeito?'':' <span class="dif">(sem check-out)</span>'}`:''}
+    <div style="display:flex;gap:4px;flex-wrap:wrap;margin:6px 0">${[...Object.values(R.fotos||{}),...Object.values(R.alfaiaFotos||{})].map(u=>`<img class="thumb" src="${u}" onclick="verFoto(this.src)">`).join('')}</div>
+    ${R.alfaia==='sim'?`<small>Máquina acoplada: ${esc(R.alfaiaNome)}</small><br>`:''}${R.danosResp==='sim'?R.danos.map(d=>`<small class="dif">Dano: ${esc(d.desc)}</small> <img class="thumb" src="${d.foto}" onclick="verFoto(this.src)">`).join('<br>'):'<small class="bate">Sem danos registados</small>'}</div></div>`).join('');
   const fal=vis.filter(t=>t.saida&&!t.guia.ref&&t.guia.estado==='falta');
   const longe=vis.filter(t=>t.eventos.some(e=>e.pos&&dist([e.pos.lat,e.pos.lon],H(t.herdadeId).centro)>=4));
+  const semCO=vis.filter(t=>t.troca&&t.troca.de&&!t.troca.checkoutFeito);
   const semVer=vis.filter(t=>t.maquinaId&&!(t.manut&&t.manut.fim));
-  h+=`<h4>Alertas</h4>`+semVer.map(t=>`<div class="alerta"><b>Trator sem verificação</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${MQ(t.maquinaId).codigo}${t.manut?' (em curso)':''}</div>`).join('')+longe.map(t=>`<div class="alerta"><b>Picagem longe da obra</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. Ver a coluna «Local (GPS)».</div>`).join('')+(fal.length||longe.length||semVer.length?fal.map(t=>`<div class="alerta"><b>Guia em falta</b> · ${OP(t.operadorId).nome} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. O trabalhador recebe aviso no telemóvel até a pôr.</div>`).join(''):'<p class="vazio">Sem alertas.</p>');
+  h+=`<h4>Alertas</h4>`+semCO.map(t=>`<div class="alerta"><b>Trator recebido sem entrega (check-out)</b> · ${esc(OP(t.operadorId).nome)} pegou no ${MQ(t.maquinaId).codigo} que estava com ${esc(OP(t.troca.de).nome)}, que não fez o check-out.</div>`).join('')+semVer.map(t=>`<div class="alerta"><b>Trator sem verificação</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${MQ(t.maquinaId).codigo}${t.manut?' (em curso)':''}</div>`).join('')+longe.map(t=>`<div class="alerta"><b>Picagem longe da obra</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. Ver a coluna «Local (GPS)».</div>`).join('')+(fal.length||longe.length||semVer.length||semCO.length?fal.map(t=>`<div class="alerta"><b>Guia em falta</b> · ${OP(t.operadorId).nome} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. O trabalhador recebe aviso no telemóvel até a pôr.</div>`).join(''):'<p class="vazio">Sem alertas.</p>');
   h+=`<p class="nota">Como funciona a confirmação das horas do trator: o trabalhador escreve o que vê no contador; aqui o sistema vai buscar ao JDLink a leitura mais próxima da hora da picagem e compara; também compara o GPS do trator com o GPS do telemóvel do trabalhador. Diferença acima de 0,2 h fica a vermelho. Nesta minuta o JDLink é simulado com o botão.</p>`;
   document.getElementById('esc').innerHTML=h}
 function celLocal(t){const h=H(t.herdadeId),ev=t.eventos.filter(e=>e.pos&&['entrada','saida','almoco_ini','almoco_fim'].includes(e.tipo));
@@ -783,11 +866,15 @@ function manutCel(t){const M=t.manut;if(!M)return `<br><small class="dif">Sem ve
   if(!M.fim)return `<br><small class="mudo">Verificação em curso desde ${hh(M.ini)}</small>`;
   const min=Math.round((new Date(M.fim)-new Date(M.ini))/6e4),c=contrariedades(t).length;
   const cmp=(n,d,j)=>j==null||d==null?'':`<br><small>${n}: ${d}% / JDLink ${j}% <span class="${Math.abs(d-j)>10?'dif':'bate'}">${Math.abs(d-j)>10?'≠ não bate':'✓'}</span></small>`;
-  return `<br><small>Verificação ${M.tipo==='completa'?'completa':'diária'} ${hh(M.ini)}–${hh(M.fim)} (<span class="${min>30?'dif':''}">${min} min</span>)</small>`+(c?`<br><small class="dif">${c} problema(s) → técnica</small>`:'<br><small class="bate">sem problemas ✓</small>')+cmp('Comb.',M.r.comb,t.jdComb)+cmp('AdBlue',M.r.adblue,t.jdAdblue)}
+  return `<br><small>Verificação ${M.tipo==='completa'?'completa':'diária'} ${hh(M.ini)}–${hh(M.fim)} (<span class="${min>30?'dif':''}">${min} min</span>)</small>`+(c?`<br><small class="dif">${c} problema(s) → técnica</small>`:'<br><small class="bate">sem problemas ✓</small>')+((M.lubFeitas||[]).length?`<br><small class="bate">Lubrificou: ${esc(M.lubFeitas.map(x=>x.replace(/ \(cada.*\)/,'')).join(', '))}</small>`:'')+cmp('Comb.',M.r.comb,t.jdComb)+cmp('AdBlue',M.r.adblue,t.jdAdblue)}
+function lubOficina(mid,pid,cont){E.lub[mid+'|'+pid]={horas:cont,em:agora(),por:'oficina'};gravar()}
+function trocaCel(t){let h='';const ok=R=>R&&R.fim;
+  if(t.troca)h+=`<br><small class="${ok(t.checkin)?'bate':'dif'}">Check-in ${ok(t.checkin)?'✓ ('+nFotos(t.checkin)+' fotos)':'por fazer'}</small>`+(t.troca.de&&!t.troca.checkoutFeito?`<br><small class="dif">Recebeu de ${esc(OP(t.troca.de).nome)} sem check-out</small>`:'');
+  if(t.deixa)h+=`<br><small class="${ok(t.checkout)?'bate':'dif'}">Deixou o trator: check-out ${ok(t.checkout)?'✓ ('+nFotos(t.checkout)+' fotos)':'por fazer'}</small>`;return h}
 function tecTratou(id){E.turnos.find(t=>t.id===id).manut.tecnica='tratado';gravar()}
 function difs(t){const r=[];if(t.jdEntrada!=null&&t.contadorEntrada!=null)r.push(Math.abs(t.contadorEntrada-t.jdEntrada));if(t.jdSaida!=null&&t.contadorSaida!=null)r.push(Math.abs(t.contadorSaida-t.jdSaida));return r}
 function celTrator(t,m){const f=(dec,jd)=>dec==null?'—':jd==null?`${dec}`:`${dec} / ${jd} <span class="${Math.abs(dec-jd)>0.2?'dif':'bate'}">${Math.abs(dec-jd)>0.2?'≠':'✓'}</span>`;
-  return `<b>${m.codigo}</b><br><small>Ent: ${f(t.contadorEntrada,t.jdEntrada)}<br>Saí: ${f(t.contadorSaida,t.jdSaida)}</small>${dTrat(t)}${manutCel(t)}${(t.contadorEntrada!=null&&t.jdEntrada==null)||(t.contadorSaida!=null&&t.jdSaida==null)||(t.manut&&t.manut.fim&&t.jdComb==null)?`<br><button class="mini" onclick="confJD('${t.id}')">Confirmar com JDLink</button>`:''}`}
+  return `<b>${m.codigo}</b><br><small>Ent: ${f(t.contadorEntrada,t.jdEntrada)}<br>Saí: ${f(t.contadorSaida,t.jdSaida)}</small>${dTrat(t)}${manutCel(t)}${trocaCel(t)}${(t.contadorEntrada!=null&&t.jdEntrada==null)||(t.contadorSaida!=null&&t.jdSaida==null)||(t.manut&&t.manut.fim&&t.jdComb==null)?`<br><button class="mini" onclick="confJD('${t.id}')">Confirmar com JDLink</button>`:''}`}
 function confJD(id){const t=E.turnos.find(x=>x.id===id);const r=v=>Math.round((v+(Math.random()<.5?0:(Math.random()-.5)))*10)/10;
   if(t.manut&&t.manut.fim&&t.jdComb==null){const q=v=>v==null?null:Math.max(0,Math.min(100,Math.round(v+(Math.random()<.7?(Math.random()-.5)*6:(Math.random()<.5?-1:1)*(15+Math.random()*15)))));t.jdComb=q(t.manut.r.comb);t.jdAdblue=q(t.manut.r.adblue)}
   if(!t.jdPos){const c=H(t.herdadeId).centro;t.jdPos={lat:c[0]+(Math.random()-.5)*.003,lon:c[1]+(Math.random()-.5)*.003}}if(t.contadorEntrada!=null&&t.jdEntrada==null)t.jdEntrada=r(t.contadorEntrada);if(t.contadorSaida!=null&&t.jdSaida==null)t.jdSaida=r(t.contadorSaida);gravar()}
