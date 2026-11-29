@@ -151,6 +151,9 @@ details summary{cursor:pointer;font-weight:600;margin-top:6px}
 .tec{display:flex;gap:12px;border:1px solid #f3b7af;background:#fff7f6;border-radius:12px;padding:10px;margin-bottom:8px}.tec img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer}
 .cam{position:relative;border-radius:22px;overflow:hidden;background:#0f1e36;aspect-ratio:3/4;margin-top:6px}
 .cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .pts{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.cam.lendo .scan{display:block}.cam .scan{display:none}
+.cam .prog{position:absolute;left:18%;right:18%;bottom:7%;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.cam .prog i{display:block;height:100%;background:#3fb4ef;transition:width .3s}
 .cam .oval{position:absolute;left:17%;right:17%;top:11%;bottom:17%;border:3px solid #3fb4ef;border-radius:50%;box-shadow:0 0 0 999px #0f1e36a8}
 .cam.login .oval{animation:pulsar 1.2s ease-in-out infinite}
 @keyframes pulsar{50%{border-color:#fff;transform:scale(1.03)}}
@@ -230,7 +233,7 @@ footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
     </div>
   </section>
 </main>
-<footer>Versão 0.14 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.15 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -348,7 +351,7 @@ function telApp(){
     <div class="login-logo"><img src="img/logo-grupo-vertical${E.tema==='escuro'?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">REGISTO DE PONTO</div></div>
     <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
     <input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" onkeydown="if(event.key==='Enter')login()">
-    <div class="erro" id="lErro">${V.erroRosto?'Não reconheci a cara. Entre com o nome e o código.':''}</div>
+    <div class="erro" id="lErro">${V.erroRosto?esc(typeof V.erroRosto==='string'?V.erroRosto:'Não reconheci a cara. Entre com o nome e o código.'):''}</div>
     <button class="btn p" onclick="login()">Entrar</button>
     <div class="ou">ou</div>
     <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button>
@@ -366,7 +369,8 @@ function telApp(){
   else if(V.ecra==='guia')c=ecraGuia();
   else if(V.ecra==='manut')c=ecraManut();
   if(!gpsOk()&&['inicio','obra','maquina','saida','juntar','manut'].includes(V.ecra))c=avisoGpsTxt()+c;
-  if(V.ecra==='inicio'&&!(APP?E.rostosDesc[E.opId]:E.rostos[E.opId]))c+=`<div class="cart" style="margin-top:14px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel, sem escrever o nome.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
+  if(V.ecra==='inicio'&&(APP?E.rostosDesc[E.opId]:E.rostos[E.opId]))c+=`<p style="text-align:center;margin:14px 0 0"><button class="mini" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()">Registar o rosto outra vez</button></p>`;
+  else if(V.ecra==='inicio')c+=`<div class="cart" style="margin-top:14px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel, sem escrever o nome.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
   if(op.provisorio)c=`<div class="prov">Conta provisória · o seu código é <b>${op.cod}</b>${op.nif?' (4 últimos números do NIF)':' (guarde-o)'}. Também pode entrar pelo rosto. O escritório vai completar o seu registo.</div>`+c;
   a.innerHTML=top+`<div class="corpo">${c}</div>`;
   if(V.ecra==='obra')listaObras();
@@ -415,16 +419,16 @@ function comprimir(fl,cb){if(!fl)return;const r=new FileReader();r.onload=()=>{c
 const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
 function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
   return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'REGISTO DE PONTO':'FOTOGRAFIA DO ROSTO'}</div>
-  <div class="cam ${ok?'ok':''}"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><div class="sombra"></div>
-    <div class="moldura"><i></i><i></i><i></i><i></i></div>${lg?'<div class="scan"></div>':''}
+  <div class="cam ${ok?'ok':(lg||APP?'lendo':'')}" id="camBox"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><canvas class="pts" id="camPts"></canvas><div class="sombra"></div>
+    <div class="moldura"><i></i><i></i><i></i><i></i></div><div class="scan"></div>${!lg&&APP?'<div class="prog"><i id="camProg" style="width:0"></i></div>':''}
     <div class="certo"><span><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
     <div class="semcam" id="semcam" hidden>Sem câmara neste aparelho (na minuta continua na mesma)</div></div>
   <p class="cam-t">${ok?'Olá, '+esc(ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
   <p class="cam-s" id="camMsg">${ok?'A abrir o seu ponto…':lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
-  ${lg?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
+  ${lg||APP?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
   ${ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
 function ligarCam(){if(V.cam.ok)return;const v=document.getElementById('vid'),lg=V.cam.modo==='login';
-  const seguir=()=>{if(APP){if(lg){if(!V.cam.t){V.cam.t=1;reconhecerReal()}}else carregarFA().catch(()=>{});return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
+  const seguir=()=>{if(APP){if(!V.cam.t){V.cam.t=1;lg?reconhecerReal():lerRosto()}return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
   if(window._st){v.srcObject=window._st;return seguir()}
   if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){document.getElementById('semcam').hidden=false;return seguir()}
   navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)pararCam();seguir()})
@@ -441,26 +445,45 @@ function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@v
   FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
     .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
     .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
-async function descritor(el){const f=await carregarFA();const r=await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks().withFaceDescriptor();return r?Array.from(r.descriptor):null}
+async function detetar(el){const f=await carregarFA();return await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor()}
+async function descritor(el){const r=await detetar(el);return r?Array.from(r.descriptor):null}
 const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+const amostras=x=>!x?[]:(typeof x[0]==='number'?[x]:x);
 function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
-async function dispararReal(){const v=document.getElementById('vid');if(!window._st||!v||!v.videoWidth)return camMsg('A câmara ainda não está pronta.');
-  camMsg('A verificar a cara…');let d=null;try{d=await descritor(v)}catch(e){return camMsg('Sem rede para carregar o reconhecimento. Tente com rede.')}
-  if(!d)return camMsg('Não encontrei a cara. Ponha-a dentro da moldura, com boa luz.');
-  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);
-  camFeita(c.toDataURL('image/jpeg',.75),d)}
+function pontos(r,cor){const c=document.getElementById('camPts'),v=document.getElementById('vid');if(!c||!v||!v.videoWidth)return;
+  const W=c.clientWidth,H=c.clientHeight,k=window.devicePixelRatio||1;if(c.width!==W*k){c.width=W*k;c.height=H*k}
+  const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);if(!r)return;
+  const s=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;
+  g.fillStyle=cor||'#3fb4ef';r.landmarks.positions.forEach(p=>{g.beginPath();g.arc(ox+p.x*s,oy+p.y*s,2.2,0,7);g.fill()})}
+function melhor(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;amostras(x).forEach(a=>{const k=distD(d,a);if(k<bd){bd=k;best=id}})});return{best,bd}}
+const LIMIAR=0.55;
+async function dispararReal(){}
+async function lerRosto(){const cam=V.cam;camMsg('A preparar a câmara…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Tente com rede.');return}
+  const lidas=[];let ultimo=0,foto=null;camMsg('Olhe para a câmara, com a cara dentro da moldura.');
+  const volta=async()=>{if(V.cam!==cam)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r&&r.detection.score>.6&&Date.now()-ultimo>350){lidas.push(Array.from(r.descriptor));ultimo=Date.now();
+        const pg=document.getElementById('camProg');if(pg)pg.style.width=(lidas.length/3*100)+'%';
+        if(lidas.length===1){const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)}
+        camMsg('A ler o rosto… '+lidas.length+' de 3');
+        if(lidas.length>=3){pontos(r,'#3d9a2b');camMsg('Rosto registado ✓');setTimeout(()=>{if(V.cam===cam)camFeita(foto,lidas)},700);return}}
+      else if(!r)camMsg('Não vejo a cara. Ponha-a dentro da moldura, com boa luz.')}
+    setTimeout(volta,250)};volta()}
 async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
   try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
-  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:true};return telApp()}
-  const fim=Date.now()+15000;
+  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:'Neste telemóvel ainda não há nenhum rosto registado. Entre com o nome e o código e carregue em «Registar o meu rosto».'};return telApp()}
+  const fim=Date.now()+12000;let mais=9,quem=null,viu=false;camMsg('A reconhecer o seu rosto…');
   const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
-    if(v&&v.videoWidth){let d=null;try{d=await descritor(v)}catch(e){}
-      if(V.cam!==cam)return;
-      if(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;const k=distD(d,x);if(k<bd){bd=k;best=id}});
-        if(best&&bd<0.55){pararCam();cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V=aberto()?{ecra:'inicio'}:{ecra:'obra'};gravar()},1100);return}
-        camMsg('Estou a ver uma cara, mas ainda não a reconheço…')}else camMsg('Ponha a cara dentro da moldura…')}
-    if(Date.now()>fim){pararCam();V={ecra:'inicio',erroRosto:true};return telApp()}
-    setTimeout(volta,350)};volta()}
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r){viu=true;const {best,bd}=melhor(Array.from(r.descriptor));if(bd<mais){mais=bd;quem=best}
+        if(best&&bd<LIMIAR){pontos(r,'#3d9a2b');camMsg('Rosto reconhecido ✓');pararCam();setTimeout(()=>{cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V=aberto()?{ecra:'inicio'}:{ecra:'obra'};gravar()},900)},500);return}
+        camMsg('A comparar o rosto…')}else camMsg('Ponha a cara dentro da moldura…')}
+    if(Date.now()>fim){pararCam();const sem=Math.max(0,Math.round((1-mais)*100));
+      V={ecra:'inicio',erroRosto:viu?`Não reconheci a cara (teste: o mais parecido foi ${quem?OP(quem).nome:'—'}, ${sem}% de semelhança; para entrar é preciso mais de ${Math.round((1-LIMIAR)*100)}%). Entre com o nome e o código.`:'Não consegui ver a cara. Tente com mais luz. Entre com o nome e o código.'};return telApp()}
+    setTimeout(volta,250)};volta()}
 function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id=E.simRosto,o=id&&E.rostos[id]&&OP(id);
   if(!o){V={ecra:'inicio',erroRosto:true};return telApp()}
   V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V=aberto()?{ecra:'inicio'}:{ecra:'obra'};gravar()},1100)}
