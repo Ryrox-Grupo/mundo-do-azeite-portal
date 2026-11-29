@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYROX Despesas</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e36">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RYROX Despesas">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#3d9a2b;--escuro:#123620;--claro:#e6f3e1;--marca:var(--verde);--marca-esc:var(--escuro);--linha:#d9e1d6;--sup:#f6f8f5;--txt:#17231a;--mudo:#5f6f63;--perigo:#c0392b;--aviso:#d68910;--azul:#1f6fb2;
+--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f);color:var(--txt);background:#eef2ec}
+header.topo{background:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;box-shadow:0 1px 0 var(--linha)}
+header.topo b{font:700 22px var(--ft);letter-spacing:.02em}header.topo b span{color:var(--verde)}
+header.topo small{color:var(--mudo)}
+.minuta{margin-left:auto;background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:6px 10px;font-size:13px}
+main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.rot{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mudo);margin:0 0 8px}
+/* ---- telemóvel ---- */
+.tel{width:400px;height:820px;background:#111;border-radius:44px;padding:12px;box-shadow:0 20px 50px #0f141040;position:sticky;top:16px}
+.ecra{background:var(--sup);width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.est{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-size:13px;font-weight:600;background:#fff}
+.rede{border:0;border-radius:12px;padding:3px 9px;font:600 12px var(--f);cursor:pointer}
+.rede.on{background:var(--claro);color:var(--escuro)}.rede.off{background:#fde2df;color:var(--perigo)}
+.ecra.agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.ecra.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.ecra.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.ecra.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
+.app-top img{height:30px;display:block}
+.login{display:flex;flex-direction:column;justify-content:center;padding:24px 28px 60px}
+.login-logo{text-align:center;margin-bottom:44px}.login-logo img{width:180px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 21px var(--ft);letter-spacing:.2em;color:#008bd2;margin-top:18px;padding-left:.2em}.login-nome::before,.login-nome::after{content:'';height:2px;width:34px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.campo{width:100%;padding:16px 18px;border:1px solid #c9d4c5;border-radius:14px;font:17px var(--f);background:#fff;margin-bottom:12px}
+.campo:focus{outline:2px solid #008bd2;border-color:#008bd2}
+.login .erro{text-align:center;min-height:18px}
+.login{position:relative;transition:background .25s}
+.tema{position:absolute;top:12px;right:14px;border:1px solid #c9d4c5;background:#fff;color:#0f1e36;border-radius:16px;padding:5px 11px;font:600 12.5px var(--f);cursor:pointer}
+.login.escuro{background:#0f1e36}
+.ecra:has(.login.escuro) .est{background:#0f1e36;color:#fff}
+.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login.escuro .login-nome{color:#3fb4ef}.login.escuro .login-nome::before,.login.escuro .login-nome::after{background:linear-gradient(90deg,transparent,#3fb4ef)}
+.login.escuro .campo{background:#fff;border-color:#fff;color:#0f1e36}.login.escuro .campo::placeholder{color:#6b7a90}
+.login.escuro .campo:focus{outline-color:#3fb4ef;border-color:#3fb4ef}
+.login.escuro .erro{color:#ff8a7a}
+.app-top{background:var(--marca-esc);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.app-top b{font:600 18px var(--ft);letter-spacing:.03em}.app-top small{opacity:.75;font-size:12px}
+.app-top .sair{margin-left:auto;background:none;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:4px 8px;font:12px var(--f);cursor:pointer}
+.corpo{flex:1;overflow-y:auto;padding:14px}
+.nav-b{display:flex;border-top:1px solid var(--linha);background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-b button{flex:1;border:0;background:none;padding:7px 2px 6px;font:600 11px var(--f);color:var(--mudo);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;cursor:pointer}
+.nav-b button.on{color:var(--marca)}.nav-b button.on svg{stroke:var(--marca)}
+.nav-b .bol{position:absolute;top:2px;left:calc(50% + 6px);background:var(--perigo);color:#fff;border-radius:9px;font-size:10px;line-height:16px;min-width:16px;padding:0 4px}
+.vb{font-weight:700;font-size:11.5px;border-radius:8px;padding:2px 7px;white-space:nowrap;display:inline-block}
+.vb-auto,.vb-ok{background:var(--claro);color:var(--escuro)}.vb-chefe{background:#fff4dc;color:#7a5a06}.vb-admin{background:#e3ebf6;color:#0f1e36}
+.vb-rec{background:#fde2df;color:var(--perigo)}.vb-espera,.vb-aberta{background:#eef0ee;color:var(--mudo)}
+.pic{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pic summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pic summary::-webkit-details-marker{display:none}
+.pic .rg{font-size:13px;margin:3px 0}.pic .hist{font-size:12.5px;color:var(--mudo);border-left:3px solid var(--linha);padding-left:8px;margin-top:6px}
+.nota-v{width:100%;box-sizing:border-box;border:1px solid var(--linha);border-radius:8px;padding:7px;font:14px var(--f);margin:6px 0}
+.dia-t{font:600 12px var(--f);letter-spacing:.08em;color:var(--mudo);text-transform:uppercase;margin:12px 0 6px}
+.conv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:14px var(--f)}
+.conv .av{width:36px;height:36px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px var(--f);flex:none}
+.conv .ul{margin-left:auto;background:var(--perigo);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+.msgs{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.msg{max-width:82%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--linha);font-size:14px;align-self:flex-start;white-space:pre-wrap}
+.msg.eu{align-self:flex-end;background:var(--claro);border-color:transparent}.msg.sis{align-self:center;background:#eef0ee;border:0;font-size:12.5px;color:var(--mudo);text-align:center}
+.msg small{display:block;color:var(--mudo);font-size:11px;margin-bottom:2px}.msg .ref{display:block;font-size:12px;border-left:3px solid var(--marca);padding-left:6px;margin-bottom:4px;color:var(--mudo)}
+.chat-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--linha);background:#fff}
+.chat-in input{flex:1;border:1px solid var(--linha);border-radius:18px;padding:9px 12px;font:15px var(--f)}
+.chat-in button{border:0;background:var(--marca);color:#fff;border-radius:18px;padding:0 14px;font:600 14px var(--f);cursor:pointer}
+.fila{background:#fff4dc;color:#7a5a06;font-size:12.5px;padding:7px 14px;border-bottom:1px solid #f0d28a}
+.cart{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
+.cart h3{margin:0 0 6px;font:600 18px var(--ft)}
+.mudo{color:var(--mudo);font-size:13.5px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:600 17px var(--f);cursor:pointer;margin-top:10px}
+.btn.p{background:var(--marca);color:#fff}.btn.s{background:#fff;border:1px solid var(--linha);color:var(--txt)}
+.btn.v{background:var(--perigo);color:#fff}.btn.a{background:var(--aviso);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grande{font:700 44px var(--ft);margin:4px 0}
+.alerta{background:#fde2df;border:1px solid #f3b7af;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.alerta b{color:var(--perigo)}
+.ok{background:var(--claro);border:1px solid #bfe0b5;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.pesq{width:100%;padding:12px 14px;border:1px solid #c9d4c5;border-radius:22px;font:15px var(--f);background:#fff}
+.obra{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;font:15px var(--f)}
+.obra:hover{background:var(--claro)}.obra.sel{border:2px solid var(--marca);background:var(--claro)}
+.obra b{display:block}.obra small{color:var(--mudo)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-right:4px;text-transform:uppercase;letter-spacing:.04em}
+.chip.gps{background:#dbeafa;color:var(--azul)}.chip.ult{background:#efe6fb;color:#6b3fa0}.chip.hab{background:var(--claro);color:var(--escuro)}
+.passos{display:flex;gap:6px;margin-bottom:12px}.passos i{flex:1;height:5px;border-radius:3px;background:var(--linha)}.passos i.on{background:var(--marca)}
+.sim{display:flex;gap:8px}.sim button{flex:1}
+label.cmp{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+input.num{width:100%;padding:12px;border:1px solid #c9d4c5;border-radius:10px;font:600 20px var(--f)}
+.tabs{display:flex;gap:4px;margin:8px 0}.tabs button{flex:1;border:1px solid var(--linha);background:var(--sup);border-radius:8px;padding:7px 4px;font:600 13px var(--f);cursor:pointer}
+.tabs button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.mchip{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}.m-agro{background:#3d9a2b}.m-crew{background:#e87722}.m-industria{background:#1f4e8c}.m-grupo{background:#0f1e36}
+.filtros{display:flex;gap:6px;margin-bottom:12px}.filtros button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:5px 12px;font:600 13px var(--f);cursor:pointer}.filtros button.on{background:var(--escuro);color:#fff}
+.erro{color:var(--perigo);font-size:13.5px;margin-top:8px}
+ul.rec{margin:6px 0 0;padding-left:18px;font-size:14px}ul.rec li{margin:3px 0}
+.foto{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--linha)}
+.linha{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--linha)}
+.linha:last-child{border:0}
+.sim-gps{background:#fff;border:1px dashed #9db;border-radius:10px;padding:8px;margin-bottom:10px;font-size:12.5px}
+.sim-gps select{font:13px var(--f);padding:4px;border-radius:6px;width:100%;margin-top:4px}
+/* ---- escritório ---- */
+.esc{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.esc-top{background:var(--escuro);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center}
+.esc-top b{font:600 20px var(--ft)}.esc-top small{opacity:.75}
+.esc-corpo{padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 28px var(--ft)}.kpi span{font-size:13px;color:var(--mudo)}
+.kpi.mau b{color:var(--perigo)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mudo);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--linha);padding:7px 6px}
+td{border-bottom:1px solid var(--linha);padding:8px 6px;vertical-align:top}
+.est-g{font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.g-falta{background:#fde2df;color:var(--perigo)}.g-env{background:#fff4dc;color:#7a5a06}.g-ass{background:var(--claro);color:var(--escuro)}
+.dif{color:var(--perigo);font-weight:700}.bate{color:var(--verde);font-weight:700}
+.mini{border:1px solid var(--linha);background:#fff;border-radius:7px;padding:4px 8px;font:600 12px var(--f);cursor:pointer;margin-top:4px}
+.mini:hover{background:var(--claro)}
+h4{font:600 17px var(--ft);margin:18px 0 8px}
+.nota{font-size:13px;color:var(--mudo);margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.vazio{color:var(--mudo);font-size:14px;padding:10px 0}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--linha);cursor:pointer}
+.novo{background:none;border:0;color:#008bd2;font:600 14px var(--f);margin-top:16px;cursor:pointer;text-decoration:underline}
+.login.escuro .novo{color:#3fb4ef}
+.login.reg{justify-content:flex-start;padding:16px 20px 30px}
+.reg-tit{font:600 20px var(--ft);color:#0f1e36;margin:6px 0 4px}.login.escuro .reg-tit{color:#fff}
+.reg-txt{font-size:13.5px;color:var(--mudo);margin:0 0 8px}
+.login.escuro .reg-txt,.login.escuro .reg-l,.login.escuro .reg-ok{color:#c9d6ea}
+.reg-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:#008bd2;margin:12px 0 6px}
+.login.escuro .reg-sec{color:#3fb4ef}
+.reg-l{font-size:12.5px;color:var(--mudo);margin:0 0 4px 4px}
+.reg .campo{padding:12px 14px;font-size:15px;margin-bottom:8px}
+.reg-ok{display:flex;gap:8px;font-size:13px;margin:12px 0 4px;align-items:flex-start}
+.prov{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.ok-v{background:var(--claro);border:1px solid #b9dcae;color:var(--escuro);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.aviso-a{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.sim-fora{width:400px;margin-top:14px;background:#fff;border:1px dashed #9db;border-radius:12px;padding:10px 12px;font-size:13px}
+.sim-fora select{width:100%;margin-top:6px;font:14px var(--f);padding:6px;border-radius:8px}
+.loc{font-size:12px;line-height:1.5}
+.dados{font-size:13px;background:#fff;border-radius:8px;padding:8px;margin:6px 0;line-height:1.55}
+details summary{cursor:pointer;font-weight:600;margin-top:6px}
+.guia-c{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.guia-c .thumb{width:60px;height:60px}
+#vf{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}#vf img{max-width:92vw;max-height:92vh;border-radius:8px}
+.ck-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:14px 2px 6px}
+.ck{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ck-n{font-weight:600;font-size:14.5px;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--linha);background:#fff;border-radius:9px;padding:9px 8px;font:600 13px var(--f);cursor:pointer;color:var(--txt)}
+.seg button.on{background:var(--marca);border-color:var(--marca);color:#fff}.seg button.on.mau{background:var(--perigo);border-color:var(--perigo)}
+.gauge{padding:4px 2px 0}
+.gauge input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0%,#d68910 25%,#3d9a2b 55%,#3d9a2b 100%);outline:none;margin:10px 0 4px}
+.gauge input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--escuro);box-shadow:0 2px 6px #0004;cursor:grab}
+.gauge.vazio input[type=range]{filter:grayscale(1) opacity(.45)}.gauge.vazio input[type=range]::-webkit-slider-thumb{border-color:#999}
+.gauge.oleo input[type=range]{background:linear-gradient(90deg,#c0392b 0%,#c0392b 17%,#d68910 17%,#d68910 50%,#3d9a2b 50%,#3d9a2b 100%)}
+.gauge .marcas{display:flex;justify-content:space-between;font:600 12px var(--f);color:var(--mudo);padding:0 4px}
+.gauge .val{text-align:center;font:600 15px var(--f);margin-top:6px;color:var(--txt)}.gauge.vazio .val{color:var(--perigo);font-weight:500;font-size:13.5px}
+.foto-obr{display:block;margin-top:8px;border:2px dashed var(--perigo);color:var(--perigo);border-radius:10px;padding:10px;text-align:center;font:600 13.5px var(--f);cursor:pointer}
+.ck-foto{display:flex;gap:10px;align-items:center;margin-top:8px}.ck-foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+.vis{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font:14px var(--f);cursor:pointer;color:var(--txt)}
+.vis span{width:22px;height:22px;border:2px solid var(--linha);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.vis.on span{background:var(--marca);border-color:var(--marca)}
+.campo-t{width:100%;border:1px solid #c9d4c5;border-radius:10px;padding:9px 11px;font:14px var(--f);margin-top:6px;background:#fff}
+.tec{display:flex;gap:12px;border:1px solid #f3b7af;background:#fff7f6;border-radius:12px;padding:10px;margin-bottom:8px}.tec img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#0f1e36;aspect-ratio:3/4;margin-top:6px}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .pts{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.cam.lendo .scan{display:block}.cam .scan{display:none}
+.cam .prog{position:absolute;left:18%;right:18%;bottom:7%;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.cam .prog i{display:block;height:100%;background:#3fb4ef;transition:width .3s}
+.cam .oval{position:absolute;left:17%;right:17%;top:11%;bottom:17%;border:3px solid #3fb4ef;border-radius:50%;box-shadow:0 0 0 999px #0f1e36a8}
+.cam.login .oval{animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{border-color:#fff;transform:scale(1.03)}}
+.cam .semcam{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font-size:13px}
+.cam-t{text-align:center;font:600 18px var(--ft);margin:14px 0 2px}
+.btn.rosto{background:#fff;border:1px solid #c9d4c5;color:#0f1e36}
+.login.escuro .btn.rosto{background:transparent;border-color:#ffffff60;color:#fff}
+.fotos-reg{display:flex;gap:8px;margin:4px 0 6px}
+.ft{flex:1;border:2px dashed #c9d4c5;border-radius:12px;padding:10px 6px;text-align:center;font:600 13px var(--f);cursor:pointer;color:#0f1e36;background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ft.feito{border-style:solid;border-color:var(--verde)}.ft img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ft small{font-weight:400;color:var(--mudo)}
+.login.escuro .ft{background:#fff}
+.duo{display:flex;gap:8px}.duo .campo{min-width:0}
+.ou{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#8a97ab;font-size:13px}.ou::before,.ou::after{content:'';flex:1;height:1px;background:#c9d4c5}
+.login.escuro .ou{color:#8fa3c0}.login.escuro .ou::before,.login.escuro .ou::after{background:#ffffff30}
+.face-btn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;margin:0 auto;font:600 15px var(--f);color:#0f1e36}
+.login.escuro .face-btn{color:#fff}
+.face-ic{position:relative;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#008bd214;border:2px solid #008bd2;color:#008bd2}
+.login.escuro .face-ic{background:#3fb4ef1a;border-color:#3fb4ef;color:#3fb4ef}
+.face-ic::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:onda 2.4s ease-out infinite}
+@keyframes onda{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.face-btn:hover .face-ic{background:#008bd2;color:#fff}.login.escuro .face-btn:hover .face-ic{background:#3fb4ef;color:#0f1e36}
+.face-btn small{font-weight:400;font-size:12.5px;color:#8a97ab;margin-top:-6px}.login.escuro .face-btn small{color:#8fa3c0}
+.cam-ecra{background:#0f1e36;color:#fff;display:flex;flex-direction:column;padding:18px 18px 22px}
+.ecra:has(.cam-ecra) .est{background:#0f1e36;color:#fff}
+.cam-ecra .cam-tit{text-align:center;font:600 13px var(--f);letter-spacing:.2em;color:#3fb4ef;margin:4px 0 14px}
+.cam-ecra .cam{border-radius:28px;background:#16294a;margin:0}
+.cam .moldura{position:absolute;left:14%;right:14%;top:12%;bottom:14%}
+.cam .moldura i{position:absolute;width:38px;height:38px;border:4px solid #3fb4ef;transition:border-color .3s}
+.cam .moldura i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.cam .moldura i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.cam .moldura i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.cam .moldura i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.cam .scan{position:absolute;left:4%;right:4%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3fb4ef,transparent);box-shadow:0 0 14px #3fb4ef;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.cam .sombra{position:absolute;inset:0;background:radial-gradient(ellipse 36% 40% at 50% 47%,transparent 98%,#0f1e3680 100%)}
+.cam .vazia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3fb4ef40}
+.cam.ok .moldura i{border-color:#3fb4ef00}.cam.ok .scan{display:none}
+.cam .certo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0f1e36b0}
+.cam.ok .certo{display:flex}.certo span{width:92px;height:92px;border-radius:50%;background:#3d9a2b;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cam-ecra .cam-t{color:#fff;margin:18px 0 2px}.cam-ecra .cam-s{text-align:center;color:#8fa3c0;font-size:13.5px;margin:0 0 10px}
+.cam-ecra .btn.s{background:transparent;border-color:#ffffff40;color:#fff}
+.cam-ecra .semcam{color:#8fa3c0}
+.ic-face{display:inline-flex;vertical-align:middle}
+html.app,html.app body{height:100%;background:#0f1e36}
+html.app header.topo,html.app footer,html.app main>section:nth-child(2),html.app .rot,html.app .sim-fora{display:none!important}
+html.app main{display:block;padding:0;height:100%}
+html.app main>section{height:100%}
+html.app .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none;position:static}
+html.app .ecra{border-radius:0;height:100dvh}
+html.app .est{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.app #btRede{pointer-events:none}
+.grid-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ft2{border:2px dashed #c9d4c5;border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px;justify-content:center}
+.ft2 b{font-size:13.5px}.ft2 small{font-size:11.5px;color:var(--mudo)}.ft2 .cam-ic{font-size:24px}
+.ft2.feito{border-style:solid;border-color:var(--verde)}.ft2 img{width:100%;height:72px;object-fit:cover;border-radius:8px}
+footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
+
+/* ---- despesas ---- */
+header.topo b span{color:#008bd2}
+.saldo{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:12px}
+.saldo div{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:10px 12px}
+.saldo small{display:block;color:var(--mudo);font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.saldo b{font:700 26px var(--ft)}
+.desp{display:flex;gap:10px;align-items:flex-start;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.desp img{width:48px;height:48px;object-fit:cover;border-radius:8px;cursor:pointer;flex:none}
+.desp .m{flex:1;min-width:0}.desp .m b{display:block;font-size:14.5px}.desp .m small{color:var(--mudo);font-size:12.5px;display:block}
+.desp .v{font:700 18px var(--ft);white-space:nowrap;text-align:right}
+.e-env{background:#fff4dc;color:#7a5a06}.e-apr{background:#e0f1fa;color:#0f1e36}.e-rec{background:#fde2df;color:var(--perigo)}.e-reemb{background:var(--claro);color:var(--escuro)}
+.sec-t{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:16px 2px 6px}
+select.campo-t{appearance:auto}
+.talao{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;border:2px dashed #c9d4c5;border-radius:14px;padding:14px;text-align:center;cursor:pointer;background:#fff;font:600 14px var(--f);min-height:120px}
+.talao.feito{border-style:solid;border-color:var(--verde)}.talao img{max-width:100%;max-height:180px;border-radius:8px}
+.talao small{font-weight:400;color:var(--mudo)}
+.cod{font:700 20px var(--ft);letter-spacing:.06em;color:#0f1e36;background:#e0f1fa;border-radius:8px;padding:2px 10px;display:inline-block}
+.bloq{background:#fde2df;border:1px solid #f3b7af;color:var(--perigo);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.esc-tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.esc-tabs button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:6px 14px;font:600 13.5px var(--f);cursor:pointer}
+.esc-tabs button.on{background:#0f1e36;color:#fff;border-color:#0f1e36}
+.esc-top{background:#0f1e36}
+.kpi b.az{color:#008bd2}
+</style>
+</head>
+<body>
+<header class="topo">
+  <img src="img/logo-grupo.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>DESPESAS</span></b><br><small>Minuta · compras para obras e serviços da Técnica, e despesas gerais</small></div>
+  <div class="minuta">Protótipo: os dados ficam só neste browser. Para testar: <b>Tratorista</b> / 5555 (Agro), o chefe dele é <b>Manuel</b> / 6666; <b>Udine</b> / 1111 (Crew, chefe); <b>David</b> / 2222 (Indústria); <b>Ricardo</b> e <b>Rosa</b> entram no Grupo (o primeiro código de 4 números fica a ser o seu).
+    <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div>
+</header>
+<main>
+  <section>
+    <p class="rot">Telemóvel do trabalhador (Android / iPhone)</p>
+    <div class="tel"><div class="ecra grupo" id="ecra">
+      <div class="est"><span id="relogio">--:--</span><span></span></div>
+      <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div></div>
+    <div class="sim-fora" id="simRosto"></div>
+  </section>
+  <section>
+    <p class="rot">Escritório (back-office)</p>
+    <div class="esc">
+      <div class="esc-top"><b>Despesas</b><small>Validação, códigos provisórios, conta corrente e cartões Revolut</small></div>
+      <div class="esc-corpo" id="esc"></div>
+    </div>
+  </section>
+</main>
+<footer>Versão 0.1 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+
+<script>
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if(APP)document.documentElement.classList.add('app');
+const CH='ryrox-despesas-minuta', CH_PONTO='ryrox-ponto-minuta';
+
+// ---------- contas de teste (as mesmas do Registo de Ponto) ----------
+const OPS=[
+  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerente',admin:true},
+  {id:'op-rosa',nome:'Rosa',nomeCompleto:'Rosa',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerência',admin:true},
+  {id:'op-teste-agro1',nome:'Tratorista',nomeCompleto:'Tratorista Teste',cod:'5555',marca:'agro',funcao:'Tratorista',equipa:'teste-agro'},
+  {id:'op-teste-agro2',nome:'Manuel',nomeCompleto:'Manuel Teste',cod:'6666',marca:'agro',funcao:'Chefe de equipa',chefe:true,equipa:'teste-agro'},
+  {id:'op-teste-crew',nome:'Udine',nomeCompleto:'Udine (teste Crew)',cod:'1111',marca:'crew',funcao:'Chefe de equipa (prestador)',chefe:true,equipa:'udine'},
+  {id:'op-crew-1',nome:'Trabalhador Crew 1',nomeCompleto:'Trabalhador Crew 1 (teste)',cod:'4444',marca:'crew',equipa:'udine'},
+  {id:'op-teste-ind',nome:'David',nomeCompleto:'David (teste Indústria)',cod:'2222',marca:'industria',funcao:'Serralheiro'}];
+const OP=id=>OPS.find(o=>o.id===id);
+const eAdmin=id=>!!(OP(id)||{}).admin;
+const eChefe=id=>!!(OP(id)||{}).chefe;
+const chefeDe=id=>{const o=OP(id);if(!o||!o.equipa||o.chefe)return null;const c=OPS.find(x=>x.equipa===o.equipa&&x.chefe);return c?c.id:null};
+
+// ---------- destinos de exemplo ----------
+const TEC=[ // serviços da Técnica abertos (exemplo)
+  {id:'TEC-0142',tit:'Reparação do hidráulico',maq:'CA67TN'},
+  {id:'TEC-0145',tit:'Mudança de óleo e filtros',maq:'CB43BX'},
+  {id:'TEC-0150',tit:'Soldadura do braço do destroçador',maq:''}];
+const OBRAS=[ // obras em curso com requisição geral (exemplo)
+  {id:'OB-0001',tit:'Tratamento fungicida · Herdade exemplo A',marca:'agro'},
+  {id:'OB-0002',tit:'Herbicida na linha · Herdade exemplo A',marca:'agro'},
+  {id:'OB-0005',tit:'Poda manual · Herdade exemplo B',marca:'crew'},
+  {id:'OB-I002',tit:'Montagem da estrutura do alpendre · Cliente C',marca:'industria'}];
+const MAQS=['CA64TN','CA65TN','CA66TN','CA67TN','CA68TN','CA69TN','CB41BX','CB42BX','CB43BX','CB46BX','CB47BX','28RT','Viatura AA-00-AA (exemplo)','Viatura BB-11-BB (exemplo)'];
+const CATS=['Alimentação','Representação','Portagens e estacionamento','Combustível da viatura','Alojamento','Outras'];
+const PAG={revolut:'Cartão Revolut da empresa',credito:'A crédito no fornecedor',proprio:'Paguei do meu bolso'};
+const EST={enviada:['Por validar','e-env'],aprovada:['Validada','e-apr'],recusada:['Recusada','e-rec'],reembolsada:['Reembolsada','e-reemb']};
+const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png'},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png'},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png'},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png'}};
+
+// ---------- estado ----------
+let E=JSON.parse(localStorage.getItem(CH)||'null');
+if(!E){const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0,10);
+  E={opId:null,tema:'claro',despesas:[
+    {id:'DSP-0001',opId:'op-teste-agro1',criada:d(3)+'T11:20:00',data:d(3),tipo:'compra',dest:{tipo:'tec',ref:'TEC-0142'},maq:'CA67TN',desc:'2 abraçadeiras e 1 m de tubo hidráulico',foto:null,valor:18.40,forn:'Loja de peças exemplo',pag:'revolut',estado:'aprovada',hist:[]},
+    {id:'DSP-0002',opId:'op-teste-agro1',criada:d(2)+'T13:05:00',data:d(2),tipo:'geral',cat:'Alimentação',dest:{tipo:'obra',ref:'OB-0001'},maq:'',desc:'Almoço na deslocação à herdade',foto:null,valor:12.50,forn:'Restaurante exemplo',pag:'proprio',estado:'enviada',hist:[]}],
+    pedidos:[],mov:[{opId:'op-teste-agro1',em:d(5)+'T09:00:00',tipo:'carregamento',valor:150,nota:'Carregamento do cartão Revolut'}],
+    rostos:{},rostosDesc:{},codigos:{},n:{dsp:2,aut:0}}}
+E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};E.codigos=E.codigos||{};
+// O rosto registado no Registo de Ponto (mesmo telemóvel) também serve aqui.
+try{const P=JSON.parse(localStorage.getItem(CH_PONTO)||'null');if(P){Object.entries(P.rostosDesc||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostosDesc[k])E.rostosDesc[k]=v});Object.entries(P.rostos||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostos[k])E.rostos[k]=v});Object.entries(P.codigos||{}).forEach(([k,v])=>{if(!E.codigos[k])E.codigos[k]=v})}}catch(e){}
+let V={ecra:'inicio'};
+
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
+const dd=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const eur=v=>(Math.round((+v||0)*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
+const num=(p,n)=>p+'-'+String(n).padStart(4,'0');
+function verFoto(src){const d=document.createElement('div');d.id='vf';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+function gravar(){try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){console.warn('sem espaço para gravar',e)}desenhar()}
+function desenhar(){telApp();if(!APP){escritorio();simRosto()}}
+const marcaAtual=()=>E.opId?(OP(E.opId).marca||'grupo'):'grupo';
+const nomeOp=id=>(OP(id)||{}).nome||'—';
+
+// ---------- contas ----------
+function saldoRevolut(id){return E.mov.filter(m=>m.opId===id).reduce((s,m)=>s+(m.tipo==='carregamento'?m.valor:0),0)-E.despesas.filter(x=>x.opId===id&&x.pag==='revolut'&&x.estado!=='recusada').reduce((s,x)=>s+x.valor,0)}
+function aReceber(id){return E.despesas.filter(x=>x.opId===id&&x.pag==='proprio'&&['enviada','aprovada'].includes(x.estado)).reduce((s,x)=>s+x.valor,0)}
+function destTxt(x){const d=x.dest||{};if(d.tipo==='tec'){const t=TEC.find(t=>t.id===d.ref);return d.ref+(t?' · '+t.tit:'')}
+  if(d.tipo==='obra'){const o=OBRAS.find(o=>o.id===d.ref);return d.ref+(o?' · '+o.tit:'')}
+  if(d.tipo==='aut'){const p=E.pedidos.find(p=>p.id===d.ref);return d.ref+' (código da chefia)'+(p&&p.centro?' → '+p.centro:'')}return 'Sem obra nem serviço'}
+function quemAutoriza(id){return chefeDe(id)||'adm'}
+function pedidosParaMim(){const me=E.opId;return E.pedidos.filter(p=>p.estado==='pedido'&&(p.para===me||(p.para==='adm'&&eAdmin(me))))}
+function meusCodigos(){return E.pedidos.filter(p=>p.opId===E.opId&&p.estado==='dado'&&!p.fechado)}
+
+// ---------- telemóvel ----------
+const IC={lista:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9 8h6M9 12h6"/>',nova:'<circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/>',aut:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',conta:'<rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h4"/>'};
+const navIc=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+function navBaixo(){const sec=V.ecra==='inicio'?'lista':V.ecra,pa=pedidosParaMim().length;
+  const b=(k,n,bol)=>`<button class="${sec===k||(k==='lista'&&sec==='inicio')?'on':''}" onclick="V={ecra:'${k==='lista'?'inicio':k}'};telApp()">${navIc(k)}${n}${bol?`<span class="bol">${bol}</span>`:''}</button>`;
+  return `<nav class="nav-b">${b('lista','Despesas')}${b('nova','Nova')}${eChefe(E.opId)||eAdmin(E.opId)?b('aut','Autorizações',pa):''}${b('conta','Conta')}</nav>`}
+function telApp(){
+  const a=document.getElementById('app');
+  document.getElementById('ecra').className='ecra '+marcaAtual();
+  if(V.cam){a.innerHTML=ecraCam();ligarCam();return}
+  if(!E.opId){a.innerHTML=`<div class="corpo login ${E.tema==='escuro'?'escuro':''}">
+    <button class="tema" onclick="E.tema=E.tema==='escuro'?'claro':'escuro';gravar()" title="Mudar entre claro e escuro">${E.tema==='escuro'?'☀ Claro':'☾ Escuro'}</button>
+    <div class="login-logo"><img src="img/logo-grupo-vertical${E.tema==='escuro'?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">DESPESAS</div></div>
+    <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
+    <input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" onkeydown="if(event.key==='Enter')login()">
+    <div class="erro" id="lErro">${V.erroRosto?esc(typeof V.erroRosto==='string'?V.erroRosto:'Não reconheci a cara. Entre com o nome e o código.'):''}</div>
+    <button class="btn p" onclick="login()">Entrar</button>
+    <div class="ou">ou</div>
+    <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button></div>`;return}
+  const op=OP(E.opId),M=MARCAS[marcaAtual()];
+  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">DESPESAS</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
+  let c='';
+  if(V.ecra==='inicio')c=ecraLista();
+  else if(V.ecra==='nova')c=ecraNova();
+  else if(V.ecra==='pedir')c=ecraPedir();
+  else if(V.ecra==='aut')c=ecraAut();
+  else if(V.ecra==='conta')c=ecraConta();
+  else if(V.ecra==='feito')c=ecraFeito();
+  a.innerHTML=top+`<div class="corpo">${c}</div>`+navBaixo();
+}
+const norm=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
+  OPS.filter(o=>o.primeiroCodigo).forEach(o=>{o.cod=E.codigos[o.id]||'';
+    if(!o.cod&&/^\d{4}$/.test(c)&&[norm(o.nome),norm(o.nomeCompleto)].includes(n)){E.codigos[o.id]=c;o.cod=c}});
+  const pal=n.split(' ').filter(Boolean);
+  const o=OPS.find(o=>o.cod&&o.cod===c&&pal.length&&pal.every(p=>norm(o.nome+' '+o.nomeCompleto).split(' ').includes(p)));
+  if(!o){document.getElementById('lErro').textContent='Nome ou código errado. Confirme os 4 últimos números do seu NIF.';return}
+  E.opId=o.id;E.via='codigo';V={ecra:'inicio'};gravar()}
+function cartaoDesp(x,modo){const [et,cl]=EST[x.estado];
+  return `<div class="desp">${x.foto?`<img src="${x.foto}" onclick="verFoto(this.src)">`:`<span style="width:48px;height:48px;border-radius:8px;background:#eef0ee;display:flex;align-items:center;justify-content:center;color:#8a97ab;flex:none">${navIc('lista')}</span>`}
+    <div class="m"><b>${esc(x.tipo==='geral'?x.cat:'Compra')} · ${esc(x.forn||'—')}</b><small>${dd(x.data)} · ${esc(destTxt(x))}</small>${x.maq?`<small>Máquina/viatura: ${esc(x.maq)}</small>`:''}<small>${esc(x.desc)}</small>
+    <small>${PAG[x.pag]}${modo==='esc'?' · '+esc(nomeOp(x.opId)):''}</small></div>
+    <div class="v">${eur(x.valor)}<br><span class="vb ${cl}">${et}</span></div></div>`}
+function ecraLista(){const l=E.despesas.filter(x=>x.opId===E.opId).sort((a,b)=>b.criada.localeCompare(a.criada));
+  const cods=meusCodigos(),esp=E.pedidos.filter(p=>p.opId===E.opId&&p.estado==='pedido');
+  let h=`<div class="saldo"><div><small>Cartão Revolut</small><b>${eur(saldoRevolut(E.opId))}</b></div><div><small>A receber</small><b>${eur(aReceber(E.opId))}</b></div></div>`;
+  if(eChefe(E.opId)||eAdmin(E.opId)){const n=pedidosParaMim().length;if(n)h+=`<div class="alerta" style="border-color:var(--aviso)"><b style="color:#7a5a06">${n} pedido(s) de código à espera da sua autorização</b><br><button class="mini" onclick="V={ecra:'aut'};telApp()">Ver pedidos</button></div>`}
+  esp.forEach(p=>h+=`<div class="aviso-a">À espera do código da chefia (${esc(p.para==='adm'?'administração':nomeOp(p.para))}) · ${esc(p.motivo)}</div>`);
+  cods.forEach(p=>h+=`<div class="ok-v">Código autorizado <span class="cod">${p.id}</span><br><small>${esc(p.motivo)} · por ${esc(nomeOp(p.por))}</small></div>`);
+  h+=`<button class="btn p" onclick="V={ecra:'nova'};telApp()">+ Nova despesa</button><div class="sec-t">As minhas despesas</div>`;
+  return h+(l.length?l.map(x=>cartaoDesp(x)).join(''):'<p class="vazio">Ainda não lançou despesas.</p>')}
+function nv(){return V.n=V.n||{tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
+function nSet(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref=''}if(k==='dt')n.ref='';const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
+function rer(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;telApp();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
+function nLer(){const n=nv();['desc','valor','forn','data','com'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value});['ref','cat','maq'].forEach(k=>{const e=document.getElementById('n_'+k);if(e)n[k]=e.value})}
+const seg=(k,opts,cur)=>`<div class="seg">${opts.map(([v,t])=>`<button class="${cur===v?'on':''}" onclick="nLer();nSet('${k}','${v}')">${t}</button>`).join('')}</div>`;
+const sel=(k,opts,cur,ph)=>`<select class="campo-t" id="n_${k}" onchange="nLer();rer()"><option value="">${ph}</option>${opts.map(([v,t])=>`<option value="${esc(v)}" ${cur===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`;
+function faltas(n){const f=[];if(!n.tipo)f.push('o tipo de despesa');
+  if(n.tipo==='compra'&&!n.ref)f.push(n.dt==='aut'?'um código da chefia':'a obra ou o serviço da Técnica');
+  if(n.tipo==='geral'&&!n.cat)f.push('a categoria');
+  if(!String(n.desc).trim())f.push('a descrição');if(!n.foto)f.push('a fotografia do talão ou fatura');
+  if(!(parseFloat(String(n.valor).replace(',','.'))>0))f.push('o valor');if(!n.pag)f.push('como pagou');return f}
+function ecraNova(){const n=nv(),mk=marcaAtual(),cods=meusCodigos();
+  const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
+  let h=`<div class="sec-t" style="margin-top:2px">1 · Que despesa é?</div>${seg('tipo',[['compra','Compra para obra ou serviço'],['geral','Despesa geral']],n.tipo)}`;
+  if(n.tipo==='compra'){
+    h+=`<div class="sec-t">2 · Para onde vai</div><p class="mudo" style="margin:0 0 6px">Só pode comprar para um serviço da Técnica aberto, para a requisição geral de uma obra, ou com um código dado pela chefia.</p>
+      ${seg('dt',[['tec','Serviço da Técnica'],['obra','Requisição de obra'],['aut','Código da chefia']],n.dt)}`;
+    if(n.dt==='tec')h+=sel('ref',TEC.map(t=>[t.id,t.id+' · '+t.tit+(t.maq?' · '+t.maq:'')]),n.ref,'Escolher o serviço aberto');
+    if(n.dt==='obra')h+=sel('ref',obras.map(o=>[o.id,o.id+' · '+o.tit]),n.ref,'Escolher a obra');
+    if(n.dt==='aut')h+=cods.length?sel('ref',cods.map(p=>[p.id,p.id+' · '+p.motivo]),n.ref,'Escolher o código')+`<button class="mini" onclick="nLer();V.ecra='pedir';telApp()">Pedir outro código</button>`
+      :`<div class="bloq">Não tem nenhum código autorizado. Peça à chefia antes de comprar.</div><button class="btn s" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
+  if(n.tipo==='geral'){
+    h+=`<div class="sec-t">2 · Categoria</div><div class="seg">${CATS.map(c=>`<button class="${n.cat===c?'on':''}" onclick="nLer();nSet('cat','${c}')">${c}</button>`).join('')}</div>`;
+    if(n.cat==='Representação')h+=`<input class="campo-t" id="n_com" placeholder="Com quem (cliente, fornecedor…)" value="${esc(n.com)}" oninput="nLer()">`;
+    h+=`<label class="cmp">Obra ou serviço a que se liga (se houver)</label>`+sel('ref',[...obras.map(o=>[o.id,o.id+' · '+o.tit]),...TEC.map(t=>[t.id,t.id+' · '+t.tit])],n.ref,'Nenhuma (despesa geral)')}
+  if(n.tipo){
+    h+=`<div class="sec-t">3 · O que comprou</div><label class="cmp" style="margin-top:0">Máquina ou viatura (se for para uma)</label>${sel('maq',MAQS.map(m=>[m,m]),n.maq,'Nenhuma')}
+      <textarea class="campo-t" id="n_desc" rows="2" placeholder="Descrição: o que foi e para quê" oninput="nLer()">${esc(n.desc)}</textarea>
+      <div class="sec-t">4 · Fotografia do talão ou fatura</div>
+      <label class="talao ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>tocar para repetir</small>`:'<span style="font-size:30px">📷</span>Tirar fotografia<small>Com o NIF da empresa, se possível</small>'}<input type="file" accept="image/*" capture="environment" hidden onchange="nLer();comprimir(this.files[0],u=>{nv().foto=u;telApp()},900)"></label>
+      <div class="sec-t">5 · Valor</div>
+      <div class="duo"><input class="campo-t" id="n_valor" inputmode="decimal" placeholder="Valor (€)" value="${esc(n.valor)}" oninput="nLer()"><input class="campo-t" id="n_data" type="date" value="${esc(n.data)}" onchange="nLer()"></div>
+      <input class="campo-t" id="n_forn" placeholder="Fornecedor / loja" value="${esc(n.forn)}" oninput="nLer()">
+      <div class="sec-t">6 · Como pagou</div>${seg('pag',Object.entries(PAG),n.pag)}
+      ${n.pag==='proprio'?'<p class="mudo">Fica na sua conta corrente: a empresa devolve-lhe o valor depois de validada.</p>':''}
+      ${n.pag==='revolut'?`<p class="mudo">Sai do saldo do seu cartão (agora ${eur(saldoRevolut(E.opId))}).</p>`:''}
+      ${n.pag==='credito'?'<p class="mudo">Fica em dívida ao fornecedor, para pagar pela empresa.</p>':''}`;
+    const f=faltas(n);h+=f.length&&V.tentou?`<p class="erro">Falta: ${f.join(', ')}.</p>`:'';
+    h+=`<button class="btn p" onclick="nLer();enviar()">Enviar despesa</button>`}
+  return h+`<button class="btn s" onclick="V={ecra:'inicio'};telApp()">Cancelar</button>`}
+function enviar(){const n=nv();if(faltas(n).length){V.tentou=true;return rer()}E.n.dsp++;
+  const dt=n.tipo==='compra'?n.dt:(n.ref?(n.ref.startsWith('TEC')?'tec':'obra'):null);
+  const x={id:num('DSP',E.n.dsp),opId:E.opId,criada:agora(),data:n.data,tipo:n.tipo,cat:n.tipo==='geral'?n.cat:'',com:n.com,dest:dt?{tipo:dt,ref:n.ref}:null,maq:n.maq,desc:n.desc.trim(),foto:n.foto,valor:Math.round(parseFloat(String(n.valor).replace(',','.'))*100)/100,forn:n.forn.trim(),pag:n.pag,estado:'enviada',hist:[]};
+  E.despesas.push(x);V={ecra:'feito',id:x.id};gravar()}
+function ecraFeito(){const x=E.despesas.find(d=>d.id===V.id);
+  return `<div class="ok-v" style="text-align:center;padding:18px"><b style="font:700 22px var(--ft)">Despesa enviada ✓</b><br>${x.id} · ${eur(x.valor)}<br><small>${PAG[x.pag]}${x.pag==='proprio'?' · fica a receber '+eur(x.valor):''}</small></div>
+    ${cartaoDesp(x)}<button class="btn p" onclick="V={ecra:'nova'};telApp()">Lançar outra</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Ver as minhas despesas</button>`}
+function ecraPedir(){const q=quemAutoriza(E.opId);
+  return `<div class="cart"><h3>Pedir código à chefia</h3><p class="mudo">Vai comprar algo que não tem obra nem serviço da Técnica aberto. O pedido vai para <b>${q==='adm'?'a administração':esc(nomeOp(q))}</b>, que lhe dá um código. A despesa fica nesse código até o escritório apurar o centro de custo.</p>
+    <textarea class="campo-t" id="p_mot" rows="3" placeholder="O que vai comprar e para quê (máquina, local…)"></textarea>
+    <input class="campo-t" id="p_val" inputmode="decimal" placeholder="Valor aproximado (€)">
+    <p class="erro" id="p_err"></p>
+    <button class="btn p" onclick="pedir()">Enviar pedido</button><button class="btn s" onclick="V.ecra='nova';telApp()">Voltar</button></div>`}
+function pedir(){const m=document.getElementById('p_mot').value.trim(),v=parseFloat((document.getElementById('p_val').value||'').replace(',','.'))||null;
+  if(!m){document.getElementById('p_err').textContent='Escreva o que vai comprar e para quê.';return}
+  E.n.aut++;E.pedidos.push({id:num('AUT',E.n.aut),opId:E.opId,para:quemAutoriza(E.opId),criado:agora(),motivo:m,valor:v,estado:'pedido',centro:null});
+  V={ecra:'inicio'};gravar()}
+function ecraAut(){const l=pedidosParaMim(),feitos=E.pedidos.filter(p=>p.por===E.opId).slice(-5).reverse();
+  let h=`<div class="sec-t" style="margin-top:2px">Pedidos de código à espera</div>`;
+  h+=l.length?l.map(p=>`<div class="cart"><b>${esc(nomeOp(p.opId))}</b> · ${dd(p.criado)} ${p.criado.slice(11,16)}<p style="margin:6px 0">${esc(p.motivo)}</p>${p.valor?`<p class="mudo" style="margin:0">Valor aproximado: ${eur(p.valor)}</p>`:''}
+    <textarea class="campo-t" id="an_${p.id}" rows="2" placeholder="Nota (obrigatória para recusar)"></textarea>
+    <div class="sim"><button class="btn p" onclick="autorizar('${p.id}',true)">Dar código</button><button class="btn v" onclick="autorizar('${p.id}',false)">Recusar</button></div></div>`).join(''):'<p class="vazio">Não há pedidos à espera.</p>';
+  if(feitos.length)h+=`<div class="sec-t">Os últimos que decidiu</div>`+feitos.map(p=>`<div class="linha"><span>${p.estado==='dado'?`<span class="cod" style="font-size:15px">${p.id}</span>`:'Recusado'} · ${esc(nomeOp(p.opId))}</span><span class="mudo">${esc(p.motivo.slice(0,28))}</span></div>`).join('');
+  return h}
+function autorizar(id,sim){const p=E.pedidos.find(x=>x.id===id),nota=(document.getElementById('an_'+id)||{}).value||'';
+  if(!sim&&!nota.trim()){alert('Escreva a nota para recusar.');return}
+  p.estado=sim?'dado':'recusado';p.por=E.opId;p.em=agora();p.nota=nota.trim();gravar()}
+function ecraConta(){const id=E.opId;
+  const L=[...E.mov.filter(m=>m.opId===id).map(m=>({em:m.em,t:m.nota,rev:m.tipo==='carregamento'?m.valor:0,rec:m.tipo==='reembolso'?-m.valor:0})),
+    ...E.despesas.filter(x=>x.opId===id&&x.estado!=='recusada'&&x.pag!=='credito').map(x=>({em:x.criada,t:x.id+' · '+(x.forn||x.cat||'Compra'),rev:x.pag==='revolut'?-x.valor:0,rec:x.pag==='proprio'?x.valor:0}))].sort((a,b)=>a.em.localeCompare(b.em));
+  let r=0,c=0;const lin=L.map(m=>{r+=m.rev;c+=m.rec;return `<tr><td>${dd(m.em)}</td><td>${esc(m.t)}</td><td style="text-align:right">${m.rev?eur(m.rev):''}</td><td style="text-align:right">${m.rec?eur(m.rec):''}</td></tr>`}).join('');
+  return `<div class="saldo"><div><small>Cartão Revolut</small><b>${eur(saldoRevolut(id))}</b></div><div><small>A receber</small><b>${eur(aReceber(id))}</b></div></div>
+    <div class="cart" style="padding:10px"><h3>Conta corrente</h3><table><tr><th>Data</th><th>Movimento</th><th style="text-align:right">Cartão</th><th style="text-align:right">A receber</th></tr>${lin||'<tr><td colspan="4" class="vazio">Sem movimentos.</td></tr>'}</table></div>
+    ${E.rostosDesc[id]||(!APP&&E.rostos[id])?`<p style="text-align:center"><button class="mini" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()">Registar o rosto outra vez</button></p>`:`<div class="cart"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel. Se já o registou no Registo de Ponto deste telemóvel, também serve aqui.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`}
+    <p class="mudo">Cartão = dinheiro carregado pela empresa e o que gastou com ele. A receber = o que pagou do seu bolso e a empresa ainda não lhe devolveu.</p>`}
+
+// ---------- escritório ----------
+let VE={tab:'validar'};
+function escritorio(){const el=document.getElementById('esc');if(!el)return;
+  const por=E.despesas.filter(x=>x.estado==='enviada'),reemb=E.despesas.filter(x=>x.pag==='proprio'&&x.estado==='aprovada'),
+    prov=E.pedidos.filter(p=>p.estado==='dado'&&!p.centro),mes=agora().slice(0,7);
+  const tot=E.despesas.filter(x=>x.data.slice(0,7)===mes&&x.estado!=='recusada').reduce((s,x)=>s+x.valor,0);
+  let h=`<div class="kpis"><div class="kpi"><b class="az">${eur(tot)}</b><span>Despesas este mês</span></div><div class="kpi ${por.length?'mau':''}"><b>${por.length}</b><span>Por validar</span></div><div class="kpi"><b>${eur(reemb.reduce((s,x)=>s+x.valor,0))}</b><span>A reembolsar</span></div><div class="kpi ${prov.length?'mau':''}"><b>${prov.length}</b><span>Códigos por apurar</span></div></div>`;
+  const t=(k,n)=>`<button class="${VE.tab===k?'on':''}" onclick="VE.tab='${k}';escritorio()">${n}</button>`;
+  h+=`<div class="esc-tabs">${t('validar','Por validar')}${t('todas','Todas')}${t('codigos','Códigos provisórios')}${t('contas','Conta corrente e Revolut')}</div>`;
+  if(VE.tab==='validar'||VE.tab==='todas'){const l=(VE.tab==='validar'?por:[...E.despesas]).sort((a,b)=>b.criada.localeCompare(a.criada));
+    h+=l.length?`<table><tr><th></th><th>Despesa</th><th>Destino</th><th>Pagamento</th><th style="text-align:right">Valor</th><th>Estado</th><th></th></tr>`+l.map(x=>{const [et,cl]=EST[x.estado];
+      return `<tr><td>${x.foto?`<img class="thumb" src="${x.foto}" onclick="verFoto(this.src)">`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${esc(x.forn)} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
+        <td><small>${esc(destTxt(x))}</small></td><td><small>${PAG[x.pag]}</small></td><td style="text-align:right"><b>${eur(x.valor)}</b></td><td><span class="vb ${cl}">${et}</span></td>
+        <td>${x.estado==='enviada'?`<button class="mini" onclick="decidir('${x.id}','aprovada')">Validar</button> <button class="mini" onclick="decidir('${x.id}','recusada')">Recusar</button>`:''}${x.estado==='aprovada'&&x.pag==='proprio'?`<button class="mini" onclick="reembolsar('${x.id}')">Reembolsado</button>`:''}</td></tr>`}).join('')+'</table>':'<p class="vazio">Nada por validar.</p>'}
+  if(VE.tab==='codigos'){const l=E.pedidos.filter(p=>p.estado!=='recusado').sort((a,b)=>b.criado.localeCompare(a.criado));
+    const opts=[...OBRAS.map(o=>[o.id,o.id+' · '+o.tit]),...TEC.map(x=>[x.id,x.id+' · '+x.tit]),['Gerais','Despesas gerais da empresa']];
+    h+=`<p class="mudo">Cada código dado pela chefia fica à espera do centro de custo. Quando se sabe para onde foi, escolhe-se aqui e todas as despesas desse código passam para lá.</p>`;
+    h+=l.length?`<table><tr><th>Código</th><th>Pedido por</th><th>Motivo</th><th>Despesas</th><th>Centro de custo</th></tr>`+l.map(p=>{const ds=E.despesas.filter(x=>x.dest&&x.dest.ref===p.id);
+      return `<tr><td><span class="cod" style="font-size:15px">${p.id}</span><br><small class="mudo">${p.estado==='pedido'?'à espera da chefia':'dado por '+esc(nomeOp(p.por))}</small></td><td>${esc(nomeOp(p.opId))}<br><small class="mudo">${dd(p.criado)}</small></td><td><small>${esc(p.motivo)}</small></td><td>${ds.length} · ${eur(ds.reduce((s,x)=>s+x.valor,0))}</td>
+        <td>${p.estado==='dado'?`<select class="campo-t" style="margin:0" onchange="apurar('${p.id}',this.value)"><option value="">Por apurar</option>${opts.map(([v,t])=>`<option value="${v}" ${p.centro===v?'selected':''}>${esc(t)}</option>`).join('')}</select>`:'—'}</td></tr>`}).join('')+'</table>':'<p class="vazio">Ainda não há códigos.</p>'}
+  if(VE.tab==='contas'){h+=`<table><tr><th>Pessoa</th><th style="text-align:right">Cartão Revolut</th><th style="text-align:right">A receber</th><th>Carregar o cartão</th></tr>`+OPS.map(o=>`<tr><td>${esc(o.nome)}<br><small class="mudo">${MARCAS[o.marca].nome}</small></td><td style="text-align:right">${eur(saldoRevolut(o.id))}</td><td style="text-align:right">${eur(aReceber(o.id))}</td>
+      <td><input class="campo-t" style="margin:0;width:90px;display:inline-block" id="cr_${o.id}" inputmode="decimal" placeholder="€"> <button class="mini" onclick="carregar('${o.id}')">Carregar</button></td></tr>`).join('')+'</table>';
+    h+=`<p class="nota">Na minuta o carregamento é só um registo. Na aplicação a sério, os movimentos vêm do Revolut Business (cartão de cada pessoa) e cruzam-se com as despesas lançadas.</p>`}
+  el.innerHTML=h}
+function decidir(id,e){const x=E.despesas.find(d=>d.id===id);x.estado=e;x.hist.push({acao:e,em:agora()});gravar()}
+function reembolsar(id){const x=E.despesas.find(d=>d.id===id);x.estado='reembolsada';E.mov.push({opId:x.opId,em:agora(),tipo:'reembolso',valor:x.valor,nota:'Reembolso de '+x.id});gravar()}
+function apurar(id,v){const p=E.pedidos.find(x=>x.id===id);p.centro=v||null;gravar()}
+function carregar(id){const v=parseFloat((document.getElementById('cr_'+id).value||'').replace(',','.'));if(!(v>0))return;E.mov.push({opId:id,em:agora(),tipo:'carregamento',valor:v,nota:'Carregamento do cartão Revolut'});gravar()}
+function simRosto(){const el=document.getElementById('simRosto');if(!el)return;const c=OPS.filter(o=>E.rostos[o.id]);
+  el.innerHTML=`<b>Simulador do rosto</b> (só na minuta do computador): quem está à frente da câmara quando carrega em «Entrar com o rosto».<select onchange="E.simRosto=this.value;localStorage.setItem(CH,JSON.stringify(E))"><option value="">Ninguém registado</option>${c.map(o=>`<option value="${o.id}" ${E.simRosto===o.id?'selected':''}>${esc(o.nome)}</option>`).join('')}</select><small class="mudo">Para registar um rosto: entre com o nome e o código e, na Conta, carregue em «Registar o meu rosto».</small>`}
+
+// ---------- rosto (mesma peça do Registo de Ponto) ----------
+function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=(max||700)/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
+const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
+function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
+  return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'DESPESAS':'FOTOGRAFIA DO ROSTO'}</div>
+  <div class="cam ${ok?'ok':(lg||APP?'lendo':'')}" id="camBox"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><canvas class="pts" id="camPts"></canvas><div class="sombra"></div>
+    <div class="moldura"><i></i><i></i><i></i><i></i></div><div class="scan"></div>${!lg&&APP?'<div class="prog"><i id="camProg" style="width:0"></i></div>':''}
+    <div class="certo"><span><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+    <div class="semcam" id="semcam" hidden>Sem câmara neste aparelho (na minuta continua na mesma)</div></div>
+  <p class="cam-t">${ok?'Olá, '+esc(ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
+  <p class="cam-s" id="camMsg">${ok?'A abrir as suas despesas…':lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
+  ${lg||APP?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
+  ${ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
+function ligarCam(){if(V.cam.ok)return;const v=document.getElementById('vid'),lg=V.cam.modo==='login';
+  const seguir=()=>{if(APP){if(!V.cam.t){V.cam.t=1;lg?reconhecerReal():lerRosto()}return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
+  if(window._st){v.srcObject=window._st;return seguir()}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){document.getElementById('semcam').hidden=false;return seguir()}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)pararCam();seguir()})
+    .catch(()=>{const e=document.getElementById('semcam');if(e)e.hidden=false;seguir()})}
+function pararCam(){if(window._st){window._st.getTracks().forEach(x=>x.stop());window._st=null}}
+function fecharCam(){if(V.cam&&V.cam.t>1)clearTimeout(V.cam.t);pararCam();V.cam=null;telApp()}
+function disparar(){if(APP)return dispararReal();const v=document.getElementById('vid');if(!window._st||!v.videoWidth){document.getElementById('semcam').hidden=false;return}
+  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);camFeita(c.toDataURL('image/jpeg',.75))}
+function camFeita(u,desc){const d=V.cam&&V.cam.destino;pararCam();V.cam=null;
+  if(d==='registo'){V.fotoRosto=u;V.descRosto=desc||null;telApp()}else if(d==='meu'){E.rostos[E.opId]=u;if(desc)E.rostosDesc[E.opId]=desc;gravar()}else telApp()}
+let FAP=null;
+function carregarScript(src){return new Promise((ok,er)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=er;document.head.appendChild(x)})}
+function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
+    .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
+    .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
+async function detetar(el){const f=await carregarFA();return await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor()}
+async function descritor(el){const r=await detetar(el);return r?Array.from(r.descriptor):null}
+const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+const amostras=x=>!x?[]:(typeof x[0]==='number'?[x]:x);
+function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
+function pontos(r,cor){const c=document.getElementById('camPts'),v=document.getElementById('vid');if(!c||!v||!v.videoWidth)return;
+  const W=c.clientWidth,H=c.clientHeight,k=window.devicePixelRatio||1;if(c.width!==W*k){c.width=W*k;c.height=H*k}
+  const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);if(!r)return;
+  const s=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;
+  g.fillStyle=cor||'#3fb4ef';r.landmarks.positions.forEach(p=>{g.beginPath();g.arc(ox+p.x*s,oy+p.y*s,2.2,0,7);g.fill()})}
+function melhor(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;amostras(x).forEach(a=>{const k=distD(d,a);if(k<bd){bd=k;best=id}})});return{best,bd}}
+const LIMIAR=0.55;
+async function dispararReal(){}
+async function lerRosto(){const cam=V.cam;camMsg('A preparar a câmara…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Tente com rede.');return}
+  const lidas=[];let ultimo=0,foto=null;camMsg('Olhe para a câmara, com a cara dentro da moldura.');
+  const volta=async()=>{if(V.cam!==cam)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r&&r.detection.score>.6&&Date.now()-ultimo>350){lidas.push(Array.from(r.descriptor));ultimo=Date.now();
+        const pg=document.getElementById('camProg');if(pg)pg.style.width=(lidas.length/3*100)+'%';
+        if(lidas.length===1){const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)}
+        camMsg('A ler o rosto… '+lidas.length+' de 3');
+        if(lidas.length>=3){pontos(r,'#3d9a2b');camMsg('Rosto registado ✓');setTimeout(()=>{if(V.cam===cam)camFeita(foto,lidas)},700);return}}
+      else if(!r)camMsg('Não vejo a cara. Ponha-a dentro da moldura, com boa luz.')}
+    setTimeout(volta,250)};volta()}
+async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
+  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:'Neste telemóvel ainda não há nenhum rosto registado. Entre com o nome e o código e, na Conta, carregue em «Registar o meu rosto».'};return telApp()}
+  const fim=Date.now()+12000;let mais=9,quem=null,viu=false;camMsg('A reconhecer o seu rosto…');
+  const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r){viu=true;const {best,bd}=melhor(Array.from(r.descriptor));if(bd<mais){mais=bd;quem=best}
+        if(best&&bd<LIMIAR){pontos(r,'#3d9a2b');camMsg('Rosto reconhecido ✓');pararCam();setTimeout(()=>{cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V={ecra:'inicio'};gravar()},900)},500);return}
+        camMsg('A comparar o rosto…')}else camMsg('Ponha a cara dentro da moldura…')}
+    if(Date.now()>fim){pararCam();const sem=Math.max(0,Math.round((1-mais)*100));
+      V={ecra:'inicio',erroRosto:viu?`Não reconheci a cara (teste: o mais parecido foi ${quem?OP(quem).nome:'—'}, ${sem}% de semelhança; para entrar é preciso mais de ${Math.round((1-LIMIAR)*100)}%). Entre com o nome e o código.`:'Não consegui ver a cara. Tente com mais luz. Entre com o nome e o código.'};return telApp()}
+    setTimeout(volta,250)};volta()}
+function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id=E.simRosto,o=id&&E.rostos[id]&&OP(id);
+  if(!o){V={ecra:'inicio',erroRosto:true};return telApp()}
+  V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V={ecra:'inicio'};gravar()},1100)}
+
+
+setInterval(()=>{document.getElementById('relogio').textContent=agora().slice(11,16)},1000);
+document.getElementById('relogio').textContent=agora().slice(11,16);
+if(APP&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+desenhar();
+</script>
+</body>
+</html>
