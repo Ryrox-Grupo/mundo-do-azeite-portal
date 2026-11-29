@@ -16,8 +16,30 @@
 :root{--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif;--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa;--linha:#d9e1e8;--sup:#f5f7f9;--txt:#17212b;--mudo:#5f6b78;--perigo:#c0392b;--aviso:#b9770e;--ok:#1d7a46}
 *{box-sizing:border-box}
 html,body{margin:0;height:100%;background:#e6ebf0;font-family:var(--f);color:var(--txt)}
-#app{max-width:440px;margin:0 auto;min-height:100%;background:var(--sup);display:flex;flex-direction:column;position:relative}
-@media(min-width:600px){#app{min-height:calc(100% - 24px);margin:12px auto;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px #0f1e3633}}
+#app{background:var(--sup);display:flex;flex-direction:column;position:relative}
+body.app #app{max-width:440px;margin:0 auto;min-height:100%}
+header.topo{background:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;box-shadow:0 1px 0 var(--linha)}
+header.topo b{font:700 22px var(--ft);letter-spacing:.02em}header.topo b span{color:#008bd2}
+header.topo small{color:var(--mudo)}
+.minuta{margin-left:auto;background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:6px 10px;font-size:13px;max-width:560px}
+main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.rot{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mudo);margin:0 0 8px}
+.tel{width:400px;height:820px;background:#111;border-radius:44px;padding:12px;box-shadow:0 20px 50px #0f141040;position:sticky;top:16px}
+.tel #app{width:100%;height:100%;border-radius:34px;overflow-y:auto;overflow-x:hidden}
+.boff{background:#fff;border-radius:16px;box-shadow:0 2px 10px #0f1e3614;overflow:hidden}
+.boff-top{background:#0f1e36;color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:baseline}
+.boff-top b{font:600 20px var(--ft)}.boff-top small{opacity:.75}
+.boff-corpo{padding:16px 18px}
+.tabs{display:flex;gap:6px;margin-bottom:14px;flex-wrap:wrap}
+.tabs button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:6px 14px;font:600 13.5px var(--f)}
+.tabs button.on{background:#0f1e36;color:#fff;border-color:#0f1e36}
+.al{display:inline-block;font-size:11.5px;font-weight:700;border-radius:8px;padding:2px 7px;margin:2px 3px 0 0}
+.al.v{background:#fde8e6;color:var(--perigo)}.al.a{background:#fff3cd;color:#7a5a00}.al.ok{background:#e8f6ee;color:var(--ok)}
+.thumb{width:54px;height:54px;object-fit:cover;border-radius:8px;cursor:zoom-in;display:block}
+.boff table{font-size:13px}.boff td{vertical-align:top}
+.wrapt{overflow-x:auto}
+footer{text-align:center;color:var(--mudo);font-size:12px;padding:10px 0 24px}
 .agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
 button{font-family:var(--f);cursor:pointer}
 /* entrada (igual ao Registo de Ponto) */
@@ -63,7 +85,7 @@ button{font-family:var(--f);cursor:pointer}
 .top .sair{margin-left:auto;background:none;border:1px solid #ffffff44;color:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px}
 .net{font-size:12px;text-align:center;padding:5px;background:#fff3cd;color:#7a5a00}
 .net.ok{background:#e8f6ee;color:var(--ok)}
-.corpo{flex:1;padding:14px 14px 90px;display:flex;flex-direction:column;gap:12px}
+.corpo{flex:1;padding:14px 14px 20px;display:flex;flex-direction:column;gap:12px}
 .tit{font:700 19px var(--ft);letter-spacing:.04em;color:var(--marca-esc);text-transform:uppercase;margin:2px 0 0}
 .sub{font-size:13px;color:var(--mudo);margin:-6px 0 0}
 .gps{background:#dbeafa;color:#1f5f99;border-radius:12px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
@@ -116,7 +138,7 @@ button{font-family:var(--f);cursor:pointer}
 .resumo{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:4px 12px}
 .resumo div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:14px}
 .resumo div:last-child{border:0}.resumo span{color:var(--mudo)}
-.barra{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--linha);display:flex;z-index:6}
+.barra{position:sticky;bottom:0;margin-top:auto;width:100%;background:#fff;border-top:1px solid var(--linha);display:flex;z-index:6}
 .barra button{flex:1;border:0;background:none;padding:9px 0 12px;font:600 12px var(--f);color:var(--mudo);display:flex;flex-direction:column;align-items:center;gap:3px}
 .barra button svg{width:24px;height:24px}
 .barra button.on{color:var(--marca)}
@@ -138,12 +160,20 @@ td.n,th.n{text-align:right}
 .feito .v{width:84px;height:84px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
 .vis{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}.vis img{max-width:96%;max-height:90%}
 </style></head>
-<body><div id="app"></div>
+<body>
+<header class="topo" id="topo"><img src="img/logo-grupo-vertical.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>REGISTO DE COMBUSTÍVEL</span></b><br><small>Minuta · abastecimentos de tratores, máquinas, depósitos e viaturas</small></div>
+ <div class="minuta">Protótipo: os dados ficam só neste browser. Para testar: <b>Tratorista</b> / 5555 (Agro), <b>Manuel</b> / 6666 (chefe), <b>António</b> / 7777, <b>Udine</b> / 1111 (Crew), <b>David</b> / 2222 (Indústria), <b>Escritório</b> / 9999. As horas do JDLink são simuladas.
+ <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div></header>
+<main id="main"><section><p class="rot">Telemóvel do trabalhador (Android / iPhone)</p><div class="tel"><div id="app"></div></div></section>
+<section><p class="rot">Escritório (back-office)</p><div class="boff"><div class="boff-top"><b>Combustível</b><small>Abastecimentos, alarmes, contador das bombas, consumos e faturas</small></div><div class="boff-corpo" id="esc"></div></div></section></main>
+<footer id="rodape">Versão 0.4 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 <script>
-const DADOS={"operadores": [{"id": "op-teste-agro1", "nome": "Tratorista", "nomeCompleto": "Tratorista Teste", "cod": "5555", "marca": "agro"}, {"id": "op-teste-agro2", "nome": "Manuel", "nomeCompleto": "Manuel Teste", "cod": "6666", "marca": "agro", "chefe": true}, {"id": "op-teste-agro3", "nome": "António", "nomeCompleto": "António Teste", "cod": "7777", "marca": "agro"}, {"id": "op-teste-crew", "nome": "Udine", "nomeCompleto": "Udine Teste", "cod": "1111", "marca": "crew", "chefe": true}, {"id": "op-teste-ind", "nome": "David", "nomeCompleto": "David Teste", "cod": "2222", "marca": "industria"}, {"id": "op-teste-esc", "nome": "Escritório", "nomeCompleto": "Escritório Teste", "cod": "9999", "marca": "grupo"}], "maquinas": [{"id": "m-6r150", "tipo": "trator", "nome": "JD 6R 150", "mat": "05-TR-12", "habitual": "op-teste-agro1"}, {"id": "m-6155m", "tipo": "trator", "nome": "JD 6155M", "mat": "22-TR-40", "habitual": "op-teste-agro3"}, {"id": "m-5100", "tipo": "trator", "nome": "JD 5100GF", "mat": "61-TR-03", "habitual": "op-teste-agro2"}, {"id": "m-retro", "tipo": "maquina", "nome": "Retroescavadora JCB 3CX", "mat": "", "habitual": "op-teste-ind"}, {"id": "m-empil", "tipo": "maquina", "nome": "Empilhador Manitou", "mat": "", "habitual": null}, {"id": "m-dep1", "tipo": "deposito", "nome": "Depósito 1 (1000 L)", "mat": "", "habitual": null}, {"id": "m-dep2", "tipo": "deposito", "nome": "Depósito 2 (600 L)", "mat": "", "habitual": null}, {"id": "m-cam1", "tipo": "camiao", "nome": "Camião Isuzu N35", "mat": "AA-11-BB", "habitual": "op-teste-crew"}, {"id": "m-lig1", "tipo": "ligeiro", "nome": "Carrinha Toyota Hilux", "mat": "41-XZ-08", "habitual": "op-teste-agro2"}, {"id": "m-lig2", "tipo": "ligeiro", "nome": "Ligeiro Renault Clio", "mat": "BC-22-DE", "habitual": "op-teste-esc"}], "obras": [{"id": "o-1", "n": "OS-0101", "cliente": "Cliente A (exemplo)", "herdade": "Herdade do Monte Novo", "zona": "Zona 3", "servico": "Tratamento fitossanitário", "paga": "cliente", "equipa": ["op-teste-agro3", "op-teste-agro1"], "maquinas": ["m-6155m"], "centro": [38.0102, -7.918]}, {"id": "o-2", "n": "OS-0102", "cliente": "Cliente B (exemplo)", "herdade": "Herdade da Ribeira", "zona": "Zona 1", "servico": "Poda mecânica", "paga": "ryrox", "equipa": ["op-teste-agro2"], "maquinas": ["m-5100"], "centro": [38.0581, -8.1152]}, {"id": "o-3", "n": "OS-0103", "cliente": "Cliente C (exemplo)", "herdade": "Quinta do Vale", "zona": "Zona 2", "servico": "Herbicida", "paga": "cliente", "equipa": ["op-teste-crew"], "maquinas": [], "centro": [37.95, -7.86]}, {"id": "o-4", "n": "OS-0104", "cliente": "Cliente D (exemplo)", "herdade": "Serralharia · obra em Beja", "zona": "", "servico": "Montagem de estrutura", "paga": "ryrox", "equipa": ["op-teste-ind"], "maquinas": ["m-retro"], "centro": [38.0151, -7.8632]}], "postos": [{"id": "p-sede", "nome": "Posto da empresa · sede", "empresa": true, "centro": [38.06, -8.114]}]};
+const DADOS={"operadores": [{"id": "op-teste-agro1", "nome": "Tratorista", "nomeCompleto": "Tratorista Teste", "cod": "5555", "marca": "agro"}, {"id": "op-teste-agro2", "nome": "Manuel", "nomeCompleto": "Manuel Teste", "cod": "6666", "marca": "agro", "chefe": true}, {"id": "op-teste-agro3", "nome": "António", "nomeCompleto": "António Teste", "cod": "7777", "marca": "agro"}, {"id": "op-teste-crew", "nome": "Udine", "nomeCompleto": "Udine Teste", "cod": "1111", "marca": "crew", "chefe": true}, {"id": "op-teste-ind", "nome": "David", "nomeCompleto": "David Teste", "cod": "2222", "marca": "industria"}, {"id": "op-teste-esc", "nome": "Escritório", "nomeCompleto": "Escritório Teste", "cod": "9999", "marca": "grupo"}], "maquinas": [{"id": "m-6r150", "tipo": "trator", "nome": "JD 6R 150", "mat": "05-TR-12", "habitual": "op-teste-agro1", "horasBase": 4210, "mediaLh": 14, "deposito": 330}, {"id": "m-6155m", "tipo": "trator", "nome": "JD 6155M", "mat": "22-TR-40", "habitual": "op-teste-agro3", "horasBase": 6120, "mediaLh": 13, "deposito": 290}, {"id": "m-5100", "tipo": "trator", "nome": "JD 5100GF", "mat": "61-TR-03", "habitual": "op-teste-agro2", "horasBase": 3150, "mediaLh": 7, "deposito": 110}, {"id": "m-retro", "tipo": "maquina", "nome": "Retroescavadora JCB 3CX", "mat": "", "habitual": "op-teste-ind", "horasBase": 5300, "mediaLh": 7, "deposito": 160}, {"id": "m-empil", "tipo": "maquina", "nome": "Empilhador Manitou", "mat": "", "habitual": null, "horasBase": 2200, "mediaLh": 4, "deposito": 90}, {"id": "m-dep1", "tipo": "deposito", "nome": "Depósito 1 (1000 L)", "mat": "", "habitual": null, "deposito": 1000}, {"id": "m-dep2", "tipo": "deposito", "nome": "Depósito 2 (600 L)", "mat": "", "habitual": null, "deposito": 600}, {"id": "m-cam1", "tipo": "camiao", "nome": "Camião Isuzu N35", "mat": "AA-11-BB", "habitual": "op-teste-crew", "mediaL100": 14, "deposito": 140}, {"id": "m-lig1", "tipo": "ligeiro", "nome": "Carrinha Toyota Hilux", "mat": "41-XZ-08", "habitual": "op-teste-agro2", "mediaL100": 9, "deposito": 80}, {"id": "m-lig2", "tipo": "ligeiro", "nome": "Ligeiro Renault Clio", "mat": "BC-22-DE", "habitual": "op-teste-esc", "mediaL100": 6, "deposito": 45}], "obras": [{"id": "o-1", "n": "OS-0101", "cliente": "Cliente A (exemplo)", "herdade": "Herdade do Monte Novo", "zona": "Zona 3", "servico": "Tratamento fitossanitário", "paga": "cliente", "equipa": ["op-teste-agro3", "op-teste-agro1"], "maquinas": ["m-6155m"], "centro": [38.0102, -7.918]}, {"id": "o-2", "n": "OS-0102", "cliente": "Cliente B (exemplo)", "herdade": "Herdade da Ribeira", "zona": "Zona 1", "servico": "Poda mecânica", "paga": "ryrox", "equipa": ["op-teste-agro2"], "maquinas": ["m-5100"], "centro": [38.0581, -8.1152]}, {"id": "o-3", "n": "OS-0103", "cliente": "Cliente C (exemplo)", "herdade": "Quinta do Vale", "zona": "Zona 2", "servico": "Herbicida", "paga": "cliente", "equipa": ["op-teste-crew"], "maquinas": [], "centro": [37.95, -7.86]}, {"id": "o-4", "n": "OS-0104", "cliente": "Cliente D (exemplo)", "herdade": "Serralharia · obra em Beja", "zona": "", "servico": "Montagem de estrutura", "paga": "ryrox", "equipa": ["op-teste-ind"], "maquinas": ["m-retro"], "centro": [38.0151, -7.8632]}], "postos": [{"id": "p-sede", "nome": "Posto da empresa · sede", "empresa": true, "centro": [38.06, -8.114]}]};
 const CH='ryrox-combustivel-minuta';
 const PONTO='ryrox-ponto-minuta';          // mesma origem: o rosto registado no Ponto serve aqui
-const APP=true;
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search)||innerWidth<900;
+if(APP){document.body.classList.add('app');const ap=document.getElementById('app');document.body.innerHTML='';document.body.appendChild(ap)}
+let VE={tab:'abast'};
 let E=JSON.parse(localStorage.getItem(CH)||'null')||{tema:'claro',opId:null,regs:[],rostosDesc:{},n:0};
 let V={ecra:'inicio'};
 let FIX=null,FIXERR=null;
@@ -171,8 +201,8 @@ const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="no
 const GOTA=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z"/></svg>`;
 const TIPOS=[
  {id:'trator',nome:'Trator',contador:true,comb:'agricola'},
- {id:'camiao',nome:'Camião',fatura:true,comb:'rodoviario'},
- {id:'ligeiro',nome:'Ligeiro',sub:'carro ou carrinha',fatura:true,comb:'rodoviario'},
+ {id:'camiao',nome:'Camião',viatura:true,comb:'rodoviario'},
+ {id:'ligeiro',nome:'Ligeiro',sub:'carro ou carrinha',viatura:true,comb:'rodoviario'},
  {id:'maquina',nome:'Máquina',sub:'retro, giratória, empilhador',contador:true,comb:'agricola'},
  {id:'deposito',nome:'Depósito',sub:'para levar a uma obra',contador:true,comb:'agricola'},
  {id:'posto',nome:'Posto da empresa',sub:'descarga do fornecedor',comb:'agricola'},
@@ -180,6 +210,7 @@ const TIPOS=[
 const COMB={agricola:{nome:'Gasóleo agrícola',sub:'verde',cor:'#2e7d32'},rodoviario:{nome:'Gasóleo rodoviário',sub:'camiões e ligeiros',cor:'#37474f'},gasolina:{nome:'Gasolina',sub:'95 / 98',cor:'#c62828'},adblue:{nome:'AdBlue',sub:'',cor:'#1565c0'}};
 const PAG={dinheiro:{nome:'Dinheiro meu',sub:'fica a haver'},mbway:{nome:'MB Way',sub:'desconta-se'},revolut:{nome:'Cartão Revolut',sub:'da empresa'}};
 const tipo=id=>TIPOS.find(t=>t.id===id);
+const ORIG={nosso:{nome:'Nosso',sub:'posto ou depósito Ryrox'},cliente:{nome:'Do cliente',sub:'gasóleo do cliente'},bomba:{nome:'Bomba',sub:'posto público · fatura'}};
 
 /* ---------- GPS ---------- */
 function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
@@ -272,6 +303,7 @@ function ecraLogin(){const es=E.tema==='escuro';
 function novo(t){const op=OP(E.opId),tp=tipo(t);V={ecra:'qual',a:{tipo:t,comb:tp.comb,opId:E.opId}};
  // trator / máquina: o dele primeiro (o do Ponto, se houver)
  if(t==='trator'||t==='maquina'){const m=MAQ.find(x=>x.tipo===t&&x.habitual===E.opId);if(m)V.a.maqId=m.id}
+ V.a.origem=tp.viatura?'bomba':'nosso';
  if(t==='posto'){const p=postoPerto();V.a.maqId=(p&&p.empresa)?p.id:'p-sede';V.ecra='dados'}
  desenhar()}
 function maqsDo(t){if(t==='posto')return postos().filter(p=>p.empresa).map(p=>({id:p.id,nome:p.nome}));return MAQ.filter(m=>m.tipo===t)}
@@ -291,8 +323,12 @@ function cab(a){const tp=tipo(a.tipo),m=a.maqId&&(maqsDo(a.tipo).find(x=>x.id===
 // fotografia: comprime e tenta ler (OCR) os números
 function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,(max||1100)/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(fl)}
 let TSP=null;
+// dHash de 256 bits: a mesma fotografia (ou a mesma comprimida ou reenviada) dá quase o mesmo código
+function impressao(u){return new Promise(ok=>{const im=new Image();im.onload=()=>{const W=17,H=16,c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.drawImage(im,0,0,W,H);const d=g.getImageData(0,0,W,H).data;let b='';
+ for(let y=0;y<H;y++)for(let x=0;x<W-1;x++){const i=(y*W+x)*4,j=i+4;b+=(d[i]+d[i+1]+d[i+2])>(d[j]+d[j+1]+d[j+2])?'1':'0'}ok(b)};im.onerror=()=>ok(null);im.src=u})}
+const ham=(a,b)=>{if(!a||!b)return 99;let n=0;for(let i=0;i<a.length;i++)if(a[i]!==b[i])n++;return n};
 function carregarOCR(){if(TSP)return TSP;TSP=carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').catch(e=>{TSP=null;throw e});return TSP}
-function foto(fl){comprimir(fl,u=>{V.a.foto=u;V.a.ocr={estado:'a ler'};desenhar();lerFoto(u)})}
+function foto(fl){comprimir(fl,u=>{V.a.foto=u;impressao(u).then(h=>{V.a.hash=h});V.a.ocr={estado:'a ler'};desenhar();lerFoto(u)})}
 async function lerFoto(u){const a=V.a;
  try{await carregarOCR();const r=await Tesseract.recognize(u,'por');if(V.a!==a)return;const t=r.data.text||'';a.ocr={estado:'lido',texto:t};interpretar(a,t)}
  catch(e){if(V.a!==a)return;a.ocr={estado:'falhou'}}
@@ -300,7 +336,7 @@ async function lerFoto(u){const a=V.a;
 function interpretar(a,t){const T=t.replace(/[Oo](?=\d)/g,'0');const achados=[];
  const m1=T.match(/(\d{1,4}[.,]\d{1,3})\s*(l\b|lt|litros|ltr)/i)||T.match(/(?:litros|quantidade|qtd\.?)\D{0,12}(\d{1,4}[.,]\d{1,3})/i);
  if(m1&&!a.litros){a.litros=String(num(m1[1])).replace('.',',');achados.push('litros')}
- if(tipo(a.tipo).fatura||a.tipo==='posto'){
+ if(a.origem==='bomba'||a.tipo==='posto'){
   const m2=T.match(/total[^\d\n]{0,20}(\d{1,5}[.,]\d{2})/i);if(m2&&!a.total){a.total=String(num(m2[1])).replace('.',',');achados.push('total')}
   const m3=T.match(/(?:NIF|contribuinte|N\.?\s?I\.?\s?F\.?)\D{0,15}(\d{9})/i);if(m3&&!a.nif){a.nif=m3[1];achados.push('NIF')}
   const m4=T.match(/\b((?:FT|FS|FR|GT|FAC)\s?[A-Z0-9]*\s?\d{2,4}\s?\/\s?\d{1,8})/i);if(m4&&!a.doc){a.doc=m4[1].replace(/\s+/g,' ');achados.push('n.º da fatura')}
@@ -315,10 +351,11 @@ function interpretar(a,t){const T=t.replace(/[Oo](?=\d)/g,'0');const achados=[];
 function lerCampos(){document.querySelectorAll('[data-k]').forEach(e=>{V.a[e.dataset.k]=e.value.trim()})}
 function campo(k,lbl,extra=''){return `<div class="cp"><label>${lbl}</label><input data-k="${k}" value="${esc(V.a[k]||'')}" ${extra} oninput="V.a['${k}']=this.value"></div>`}
 
-function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='posto';
+function ecraDados(){const a=V.a,tp=tipo(a.tipo),post=a.tipo==='posto',fat=!post&&a.origem==='bomba';
  let h=cab(a);
+ if(!post)h+=`<div class="lbl">De quem é o combustível?</div><div class="pay">${Object.entries(ORIG).map(([k,o])=>`<button class="${a.origem===k?'on':''}" onclick="lerCampos();V.a.origem='${k}';desenhar()">${o.nome}<small>${o.sub}</small></button>`).join('')}</div>`;
  const semC=false;
- h+=`<div class="lbl">${fat?'Fotografia da fatura':post?'Fotografia da guia ou fatura do fornecedor':semC?'Fotografia de como abasteceu (jerrican, bidão…)':'Fotografia do contador da bomba'}</div>
+ h+=`<div class="lbl">${fat?'Fotografia da fatura (cópia)':post?'Fotografia da guia ou fatura do fornecedor':semC?'Fotografia de como abasteceu (jerrican, bidão…)':'Fotografia do contador da bomba'}</div>
  <label class="foto">${a.foto?`<img src="${a.foto}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar fotografia<small>${fat?'a fatura inteira, direita e com boa luz':semC?'que mostre como abasteceu e que não há contador':'com os números bem à vista'}</small>`}
  <input type="file" accept="image/*" capture="environment" onchange="lerCampos();foto(this.files[0])"></label>`;
  if(a.ocr){h+=a.ocr.estado==='a ler'?`<div class="leit a">A ler a fotografia… pode ir preenchendo.</div>`:a.ocr.estado==='falhou'?`<div class="leit av">Não consegui ler a fotografia (sem rede ou pouco nítida). Preencha à mão.</div>`:
@@ -326,12 +363,12 @@ function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='po
  if(fat){h+=`<div class="duas">${campo('litros','Litros *','inputmode="decimal"')}${campo('total','Total (€) *','inputmode="decimal"')}</div>
   <div class="duas">${campo('doc','N.º da fatura')}${campo('nif','NIF na fatura','inputmode="numeric" maxlength="9"')}</div>
   ${campo('local','Posto (nome)')}
-  ${campo('km','Km da viatura *','inputmode="numeric"')}
   <div class="lbl">Como pagou? *</div>
   <div class="pay">${Object.entries(PAG).map(([k,p])=>`<button class="${a.pag===k?'on':''}" onclick="lerCampos();V.a.pag='${k}';desenhar()">${p.nome}<small>${p.sub}</small></button>`).join('')}</div>`}
  else if(post){h+=`<div class="duas">${campo('litros','Litros descarregados *','inputmode="decimal"')}${campo('total','Total (€)','inputmode="decimal"')}</div>${campo('doc','N.º da guia / fatura')}${campo('local','Fornecedor')}`}
  else{h+=`<div class="duas">${campo('litros','Litros','inputmode="decimal"')}${campo('acum','Contador acumulado','inputmode="decimal"')}</div>`}
- if(!post){h+=`<div class="lbl">${a.tipo==='deposito'?'Para que obra vai? *':fat?'Obra (se for para uma obra)':'Obra *'}</div>${blocoObra()}`}
+ if(tp.viatura)h+=campo('km','Km da viatura *','inputmode="numeric"');
+ if(!post){h+=`<div class="lbl">${a.tipo==='deposito'?'Para que obra vai? *':tp.viatura&&a.origem!=='cliente'?'Obra (se for para uma obra)':'Obra *'}</div>${blocoObra()}`}
  const okG=!!FIX;
  const semL=!(num(a.litros)>0);
  h+=gpsHtml()+`${campo('nota',semL?'Nota * · não sabe os litros? Escreva porquê':'Nota (opcional)')}<div class="erro">${esc(V.erro||'')}</div>
@@ -340,7 +377,7 @@ function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='po
 
 // pesquisa única: cliente, herdade, serviço, n.º da obra ou pessoa que lá trabalha
 function blocoObra(){const a=V.a,q=norm(V.qo||'');const os=obras();
- if(!a.obraId&&!q&&!tipo(a.tipo).fatura){const m=a.maqId&&ondeEsta(a.maqId);if(m)a.obraId=m.id;else{const mi=os.find(o=>(o.equipa||[]).includes(E.opId));if(mi)a.obraId=mi.id}}
+ if(!a.obraId&&!q&&!tipo(a.tipo).viatura){const m=a.maqId&&ondeEsta(a.maqId);if(m)a.obraId=m.id;else{const mi=os.find(o=>(o.equipa||[]).includes(E.opId));if(mi)a.obraId=mi.id}}
  const sel=os.find(o=>o.id===a.obraId);
  let l=[];if(q){l=os.map(o=>{const pessoas=(o.equipa||[]).map(OP).filter(Boolean);const hitP=pessoas.filter(p=>norm(p.nome+' '+(p.nomeCompleto||'')).includes(q));
    const txt=norm([o.n,o.cliente,o.herdade,o.zona,o.servico].join(' '));return (txt.includes(q)||hitP.length)?{o,hitP}:null}).filter(Boolean)}
@@ -358,17 +395,23 @@ function blocoObra(){const a=V.a,q=norm(V.qo||'');const os=obras();
  return h}
 function focar(sel){const e=document.querySelector(sel);if(e){e.focus();const n=e.value.length;e.setSelectionRange(n,n)}}
 
-function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},fat0=!!tp.fatura,post0=a.tipo==='posto';
+// No programa a sério as horas vêm do JDLink à hora do abastecimento (base de dados do Smart Farm).
+// Na minuta simulam-se: as últimas horas desta máquina + 5 a 9 horas.
+function horasJD(maqId){const m=MAQ.find(x=>x.id===maqId);if(!m||m.horasBase==null)return null;const ant=E.regs.find(r=>r.maqId===maqId&&r.horasJD!=null);
+ return Math.round(((ant?ant.horasJD:m.horasBase)+5+Math.random()*4)*10)/10}
+function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},post0=a.tipo==='posto',fat0=!post0&&a.origem==='bomba';
  if(!FIX)return er('Sem localização não se pode gravar. Ative o GPS.');
  if(!a.foto)return er('Falta a fotografia.');
  if(!(num(a.litros)>0)&&(fat0||post0))return er('Faltam os litros.');
  if(!(num(a.litros)>0)&&!(a.nota||'').trim())return er('Sem litros: escreva na nota porque não os pôs.');
- if(tp.fatura){if(!(num(a.total)>0))return er('Falta o total da fatura.');if(!a.km)return er('Faltam os km da viatura.');if(!a.pag)return er('Diga como pagou.')}
+ if(fat0){if(!(num(a.total)>0))return er('Falta o total da fatura.');if(!a.pag)return er('Diga como pagou.')}
+ if(tp.viatura&&!a.km)return er('Faltam os km da viatura.');
+ if(a.origem==='cliente'&&!a.obraId)return er('Gasóleo do cliente: escolha a obra.');
   if((tp.contador)&&!a.obraId)return er('Escolha a obra.');
  const o=obras().find(x=>x.id===a.obraId),p=postoPerto();
  E.n=(E.n||0)+1;
  const r={id:'ab-'+Date.now(),n:E.n,quando:new Date().toISOString(),opId:E.opId,tipo:a.tipo,maqId:a.maqId,comb:a.comb,litros:num(a.litros),total:num(a.total),
-  acum:num(a.acum),bomba:p?p.id:(a.local||'fora'),km:num(a.km),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
+  acum:num(a.acum),bomba:p?p.id:(a.local||'fora'),km:num(a.km),origem:post0?'nosso':a.origem,hash:a.hash||null,horasJD:horasJD(a.maqId),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
   obraTxt:o?`${o.n} · ${o.herdade}`:'',paga:o?o.paga:null,gps:{...FIX},foto:a.foto,nota:a.nota||'',ocr:a.ocr&&a.ocr.achados||[],estado:navigator.onLine?'enviado':'por enviar'};
  E.regs.unshift(r);V={ecra:'feito',r:r.id};gravar();scrollTo(0,0)}
 addEventListener('online',()=>{let m=0;E.regs.forEach(r=>{if(r.estado==='por enviar'){r.estado='enviado';m++}});if(m)V.aviso=m+' abastecimento(s) enviados agora que há rede.';gravar()});
@@ -384,18 +427,8 @@ function ecraMeus(){const l=E.regs.filter(r=>r.opId===E.opId);const ah=l.filter(
  return `<div class="tit">Os meus abastecimentos</div>${ah?`<div class="leit av">A Ryrox deve-lhe <b>${eur(ah)}</b> de combustível pago com dinheiro seu.</div>`:''}
  ${l.map(linhaReg).join('')||'<div class="vazio">Ainda não registou nenhum abastecimento.</div>'}
  ${rostos()[E.opId]?'':`<button class="btn s" onclick="V={cam:{modo:'guardar'}};desenhar()">Registar o meu rosto (para entrar sem escrever)</button>`}`}
-function ecraEscritorio(){const l=E.regs;const L=k=>l.filter(k).reduce((s,r)=>s+(r.litros||0),0);
- const porObra={};l.filter(r=>r.obraId).forEach(r=>{const k=r.obraTxt;porObra[k]=porObra[k]||{l:0,paga:r.paga,n:0};porObra[k].l+=r.litros||0;porObra[k].n++});
- const porPag={};l.filter(r=>r.pag).forEach(r=>{const k=r.pag;porPag[k]=porPag[k]||{t:0,n:0};porPag[k].t+=r.total||0;porPag[k].n++});
- return `<div class="tit">Escritório · todos os abastecimentos</div><div class="sub">Neste teste só se veem os registos feitos neste telemóvel.</div>
- <div class="kpi"><div><b>${fmt(L(()=>true))} L</b><span>abastecidos</span></div><div><b>${fmt(L(r=>r.paga==='cliente'))} L</b><span>a faturar ao cliente</span></div>
- <div><b>${fmt(L(r=>r.tipo==='posto'))} L</b><span>descarregados no posto</span></div><div><b>${l.filter(r=>r.estado!=='enviado').length}</b><span>por enviar (sem rede)</span></div></div>
- ${controloBomba(l)}${consumoTrator(l)}<div class="lbl">Por obra</div><table><tr><th>Obra</th><th>Paga</th><th class="n">Litros</th></tr>${Object.entries(porObra).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.paga==='cliente'?'Cliente':'Ryrox'}</td><td class="n">${fmt(v.l)}</td></tr>`).join('')||'<tr><td colspan="3" class="vazio">—</td></tr>'}</table>
- <div class="lbl">Faturas de viaturas por forma de pagamento</div><table><tr><th>Forma</th><th class="n">N.º</th><th class="n">Total</th></tr>${Object.entries(porPag).map(([k,v])=>`<tr><td>${PAG[k].nome}${k==='dinheiro'?' (a devolver)':''}</td><td class="n">${v.n}</td><td class="n">${eur(v.t)}</td></tr>`).join('')||'<tr><td colspan="3" class="vazio">—</td></tr>'}</table>
- <div class="lbl">Todos</div>${l.map(r=>linhaReg(r).replace('<div class="t">',`<div class="t"><i>${esc((OP(r.opId)||{}).nome||'')}</i>`)).join('')||'<div class="vazio">Sem registos.</div>'}
- <button class="mini" onclick="if(confirm('Apagar todos os registos de teste deste telemóvel?')){E.regs=[];E.n=0;gravar()}">Apagar registos de teste</button>`}
 // O acumulado de cada bomba tem de bater com o anterior + os litros deste abastecimento
-function controloBomba(l){const porB={};l.filter(r=>r.acum!=null||(!r.tipo.match(/camiao|ligeiro|posto/))).forEach(r=>{(porB[r.bomba]=porB[r.bomba]||[]).push(r)});
+function controloBomba(l){const porB={};l.filter(r=>r.tipo!=='posto'&&r.origem!=='bomba'&&r.origem!=='cliente').forEach(r=>{(porB[r.bomba]=porB[r.bomba]||[]).push(r)});
  const nomeB=id=>{const p=postos().find(x=>x.id===id);return p?p.nome:id};
  let linhas='';Object.entries(porB).forEach(([b,rs])=>{rs=rs.slice().sort((x,y)=>x.quando.localeCompare(y.quando));let ant=null;
   rs.forEach(r=>{let dif='—',cls='';if(r.acum!=null&&ant!=null&&r.litros){const d=Math.round((r.acum-(ant+r.litros))*10)/10;dif=d===0?'✓ certo':(d>0?'+':'')+fmt(d)+' L';cls=d===0?'color:var(--ok)':'color:var(--perigo);font-weight:700'}else if(r.acum==null)dif='sem acumulado';else if(!r.litros)dif='sem litros';
@@ -403,9 +436,48 @@ function controloBomba(l){const porB={};l.filter(r=>r.acum!=null||(!r.tipo.match
  return `<div class="lbl">Contador acumulado das bombas</div><div class="sub" style="margin:0">Cada leitura = a anterior + os litros deste abastecimento. A diferença são litros que saíram sem registo.</div>
  <table><tr><th>Bomba · quando</th><th class="n">Litros</th><th class="n">Acumulado</th><th class="n">Diferença</th></tr>${linhas||'<tr><td colspan="4" class="vazio">—</td></tr>'}</table>`}
 // horas: o escritório vai buscá-las ao JDLink à hora do abastecimento (fica para a ligação à base de dados)
-function consumoTrator(l){const porM={};l.filter(r=>r.tipo==='trator'||r.tipo==='maquina').forEach(r=>{const k=r.maqId+'|'+(r.obraTxt||'');porM[k]=porM[k]||{m:r.maqId,o:r.obraTxt,l:0,n:0};porM[k].l+=r.litros||0;porM[k].n++});
- return `<div class="lbl">Consumo por máquina e serviço</div><table><tr><th>Máquina · obra</th><th class="n">Litros</th><th class="n">Horas JDLink</th><th class="n">L/h</th></tr>${Object.values(porM).map(v=>{const m=MAQ.find(x=>x.id===v.m);return `<tr><td>${esc(m?m.nome:v.m)}<br><small>${esc(v.o||'')}</small></td><td class="n">${fmt(v.l)}</td><td class="n"><small>a buscar</small></td><td class="n">—</td></tr>`}).join('')||'<tr><td colspan="4" class="vazio">—</td></tr>'}</table>
- <div class="sub" style="margin:0">As horas e o consumo médio entram quando o programa estiver ligado à base de dados do JDLink.</div>`}
+function consumoTrator(l,A){const porM={};l.filter(r=>r.tipo==='trator'||r.tipo==='maquina'||(tipo(r.tipo).viatura)).forEach(r=>{const k=r.maqId+'|'+(r.obraTxt||'');porM[k]=porM[k]||{m:r.maqId,o:r.obraTxt,l:0,h:0,km:0,n:0};const a=A[r.id];porM[k].n++;if(a.hFeitas>0){porM[k].l+=r.litros||0;porM[k].h+=a.hFeitas}if(a.kmFeitos>0){porM[k].l+=r.litros||0;porM[k].km+=a.kmFeitos}});
+ return `<div class="sub" style="margin:0 0 8px">Consumo de cada máquina em cada obra (serviço), contando os litros de cada abastecimento contra as horas (JDLink) ou os km feitos desde o anterior.</div><table><tr><th>Máquina · obra</th><th class="n">Abast.</th><th class="n">Litros</th><th class="n">Horas / km</th><th class="n">Consumo</th><th class="n">Média</th></tr>${Object.values(porM).map(v=>{const m=MAQ.find(x=>x.id===v.m)||{};const c=v.h?v.l/v.h:v.km?v.l/v.km*100:null,med=v.h?m.mediaLh:m.mediaL100,alto=c!=null&&med&&c>med*1.25;
+  return `<tr><td>${esc(m.nome||v.m)}<br><small>${esc(v.o||'sem obra')}</small></td><td class="n">${v.n}</td><td class="n">${fmt(v.l)}</td><td class="n">${v.h?fmt(v.h)+' h':v.km?v.km.toLocaleString('pt-PT')+' km':'—'}</td><td class="n" style="${alto?'color:var(--perigo);font-weight:700':''}">${c!=null?fmt(c)+(v.h?' L/h':' L/100'):'—'}</td><td class="n">${med?fmt(med):'—'}</td></tr>`}).join('')||'<tr><td colspan="6" class="vazio">—</td></tr>'}</table>`}
+// análise: horas feitas desde o último abastecimento, L/h ou L/100 km contra a média, depósito, fotografia repetida
+function analisar(r){const out={al:[]},m=MAQ.find(x=>x.id===r.maqId);
+ const ant=E.regs.filter(x=>x.maqId===r.maqId&&x.quando<r.quando).sort((a,b)=>b.quando.localeCompare(a.quando))[0];
+ if(r.horasJD!=null){out.h=r.horasJD;if(ant&&ant.horasJD!=null){out.hAnt=ant.horasJD;out.hFeitas=Math.round((r.horasJD-ant.horasJD)*10)/10;
+   if(r.litros&&out.hFeitas>0){out.lh=r.litros/out.hFeitas;if(m&&m.mediaLh&&out.lh>m.mediaLh*1.25)out.al.push(['v',`Gasto excessivo: ${fmt(out.lh)} L/h (média ${fmt(m.mediaLh)})`])}}
+  else out.al.push(['a','1.º abastecimento registado: sem horas anteriores'])}
+ if(r.km!=null&&ant&&ant.km!=null){out.kmFeitos=r.km-ant.km;if(r.litros&&out.kmFeitos>0){out.l100=r.litros/out.kmFeitos*100;if(m&&m.mediaL100&&out.l100>m.mediaL100*1.25)out.al.push(['v',`Gasto excessivo: ${fmt(out.l100)} L/100 km (média ${fmt(m.mediaL100)})`])}
+  if(out.kmFeitos<0)out.al.push(['v','Km mais baixos que no abastecimento anterior'])}
+ if(m&&m.deposito&&r.litros>m.deposito)out.al.push(['v',`Mais litros (${fmt(r.litros)}) do que cabem no depósito (${m.deposito} L)`]);
+ if(r.hash){const ig=E.regs.filter(x=>x.id!==r.id&&x.hash&&x.quando<r.quando&&x.hash.length===r.hash.length).map(x=>({x,d:x.foto===r.foto?0:ham(x.hash,r.hash)})).filter(o=>o.d<=4).sort((p,q)=>p.d-q.d).map(o=>o.x)[0];if(ig)out.al.push(['v',`Fotografia repetida: igual à do #${ig.n} (${new Date(ig.quando).toLocaleDateString('pt-PT')})`])}
+ if(!r.litros)out.al.push(['a','Sem litros · ver nota']);
+ if(r.gps&&r.gps.simulado)out.al.push(['a','Localização simulada (teste)']);
+ if(r.origem==='bomba'&&!r.doc)out.al.push(['a','Fatura sem n.º lido']);
+ return out}
+function fotoGrande(src){const d=document.createElement('div');d.className='vis';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+function escritorio(){const el=document.getElementById('esc');if(!el)return;el.innerHTML=htmlEscritorio()}
+function htmlEscritorio(){const l=[...E.regs].sort((a,b)=>b.quando.localeCompare(a.quando));const A={};l.forEach(r=>A[r.id]=analisar(r));
+ const nAl=l.filter(r=>A[r.id].al.some(x=>x[0]==='v')).length,L=k=>l.filter(k).reduce((s,r)=>s+(r.litros||0),0);
+ const t=(k,n)=>`<button class="${VE.tab===k?'on':''}" onclick="VE.tab='${k}';desenhar()">${n}</button>`;
+ let h=`<div class="kpi" style="grid-template-columns:repeat(4,1fr)"><div><b>${l.length}</b><span>abastecimentos</span></div><div><b>${fmt(L(()=>true))} L</b><span>litros</span></div><div><b style="color:${nAl?'var(--perigo)':'inherit'}">${nAl}</b><span>com alarme</span></div><div><b>${fmt(L(r=>r.origem==='cliente'))} L</b><span>gasóleo do cliente</span></div></div>
+ <div class="tabs" style="margin-top:14px">${t('abast','Abastecimentos')}${t('alarmes','Alarmes'+(nAl?' ('+nAl+')':''))}${t('bombas','Contador das bombas')}${t('consumo','Consumo por máquina')}${t('faturas','Faturas e pagamentos')}</div>`;
+ const linha=r=>{const a=A[r.id],m=maqsDo(r.tipo).find(x=>x.id===r.maqId),d=new Date(r.quando);
+  return `<tr><td>${r.foto?`<img class="thumb" src="${r.foto}" onclick="fotoGrande(this.src)">`:''}</td>
+  <td><b>#${r.n}</b> · ${d.toLocaleDateString('pt-PT')} <b>${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})}</b><br>${esc((OP(r.opId)||{}).nome||'')}<br><small>${esc(r.local||'')}</small></td>
+  <td><b>${tipo(r.tipo).nome}${m?' · '+esc(m.nome):''}</b><br><small>${COMB[r.comb].nome} · ${ORIG[r.origem]?ORIG[r.origem].nome:'Nosso'}</small><br><small>${esc(r.obraTxt||'')}${r.paga?' · paga '+(r.paga==='cliente'?'cliente':'Ryrox'):''}</small></td>
+  <td style="text-align:right"><b>${r.litros?fmt(r.litros)+' L':'—'}</b>${r.acum!=null?`<br><small>acum. ${fmt(r.acum)}</small>`:''}${r.total?`<br><small>${eur(r.total)}</small>`:''}</td>
+  <td style="text-align:right">${a.h!=null?`<b>${fmt(a.h)} h</b><br><small>antes ${a.hAnt!=null?fmt(a.hAnt)+' h':'—'}</small><br><small>${a.hFeitas!=null?'fez '+fmt(a.hFeitas)+' h':''}</small>`:r.km!=null?`<b>${r.km.toLocaleString('pt-PT')} km</b><br><small>${a.kmFeitos!=null?'fez '+a.kmFeitos.toLocaleString('pt-PT')+' km':''}</small>`:'—'}</td>
+  <td style="text-align:right">${a.lh!=null?`<b>${fmt(a.lh)}</b> L/h<br><small>média ${fmt((MAQ.find(x=>x.id===r.maqId)||{}).mediaLh)}</small>`:a.l100!=null?`<b>${fmt(a.l100)}</b> L/100<br><small>média ${fmt((MAQ.find(x=>x.id===r.maqId)||{}).mediaL100)}</small>`:'—'}</td>
+  <td>${a.al.map(([c,x])=>`<span class="al ${c}">${esc(x)}</span>`).join('')||'<span class="al ok">✓ normal</span>'}${r.nota?`<br><small>Nota: ${esc(r.nota)}</small>`:''}</td></tr>`};
+ const cab='<tr><th></th><th>Quando · quem</th><th>O quê · obra</th><th style="text-align:right">Litros</th><th style="text-align:right">Horas / km (JDLink)</th><th style="text-align:right">Consumo</th><th>Alarmes</th></tr>';
+ if(VE.tab==='abast')h+=l.length?`<div class="wrapt"><table>${cab}${l.map(linha).join('')}</table></div>`:'<div class="vazio">Ainda não há abastecimentos. Faça um no telemóvel ao lado.</div>';
+ if(VE.tab==='alarmes'){const la=l.filter(r=>A[r.id].al.some(x=>x[0]==='v'));h+=la.length?`<div class="wrapt"><table>${cab}${la.map(linha).join('')}</table></div>`:'<div class="vazio">Sem alarmes.</div>'}
+ if(VE.tab==='bombas')h+=controloBomba(l);
+ if(VE.tab==='consumo')h+=consumoTrator(l,A);
+ if(VE.tab==='faturas'){const lf=l.filter(r=>r.origem==='bomba'||r.tipo==='posto');const porPag={};lf.filter(r=>r.pag).forEach(r=>{porPag[r.pag]=porPag[r.pag]||{t:0,n:0};porPag[r.pag].t+=r.total||0;porPag[r.pag].n++});
+  h+=`<table><tr><th>Forma de pagamento</th><th class="n">N.º</th><th class="n">Total</th></tr>${Object.entries(porPag).map(([k,v])=>`<tr><td>${PAG[k].nome}${k==='dinheiro'?' (a devolver ao trabalhador)':k==='mbway'?' (a descontar)':''}</td><td class="n">${v.n}</td><td class="n">${eur(v.t)}</td></tr>`).join('')||'<tr><td colspan="3" class="vazio">—</td></tr>'}</table>
+  <div class="lbl" style="margin-top:14px">Faturas</div><div class="wrapt"><table><tr><th></th><th>Quando · quem</th><th>Posto · fatura</th><th class="n">Litros</th><th class="n">Total</th><th>Pagamento</th></tr>${lf.map(r=>`<tr><td>${r.foto?`<img class="thumb" src="${r.foto}" onclick="fotoGrande(this.src)">`:''}</td><td>#${r.n} · ${new Date(r.quando).toLocaleString('pt-PT',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'})}<br>${esc((OP(r.opId)||{}).nome||'')}</td><td>${esc(r.local||'')}<br><small>${esc(r.doc||'sem n.º')}${r.nif?' · NIF '+esc(r.nif):''}</small></td><td class="n">${fmt(r.litros)}</td><td class="n">${eur(r.total)}</td><td>${r.pag?PAG[r.pag].nome:'—'}</td></tr>`).join('')||'<tr><td colspan="6" class="vazio">—</td></tr>'}</table></div>`}
+ if(APP)h+=`<button class="mini" style="margin-top:12px" onclick="if(confirm('Apagar todos os registos de teste deste telemóvel?')){E.regs=[];E.n=0;gravar()}">Apagar registos de teste</button>`;
+ return h}
 function ecraVis(){const r=E.regs.find(x=>x.id===V.vis);if(!r)return'';const m=maqsDo(r.tipo).find(x=>x.id===r.maqId);
  const linhas=[['N.º','#'+r.n],['Quem',(OP(r.opId)||{}).nomeCompleto||''],['O quê',tipo(r.tipo).nome+(m?' · '+m.nome:'')],['Combustível',COMB[r.comb].nome],['Litros',r.litros?fmt(r.litros)+' L':'não indicados (ver nota)'],
   r.total!=null&&['Total',eur(r.total)],r.acum!=null&&['Contador acumulado',fmt(r.acum)],(r.tipo==='trator'||r.tipo==='maquina')&&['Horas (JDLink)','vai buscar o escritório'],r.km!=null&&['Km',r.km.toLocaleString('pt-PT')],r.doc&&['Fatura / guia',r.doc],r.nif&&['NIF',r.nif],
@@ -432,7 +504,7 @@ function desenhar(){const app=document.getElementById('app');
  else if(V.ecra==='qual')c=ecraQual();
  else if(V.ecra==='dados')c=ecraDados();
  else if(V.ecra==='meus')c=ecraMeus();
- else if(V.ecra==='escritorio')c=ecraEscritorio();
+ else if(V.ecra==='escritorio')c=`<div class="tit">Escritório</div>${htmlEscritorio()}`;
  else if(V.ecra==='feito'){const r=E.regs.find(x=>x.id===V.r);c=`<div class="feito"><div class="v"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
   <div class="tit">Abastecimento gravado</div><p class="sub" style="margin:8px 0 0">${r.estado==='enviado'?'Enviado para o escritório.':'Sem rede: fica guardado no telemóvel e segue sozinho quando houver rede.'}</p></div>${linhaReg(r)}
   <button class="btn p" onclick="V={ecra:'inicio'};desenhar()">Novo abastecimento</button>`}
@@ -443,9 +515,9 @@ function desenhar(){const app=document.getElementById('app');
  <div class="corpo">${V.aviso?`<div class="leit ok">${esc(V.aviso)}</div>`:''}${c}</div>
  <div class="barra"><button class="${['inicio','qual','dados','feito'].includes(V.ecra)&&!V.vis?'on':''}" onclick="V={ecra:'inicio'};desenhar()">${BI.abastecer}Abastecer</button>
  <button class="${V.ecra==='meus'?'on':''}" onclick="V={ecra:'meus'};desenhar()">${BI.meus}Os meus${fila?` (${fila})`:''}</button>
- ${gr?`<button class="${V.ecra==='escritorio'?'on':''}" onclick="V={ecra:'escritorio'};desenhar()">${BI.esc}Escritório</button>`:''}</div>`;
+ ${gr&&APP?`<button class="${V.ecra==='escritorio'?'on':''}" onclick="V={ecra:'escritorio'};desenhar()">${BI.esc}Escritório</button>`:''}</div>`;
  if(V.vis){V.de=V.ecra}
- V.aviso=null}
+ V.aviso=null;if(!APP)escritorio()}
 ligarGPS();desenhar();
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
 </script></body></html>
