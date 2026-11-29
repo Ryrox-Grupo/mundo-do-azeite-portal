@@ -1,0 +1,6 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <rect width="512" height="512" fill="#0f1e36"/>
+  <path d="M166 80h180a20 20 0 0 1 20 20v250l-36-24-37 24-37-24-37 24-37-24-36 24V100a20 20 0 0 1 20-20z" fill="none" stroke="#008bd2" stroke-width="28" stroke-linejoin="round"/>
+  <text x="256" y="262" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="150" fill="#ffffff">€</text>
+  <text x="256" y="452" text-anchor="middle" font-family="Barlow Condensed" font-weight="700" font-size="88" letter-spacing="10" fill="#ffffff">RYROX</text>
+</svg>
