@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Registo de Ponto · Ryrox</title>
+<title>RYROX Registo de Ponto</title>
 <link rel="manifest" href="manifest.webmanifest">
 <meta name="theme-color" content="#0f1e36">
 <link rel="apple-touch-icon" href="icons/icon-180.png">
@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Registo de Ponto">
+<meta name="apple-mobile-web-app-title" content="RYROX Registo de Ponto">
 <meta name="robots" content="noindex, nofollow">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
@@ -230,7 +230,7 @@ footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
     </div>
   </section>
 </main>
-<footer>Versão 0.13 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.14 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -354,7 +354,7 @@ function telApp(){
     <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button>
     <button class="novo" onclick="V={ecra:'registo'};telApp()">Sou novo · registar-me</button></div>`;return}
 
-  const M=MARCAS[marcaAtual()];const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:6px;line-height:1.15"><small>${op.nome}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>${fila}`;
+  const M=MARCAS[marcaAtual()];const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">REGISTO DE PONTO</small><small>${op.nome}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>${fila}`;
   let c='';
   const separ=marcaAtual()==='grupo'&&(V.ecra==='inicio'||V.ecra==='equipas')?`<div class="tabs" style="margin:0 0 12px"><button class="${V.ecra==='inicio'?'on':''}" onclick="V={ecra:'inicio'};telApp()">O meu ponto</button><button class="${V.ecra==='equipas'?'on':''}" onclick="V={ecra:'equipas'};telApp()">Equipas</button></div>`:'';
   if(V.ecra==='inicio')c=separ+ecraInicio();
