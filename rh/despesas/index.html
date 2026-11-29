@@ -304,7 +304,7 @@ label.btn{display:block}
 </head>
 <body>
 <header class="topo">
-  <img src="img/logo-grupo.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>DESPESAS</span></b><br><small>Minuta · compras para obras e serviços da Técnica, e despesas gerais</small></div>
+  <img src="img/logo-grupo.png" alt="Ryrox Grupo" title="Voltar ao início" style="height:46px;cursor:pointer" onclick="inicio()"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>DESPESAS</span></b><br><small>Minuta · compras para obras e serviços da Técnica, e despesas gerais</small></div>
   <div class="minuta">Protótipo: os dados ficam só neste browser. Para testar: <b>Tratorista</b> / 5555 (Agro), o chefe dele é <b>Manuel</b> / 6666; <b>Udine</b> / 1111 (Crew, chefe); <b>David</b> / 2222 (Indústria); <b>Bruno</b> / 7777 e <b>Luís</b> / 8888 (chefias); <b>Ricardo</b> e <b>Rosa</b> entram no Grupo (o primeiro código de 4 números fica a ser o seu).
     <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div>
 </header>
@@ -325,7 +325,7 @@ label.btn{display:block}
     </div>
   </section>
 </main>
-<footer>Versão 0.9 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.10 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -446,7 +446,7 @@ function telApp(){
     <div class="ou">ou</div>
     <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button></div>`;return}
   const op=OP(E.opId),M=MARCAS[marcaAtual()];
-  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">DESPESAS</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
+  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}" title="Voltar ao início" style="cursor:pointer" onclick="inicio()"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">DESPESAS</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
   let c='';
   if(V.ecra==='inicio')c=ecraLista();
   else if(V.ecra==='nova')c=ecraNova();
@@ -458,6 +458,8 @@ function telApp(){
   a.innerHTML=top+`<div class="corpo">${c}</div>`+navBaixo();
 }
 const norm=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+// Carregar no logótipo volta sempre ao menu inicial (regra de todos os programas Ryrox)
+function inicio(){V={ecra:'inicio'};VE.tab='validar';desenhar()}
 function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
   OPS.filter(o=>o.primeiroCodigo).forEach(o=>{o.cod=E.codigos[o.id]||'';
     if(!o.cod&&/^\d{4}$/.test(c)&&[norm(o.nome),norm(o.nomeCompleto)].includes(n)){E.codigos[o.id]=c;o.cod=c}});
