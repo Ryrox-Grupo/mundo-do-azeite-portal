@@ -183,16 +183,19 @@ const tipo=id=>TIPOS.find(t=>t.id===id);
 
 /* ---------- GPS ---------- */
 function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
-function ligarGPS(){if(!navigator.geolocation){FIXERR='Este telemóvel não dá a localização.';return}
+// versão de teste: sem GPS usa-se uma localização simulada (no programa final o GPS é obrigatório)
+function gpsTeste(){if(FIX)return;const c=E.local||DADOS.postos[0].centro;FIX={lat:c[0],lon:c[1],prec:0,simulado:true};if(!E.local){E.local=c;try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}}}
+function ligarGPS(){if(!navigator.geolocation){FIXERR='Este aparelho não dá a localização.';gpsTeste();return}
  navigator.geolocation.watchPosition(p=>{const novo=!FIX;FIX={lat:p.coords.latitude,lon:p.coords.longitude,prec:Math.round(p.coords.accuracy)};FIXERR=null;
    if(!E.local){E.local=[FIX.lat,FIX.lon];try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}}
    if(novo)desenhar()},
-  e=>{FIXERR=e.code===1?'Sem autorização para a localização. Ative-a nas definições do telemóvel.':'Ainda sem localização…';desenhar()},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}
+  e=>{FIXERR=e.code===1?'Sem autorização para a localização.':'Ainda sem localização.';if(e.code===1||!FIX)gpsTeste();desenhar()},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}
 // a obra e o posto de teste ficam onde a aplicação for aberta pela primeira vez
 function postos(){const l=POSTOS.map(p=>({...p}));if(E.local){l.unshift({id:'p-teste',nome:'Posto da empresa (teste: aqui)',empresa:true,centro:E.local})}return l}
 function obras(){const l=OBRAS.map(o=>({...o}));if(E.local){l.unshift({id:'o-teste',n:'OS-0999',cliente:'Cliente de teste',herdade:'Herdade de teste (aqui)',zona:'Zona 1',servico:'Tratamento fitossanitário',paga:'cliente',equipa:['op-teste-agro1','op-teste-agro2'],maquinas:['m-6r150'],centro:E.local})}return l}
 function postoPerto(){if(!FIX)return null;let b=null,bd=9e9;postos().forEach(p=>{const d=dist([FIX.lat,FIX.lon],p.centro);if(d<bd){bd=d;b=p}});return b&&bd<0.5?{...b,d:bd}:null}
-function gpsHtml(){if(FIX){const p=postoPerto();return `<div class="gps">📍<div>${p?`<b>${esc(p.nome)}</b><br>`:'<b>Fora de um posto conhecido</b><br>'}<small>${FIX.lat.toFixed(5)}, ${FIX.lon.toFixed(5)} · ± ${FIX.prec} m</small></div></div>`}
+function gpsHtml(){if(FIX&&FIX.simulado){return `<div class="gps" style="background:#fff3cd;color:#7a5a00">📍<div><b>Teste: localização simulada</b> (${esc(FIXERR||'sem GPS')})<br><small>No programa final o GPS é obrigatório. Para testar com o GPS verdadeiro, autorize a localização no navegador.</small></div></div>`}
+ if(FIX){const p=postoPerto();return `<div class="gps">📍<div>${p?`<b>${esc(p.nome)}</b><br>`:'<b>Fora de um posto conhecido</b><br>'}<small>${FIX.lat.toFixed(5)}, ${FIX.lon.toFixed(5)} · ± ${FIX.prec} m</small></div></div>`}
  return `<div class="gps sem">📍<div>${esc(FIXERR||'A procurar a localização…')}<br><small>Sem localização não se grava o abastecimento.</small></div></div>`}
 
 /* ---------- entrada ---------- */
@@ -289,7 +292,7 @@ function cab(a){const tp=tipo(a.tipo),m=a.maqId&&(maqsDo(a.tipo).find(x=>x.id===
 function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,(max||1100)/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(fl)}
 let TSP=null;
 function carregarOCR(){if(TSP)return TSP;TSP=carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').catch(e=>{TSP=null;throw e});return TSP}
-function foto(fl){comprimir(fl,u=>{V.a.foto=u;V.a.ocr={estado:'a ler'};desenhar();lerFoto(u)})}
+function foto(fl){comprimir(fl,u=>{V.a.foto=u;if(V.a.semContador){V.a.ocr=null;return desenhar()}V.a.ocr={estado:'a ler'};desenhar();lerFoto(u)})}
 async function lerFoto(u){const a=V.a;
  try{await carregarOCR();const r=await Tesseract.recognize(u,'por');if(V.a!==a)return;const t=r.data.text||'';a.ocr={estado:'lido',texto:t};interpretar(a,t)}
  catch(e){if(V.a!==a)return;a.ocr={estado:'falhou'}}
@@ -313,8 +316,11 @@ function campo(k,lbl,extra=''){return `<div class="cp"><label>${lbl}</label><inp
 
 function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='posto';
  let h=cab(a);
- h+=`<div class="lbl">${fat?'Fotografia da fatura':post?'Fotografia da guia ou fatura do fornecedor':'Fotografia do contador da bomba'}</div>
- <label class="foto">${a.foto?`<img src="${a.foto}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar fotografia<small>${fat?'a fatura inteira, direita e com boa luz':'com os números bem à vista'}</small>`}
+ const semC=!fat&&!post&&a.semContador;
+ if(!fat&&!post)h+=`<div class="pay" style="grid-template-columns:1fr 1fr"><button class="${!a.semContador?'on':''}" onclick="lerCampos();V.a.semContador=false;desenhar()">Com contador<small>bomba ou depósito com contador</small></button><button class="${a.semContador?'on':''}" onclick="lerCampos();V.a.semContador=true;desenhar()">Sem contador<small>jerrican, bidão…</small></button></div>`;
+ if(semC)h+=`<div class="cp"><label>Porque não há contador? *</label><select data-k="motivo" onchange="V.a.motivo=this.value"><option value="">Escolher…</option>${['Jerrican','Bidão','Depósito sem contador','Bomba avariada','Outro'].map(m=>`<option ${a.motivo===m?'selected':''}>${m}</option>`).join('')}</select></div>`;
+ h+=`<div class="lbl">${fat?'Fotografia da fatura':post?'Fotografia da guia ou fatura do fornecedor':semC?'Fotografia de como abasteceu (jerrican, bidão…)':'Fotografia do contador da bomba'}</div>
+ <label class="foto">${a.foto?`<img src="${a.foto}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar fotografia<small>${fat?'a fatura inteira, direita e com boa luz':semC?'que mostre como abasteceu e que não há contador':'com os números bem à vista'}</small>`}
  <input type="file" accept="image/*" capture="environment" onchange="lerCampos();foto(this.files[0])"></label>`;
  if(a.ocr){h+=a.ocr.estado==='a ler'?`<div class="leit a">A ler a fotografia… pode ir preenchendo.</div>`:a.ocr.estado==='falhou'?`<div class="leit av">Não consegui ler a fotografia (sem rede ou pouco nítida). Preencha à mão.</div>`:
   a.ocr.achados.length?`<div class="leit ok">✓ Lido da fotografia: ${a.ocr.achados.join(', ')}. Confirme os valores.</div>`:`<div class="leit av">Não encontrei os números na fotografia. Preencha à mão.</div>`}
@@ -325,7 +331,7 @@ function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='po
   <div class="lbl">Como pagou? *</div>
   <div class="pay">${Object.entries(PAG).map(([k,p])=>`<button class="${a.pag===k?'on':''}" onclick="lerCampos();V.a.pag='${k}';desenhar()">${p.nome}<small>${p.sub}</small></button>`).join('')}</div>`}
  else if(post){h+=`<div class="duas">${campo('litros','Litros descarregados *','inputmode="decimal"')}${campo('total','Total (€)','inputmode="decimal"')}</div>${campo('doc','N.º da guia / fatura')}${campo('local','Fornecedor')}`}
- else{h+=`<div class="duas">${campo('litros','Litros *','inputmode="decimal"')}${a.tipo==='deposito'?'':campo('horas','Horas do contador','inputmode="decimal"')}</div>`}
+ else{h+=`<div class="duas">${campo('litros',semC?'Litros aproximados *':'Litros *','inputmode="decimal"')}${a.tipo==='deposito'?'':campo('horas',a.tipo==='trator'?'Horas do trator agora *':'Horas da máquina agora *','inputmode="decimal"')}</div>${a.tipo==='deposito'?'':'<div class="sub" style="margin:-4px 0 0">As horas que o contador do '+(a.tipo==='trator'?'trator':'máquina')+' marca neste momento. O escritório confere-as com o JDLink.</div>'}`}
  if(!post){h+=`<div class="lbl">${a.tipo==='deposito'?'Para que obra vai? *':fat?'Obra (se for para uma obra)':'Obra *'}</div>${blocoObra()}`}
  const okG=!!FIX;
  h+=gpsHtml()+`${campo('nota','Nota (opcional)')}<div class="erro">${esc(V.erro||'')}</div>
@@ -352,16 +358,18 @@ function blocoObra(){const a=V.a,q=norm(V.qo||'');const os=obras();
  return h}
 function focar(sel){const e=document.querySelector(sel);if(e){e.focus();const n=e.value.length;e.setSelectionRange(n,n)}}
 
-function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()};
+function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},fat0=!!tp.fatura,post0=a.tipo==='posto';
  if(!FIX)return er('Sem localização não se pode gravar. Ative o GPS.');
- if(!a.foto)return er('Falta a fotografia.');
+ if(!fat0&&!post0&&a.semContador&&!a.motivo)return er('Diga porque não há contador.');
+ if(!a.foto)return er(a.semContador?'Falta a fotografia de como abasteceu.':'Falta a fotografia.');
  if(!(num(a.litros)>0))return er('Faltam os litros.');
  if(tp.fatura){if(!(num(a.total)>0))return er('Falta o total da fatura.');if(!a.km)return er('Faltam os km da viatura.');if(!a.pag)return er('Diga como pagou.')}
+ if((a.tipo==='trator'||a.tipo==='maquina')&&!(num(a.horas)>0))return er('Faltam as horas do '+(a.tipo==='trator'?'trator':'máquina')+'.');
  if((tp.contador)&&!a.obraId)return er('Escolha a obra.');
  const o=obras().find(x=>x.id===a.obraId),p=postoPerto();
  E.n=(E.n||0)+1;
  const r={id:'ab-'+Date.now(),n:E.n,quando:new Date().toISOString(),opId:E.opId,tipo:a.tipo,maqId:a.maqId,comb:a.comb,litros:num(a.litros),total:num(a.total),
-  horas:num(a.horas),km:num(a.km),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
+  horas:num(a.horas),km:num(a.km),semContador:!!a.semContador,motivo:a.motivo||'',doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
   obraTxt:o?`${o.n} · ${o.herdade}`:'',paga:o?o.paga:null,gps:{...FIX},foto:a.foto,nota:a.nota||'',ocr:a.ocr&&a.ocr.achados||[],estado:navigator.onLine?'enviado':'por enviar'};
  E.regs.unshift(r);V={ecra:'feito',r:r.id};gravar();scrollTo(0,0)}
 addEventListener('online',()=>{let m=0;E.regs.forEach(r=>{if(r.estado==='por enviar'){r.estado='enviado';m++}});if(m)V.aviso=m+' abastecimento(s) enviados agora que há rede.';gravar()});
@@ -372,7 +380,7 @@ function linhaReg(r){const m=maqsDo(r.tipo).find(x=>x.id===r.maqId),d=new Date(r
  return `<div class="reg" onclick="V.vis='${r.id}';desenhar()">${r.foto?`<img src="${r.foto}">`:IC[r.tipo]}<div class="t"><b>${tipo(r.tipo).nome}${m?' · '+esc(m.nome):''}</b>
  <i>${d.toLocaleDateString('pt-PT')} ${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} · ${COMB[r.comb].nome}</i>
  <i>${r.obraTxt?esc(r.obraTxt):esc(r.local||'')}${r.pag?' · '+PAG[r.pag].nome:''}</i></div>
- <div class="l">${fmt(r.litros)} L${r.total?`<br><small style="font:500 12px var(--f)">${eur(r.total)}</small>`:''}<br><span class="est ${r.estado==='enviado'?'env':'fila'}">${r.estado}</span></div></div>`}
+ <div class="l">${r.semContador?'≈ ':''}${fmt(r.litros)} L${r.total?`<br><small style="font:500 12px var(--f)">${eur(r.total)}</small>`:''}<br><span class="est ${r.estado==='enviado'?'env':'fila'}">${r.estado}</span></div></div>`}
 function ecraMeus(){const l=E.regs.filter(r=>r.opId===E.opId);const ah=l.filter(r=>r.pag==='dinheiro').reduce((s,r)=>s+(r.total||0),0);
  return `<div class="tit">Os meus abastecimentos</div>${ah?`<div class="leit av">A Ryrox deve-lhe <b>${eur(ah)}</b> de combustível pago com dinheiro seu.</div>`:''}
  ${l.map(linhaReg).join('')||'<div class="vazio">Ainda não registou nenhum abastecimento.</div>'}
@@ -389,9 +397,9 @@ function ecraEscritorio(){const l=E.regs;const L=k=>l.filter(k).reduce((s,r)=>s+
  <button class="mini" onclick="if(confirm('Apagar todos os registos de teste deste telemóvel?')){E.regs=[];E.n=0;gravar()}">Apagar registos de teste</button>`}
 function ecraVis(){const r=E.regs.find(x=>x.id===V.vis);if(!r)return'';const m=maqsDo(r.tipo).find(x=>x.id===r.maqId);
  const linhas=[['N.º','#'+r.n],['Quem',(OP(r.opId)||{}).nomeCompleto||''],['O quê',tipo(r.tipo).nome+(m?' · '+m.nome:'')],['Combustível',COMB[r.comb].nome],['Litros',fmt(r.litros)+' L'],
-  r.total!=null&&['Total',eur(r.total)],r.horas!=null&&['Horas do contador',fmt(r.horas)],r.km!=null&&['Km',r.km.toLocaleString('pt-PT')],r.doc&&['Fatura / guia',r.doc],r.nif&&['NIF',r.nif],
+  r.total!=null&&['Total',eur(r.total)],r.semContador&&['Sem contador',(r.motivo||'')+' · litros aproximados'],r.horas!=null&&['Horas da máquina',fmt(r.horas)],r.km!=null&&['Km',r.km.toLocaleString('pt-PT')],r.doc&&['Fatura / guia',r.doc],r.nif&&['NIF',r.nif],
   r.local&&['Posto',r.local],r.pag&&['Pagamento',PAG[r.pag].nome],r.obraTxt&&['Obra',r.obraTxt],r.paga&&['Gasóleo pago por',r.paga==='cliente'?'Cliente':'Ryrox'],
-  ['Local (GPS)',`${r.gps.lat.toFixed(5)}, ${r.gps.lon.toFixed(5)} (± ${r.gps.prec} m)`],['Quando',new Date(r.quando).toLocaleString('pt-PT')],r.ocr.length&&['Lido da fotografia',r.ocr.join(', ')],r.nota&&['Nota',r.nota]].filter(Boolean);
+  ['Local (GPS)',`${r.gps.lat.toFixed(5)}, ${r.gps.lon.toFixed(5)}`+(r.gps.simulado?' (simulada, teste)':` (± ${r.gps.prec} m)`)],['Quando',new Date(r.quando).toLocaleString('pt-PT')],r.ocr.length&&['Lido da fotografia',r.ocr.join(', ')],r.nota&&['Nota',r.nota]].filter(Boolean);
  return `<div class="tit">Abastecimento #${r.n}</div>${r.foto?`<label class="foto"><img src="${r.foto}"></label>`:''}
  <div class="resumo">${linhas.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
  <a class="btn s" style="text-decoration:none" target="_blank" href="https://www.google.com/maps?q=${r.gps.lat},${r.gps.lon}">Ver o local no mapa</a>
