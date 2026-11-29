@@ -1,0 +1,784 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Registo de Ponto · Ryrox</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e36">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Registo de Ponto">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--verde:#3d9a2b;--escuro:#123620;--claro:#e6f3e1;--marca:var(--verde);--marca-esc:var(--escuro);--linha:#d9e1d6;--sup:#f6f8f5;--txt:#17231a;--mudo:#5f6f63;--perigo:#c0392b;--aviso:#d68910;--azul:#1f6fb2;
+--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f);color:var(--txt);background:#eef2ec}
+header.topo{background:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;box-shadow:0 1px 0 var(--linha)}
+header.topo b{font:700 22px var(--ft);letter-spacing:.02em}header.topo b span{color:var(--verde)}
+header.topo small{color:var(--mudo)}
+.minuta{margin-left:auto;background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:6px 10px;font-size:13px}
+main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.rot{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mudo);margin:0 0 8px}
+/* ---- telemóvel ---- */
+.tel{width:400px;height:820px;background:#111;border-radius:44px;padding:12px;box-shadow:0 20px 50px #0f141040;position:sticky;top:16px}
+.ecra{background:var(--sup);width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.est{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-size:13px;font-weight:600;background:#fff}
+.rede{border:0;border-radius:12px;padding:3px 9px;font:600 12px var(--f);cursor:pointer}
+.rede.on{background:var(--claro);color:var(--escuro)}.rede.off{background:#fde2df;color:var(--perigo)}
+.ecra.agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.ecra.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.ecra.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.ecra.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
+.app-top img{height:30px;display:block}
+.login{display:flex;flex-direction:column;justify-content:center;padding:24px 28px 60px}
+.login-logo{text-align:center;margin-bottom:44px}.login-logo img{width:180px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 21px var(--ft);letter-spacing:.2em;color:#008bd2;margin-top:18px;padding-left:.2em}.login-nome::before,.login-nome::after{content:'';height:2px;width:34px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.campo{width:100%;padding:16px 18px;border:1px solid #c9d4c5;border-radius:14px;font:17px var(--f);background:#fff;margin-bottom:12px}
+.campo:focus{outline:2px solid #008bd2;border-color:#008bd2}
+.login .erro{text-align:center;min-height:18px}
+.login{position:relative;transition:background .25s}
+.tema{position:absolute;top:12px;right:14px;border:1px solid #c9d4c5;background:#fff;color:#0f1e36;border-radius:16px;padding:5px 11px;font:600 12.5px var(--f);cursor:pointer}
+.login.escuro{background:#0f1e36}
+.ecra:has(.login.escuro) .est{background:#0f1e36;color:#fff}
+.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login.escuro .login-nome{color:#3fb4ef}.login.escuro .login-nome::before,.login.escuro .login-nome::after{background:linear-gradient(90deg,transparent,#3fb4ef)}
+.login.escuro .campo{background:#fff;border-color:#fff;color:#0f1e36}.login.escuro .campo::placeholder{color:#6b7a90}
+.login.escuro .campo:focus{outline-color:#3fb4ef;border-color:#3fb4ef}
+.login.escuro .erro{color:#ff8a7a}
+.app-top{background:var(--marca-esc);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.app-top b{font:600 18px var(--ft);letter-spacing:.03em}.app-top small{opacity:.75;font-size:12px}
+.app-top .sair{margin-left:auto;background:none;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:4px 8px;font:12px var(--f);cursor:pointer}
+.corpo{flex:1;overflow-y:auto;padding:14px}
+.fila{background:#fff4dc;color:#7a5a06;font-size:12.5px;padding:7px 14px;border-bottom:1px solid #f0d28a}
+.cart{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
+.cart h3{margin:0 0 6px;font:600 18px var(--ft)}
+.mudo{color:var(--mudo);font-size:13.5px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:600 17px var(--f);cursor:pointer;margin-top:10px}
+.btn.p{background:var(--marca);color:#fff}.btn.s{background:#fff;border:1px solid var(--linha);color:var(--txt)}
+.btn.v{background:var(--perigo);color:#fff}.btn.a{background:var(--aviso);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grande{font:700 44px var(--ft);margin:4px 0}
+.alerta{background:#fde2df;border:1px solid #f3b7af;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.alerta b{color:var(--perigo)}
+.ok{background:var(--claro);border:1px solid #bfe0b5;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.pesq{width:100%;padding:12px 14px;border:1px solid #c9d4c5;border-radius:22px;font:15px var(--f);background:#fff}
+.obra{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;font:15px var(--f)}
+.obra:hover{background:var(--claro)}.obra.sel{border:2px solid var(--marca);background:var(--claro)}
+.obra b{display:block}.obra small{color:var(--mudo)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-right:4px;text-transform:uppercase;letter-spacing:.04em}
+.chip.gps{background:#dbeafa;color:var(--azul)}.chip.ult{background:#efe6fb;color:#6b3fa0}.chip.hab{background:var(--claro);color:var(--escuro)}
+.passos{display:flex;gap:6px;margin-bottom:12px}.passos i{flex:1;height:5px;border-radius:3px;background:var(--linha)}.passos i.on{background:var(--marca)}
+.sim{display:flex;gap:8px}.sim button{flex:1}
+label.cmp{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+input.num{width:100%;padding:12px;border:1px solid #c9d4c5;border-radius:10px;font:600 20px var(--f)}
+.tabs{display:flex;gap:4px;margin:8px 0}.tabs button{flex:1;border:1px solid var(--linha);background:var(--sup);border-radius:8px;padding:7px 4px;font:600 13px var(--f);cursor:pointer}
+.tabs button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.mchip{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}.m-agro{background:#3d9a2b}.m-crew{background:#e87722}.m-industria{background:#1f4e8c}.m-grupo{background:#0f1e36}
+.filtros{display:flex;gap:6px;margin-bottom:12px}.filtros button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:5px 12px;font:600 13px var(--f);cursor:pointer}.filtros button.on{background:var(--escuro);color:#fff}
+.erro{color:var(--perigo);font-size:13.5px;margin-top:8px}
+ul.rec{margin:6px 0 0;padding-left:18px;font-size:14px}ul.rec li{margin:3px 0}
+.foto{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--linha)}
+.linha{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--linha)}
+.linha:last-child{border:0}
+.sim-gps{background:#fff;border:1px dashed #9db;border-radius:10px;padding:8px;margin-bottom:10px;font-size:12.5px}
+.sim-gps select{font:13px var(--f);padding:4px;border-radius:6px;width:100%;margin-top:4px}
+/* ---- escritório ---- */
+.esc{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.esc-top{background:var(--escuro);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center}
+.esc-top b{font:600 20px var(--ft)}.esc-top small{opacity:.75}
+.esc-corpo{padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 28px var(--ft)}.kpi span{font-size:13px;color:var(--mudo)}
+.kpi.mau b{color:var(--perigo)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mudo);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--linha);padding:7px 6px}
+td{border-bottom:1px solid var(--linha);padding:8px 6px;vertical-align:top}
+.est-g{font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.g-falta{background:#fde2df;color:var(--perigo)}.g-env{background:#fff4dc;color:#7a5a06}.g-ass{background:var(--claro);color:var(--escuro)}
+.dif{color:var(--perigo);font-weight:700}.bate{color:var(--verde);font-weight:700}
+.mini{border:1px solid var(--linha);background:#fff;border-radius:7px;padding:4px 8px;font:600 12px var(--f);cursor:pointer;margin-top:4px}
+.mini:hover{background:var(--claro)}
+h4{font:600 17px var(--ft);margin:18px 0 8px}
+.nota{font-size:13px;color:var(--mudo);margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.vazio{color:var(--mudo);font-size:14px;padding:10px 0}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--linha);cursor:pointer}
+.novo{background:none;border:0;color:#008bd2;font:600 14px var(--f);margin-top:16px;cursor:pointer;text-decoration:underline}
+.login.escuro .novo{color:#3fb4ef}
+.login.reg{justify-content:flex-start;padding:16px 20px 30px}
+.reg-tit{font:600 20px var(--ft);color:#0f1e36;margin:6px 0 4px}.login.escuro .reg-tit{color:#fff}
+.reg-txt{font-size:13.5px;color:var(--mudo);margin:0 0 8px}
+.login.escuro .reg-txt,.login.escuro .reg-l,.login.escuro .reg-ok{color:#c9d6ea}
+.reg-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:#008bd2;margin:12px 0 6px}
+.login.escuro .reg-sec{color:#3fb4ef}
+.reg-l{font-size:12.5px;color:var(--mudo);margin:0 0 4px 4px}
+.reg .campo{padding:12px 14px;font-size:15px;margin-bottom:8px}
+.reg-ok{display:flex;gap:8px;font-size:13px;margin:12px 0 4px;align-items:flex-start}
+.prov{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.ok-v{background:var(--claro);border:1px solid #b9dcae;color:var(--escuro);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.aviso-a{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.sim-fora{width:400px;margin-top:14px;background:#fff;border:1px dashed #9db;border-radius:12px;padding:10px 12px;font-size:13px}
+.sim-fora select{width:100%;margin-top:6px;font:14px var(--f);padding:6px;border-radius:8px}
+.loc{font-size:12px;line-height:1.5}
+.dados{font-size:13px;background:#fff;border-radius:8px;padding:8px;margin:6px 0;line-height:1.55}
+details summary{cursor:pointer;font-weight:600;margin-top:6px}
+.guia-c{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.guia-c .thumb{width:60px;height:60px}
+#vf{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}#vf img{max-width:92vw;max-height:92vh;border-radius:8px}
+.ck-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:14px 2px 6px}
+.ck{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ck-n{font-weight:600;font-size:14.5px;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--linha);background:#fff;border-radius:9px;padding:9px 8px;font:600 13px var(--f);cursor:pointer;color:var(--txt)}
+.seg button.on{background:var(--marca);border-color:var(--marca);color:#fff}.seg button.on.mau{background:var(--perigo);border-color:var(--perigo)}
+.gauge{padding:4px 2px 0}
+.gauge input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0%,#d68910 25%,#3d9a2b 55%,#3d9a2b 100%);outline:none;margin:10px 0 4px}
+.gauge input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--escuro);box-shadow:0 2px 6px #0004;cursor:grab}
+.gauge.vazio input[type=range]{filter:grayscale(1) opacity(.45)}.gauge.vazio input[type=range]::-webkit-slider-thumb{border-color:#999}
+.gauge.oleo input[type=range]{background:linear-gradient(90deg,#c0392b 0%,#c0392b 17%,#d68910 17%,#d68910 50%,#3d9a2b 50%,#3d9a2b 100%)}
+.gauge .marcas{display:flex;justify-content:space-between;font:600 12px var(--f);color:var(--mudo);padding:0 4px}
+.gauge .val{text-align:center;font:600 15px var(--f);margin-top:6px;color:var(--txt)}.gauge.vazio .val{color:var(--perigo);font-weight:500;font-size:13.5px}
+.foto-obr{display:block;margin-top:8px;border:2px dashed var(--perigo);color:var(--perigo);border-radius:10px;padding:10px;text-align:center;font:600 13.5px var(--f);cursor:pointer}
+.ck-foto{display:flex;gap:10px;align-items:center;margin-top:8px}.ck-foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+.vis{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font:14px var(--f);cursor:pointer;color:var(--txt)}
+.vis span{width:22px;height:22px;border:2px solid var(--linha);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.vis.on span{background:var(--marca);border-color:var(--marca)}
+.campo-t{width:100%;border:1px solid #c9d4c5;border-radius:10px;padding:9px 11px;font:14px var(--f);margin-top:6px;background:#fff}
+.tec{display:flex;gap:12px;border:1px solid #f3b7af;background:#fff7f6;border-radius:12px;padding:10px;margin-bottom:8px}.tec img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#0f1e36;aspect-ratio:3/4;margin-top:6px}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .oval{position:absolute;left:17%;right:17%;top:11%;bottom:17%;border:3px solid #3fb4ef;border-radius:50%;box-shadow:0 0 0 999px #0f1e36a8}
+.cam.login .oval{animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{border-color:#fff;transform:scale(1.03)}}
+.cam .semcam{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font-size:13px}
+.cam-t{text-align:center;font:600 18px var(--ft);margin:14px 0 2px}
+.btn.rosto{background:#fff;border:1px solid #c9d4c5;color:#0f1e36}
+.login.escuro .btn.rosto{background:transparent;border-color:#ffffff60;color:#fff}
+.fotos-reg{display:flex;gap:8px;margin:4px 0 6px}
+.ft{flex:1;border:2px dashed #c9d4c5;border-radius:12px;padding:10px 6px;text-align:center;font:600 13px var(--f);cursor:pointer;color:#0f1e36;background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ft.feito{border-style:solid;border-color:var(--verde)}.ft img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ft small{font-weight:400;color:var(--mudo)}
+.login.escuro .ft{background:#fff}
+.duo{display:flex;gap:8px}.duo .campo{min-width:0}
+.ou{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#8a97ab;font-size:13px}.ou::before,.ou::after{content:'';flex:1;height:1px;background:#c9d4c5}
+.login.escuro .ou{color:#8fa3c0}.login.escuro .ou::before,.login.escuro .ou::after{background:#ffffff30}
+.face-btn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;margin:0 auto;font:600 15px var(--f);color:#0f1e36}
+.login.escuro .face-btn{color:#fff}
+.face-ic{position:relative;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#008bd214;border:2px solid #008bd2;color:#008bd2}
+.login.escuro .face-ic{background:#3fb4ef1a;border-color:#3fb4ef;color:#3fb4ef}
+.face-ic::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:onda 2.4s ease-out infinite}
+@keyframes onda{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.face-btn:hover .face-ic{background:#008bd2;color:#fff}.login.escuro .face-btn:hover .face-ic{background:#3fb4ef;color:#0f1e36}
+.face-btn small{font-weight:400;font-size:12.5px;color:#8a97ab;margin-top:-6px}.login.escuro .face-btn small{color:#8fa3c0}
+.cam-ecra{background:#0f1e36;color:#fff;display:flex;flex-direction:column;padding:18px 18px 22px}
+.ecra:has(.cam-ecra) .est{background:#0f1e36;color:#fff}
+.cam-ecra .cam-tit{text-align:center;font:600 13px var(--f);letter-spacing:.2em;color:#3fb4ef;margin:4px 0 14px}
+.cam-ecra .cam{border-radius:28px;background:#16294a;margin:0}
+.cam .moldura{position:absolute;left:14%;right:14%;top:12%;bottom:14%}
+.cam .moldura i{position:absolute;width:38px;height:38px;border:4px solid #3fb4ef;transition:border-color .3s}
+.cam .moldura i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.cam .moldura i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.cam .moldura i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.cam .moldura i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.cam .scan{position:absolute;left:4%;right:4%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3fb4ef,transparent);box-shadow:0 0 14px #3fb4ef;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.cam .sombra{position:absolute;inset:0;background:radial-gradient(ellipse 36% 40% at 50% 47%,transparent 98%,#0f1e3680 100%)}
+.cam .vazia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3fb4ef40}
+.cam.ok .moldura i{border-color:#3fb4ef00}.cam.ok .scan{display:none}
+.cam .certo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0f1e36b0}
+.cam.ok .certo{display:flex}.certo span{width:92px;height:92px;border-radius:50%;background:#3d9a2b;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cam-ecra .cam-t{color:#fff;margin:18px 0 2px}.cam-ecra .cam-s{text-align:center;color:#8fa3c0;font-size:13.5px;margin:0 0 10px}
+.cam-ecra .btn.s{background:transparent;border-color:#ffffff40;color:#fff}
+.cam-ecra .semcam{color:#8fa3c0}
+.ic-face{display:inline-flex;vertical-align:middle}
+html.app,html.app body{height:100%;background:#0f1e36}
+html.app header.topo,html.app footer,html.app main>section:nth-child(2),html.app .rot,html.app .sim-fora{display:none!important}
+html.app main{display:block;padding:0;height:100%}
+html.app main>section{height:100%}
+html.app .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none;position:static}
+html.app .ecra{border-radius:0;height:100dvh}
+html.app .est{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.app #btRede{pointer-events:none}
+footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <img src="img/logo-grupo.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>REGISTO DE PONTO</span></b><br><small>Minuta · Agro e Crew completas; Indústria só com obras (sem trator)</small></div>
+  <div class="minuta">Protótipo: obras de exemplo, tratores e serviços reais do Smart Farm. Os dados ficam só neste browser. Para testar: <b>Ricardo</b> e <b>Rosa</b> entram no Grupo (o primeiro código de 4 números que escreverem fica a ser o seu); <b>Udine</b> / 1111 (Crew, chefe de equipa: pica por quem não tem telemóvel); <b>Trabalhador Crew 1</b> / 4444 (Crew, com telemóvel próprio); <b>David</b> / 2222 e <b>Jacinto</b> / 3333 (Indústria, contas de teste); tratoristas com o nome e o NIF reais (Agro). Trabalhador novo: «Sou novo · registar-me». «Entrar com o rosto»: escolha por baixo do telemóvel quem está à frente da câmara. O GPS simula-se por baixo do telemóvel. Tratoristas: depois da entrada, «Começar manutenção».
+    <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div>
+</header>
+<main>
+  <section>
+    <p class="rot">Telemóvel do trabalhador (Android / iPhone)</p>
+    <div class="tel"><div class="ecra grupo" id="ecra">
+      <div class="est"><span id="relogio">--:--</span><button id="btRede" class="rede on" onclick="trocarRede()">● Com rede</button></div>
+      <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div></div>
+    <div class="sim-fora" id="simGps"></div>
+  </section>
+  <section>
+    <p class="rot">Escritório (back-office)</p>
+    <div class="esc">
+      <div class="esc-top"><b>Picagens de ponto</b><small id="escSync"></small></div>
+      <div class="esc-corpo" id="esc"></div>
+    </div>
+  </section>
+</main>
+<footer>Versão 0.13 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+
+<script>
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if(APP)document.documentElement.classList.add('app');
+const D = {"servicos": [{"codigo": "SRV-ATOM", "nome": "Tratamento com atomizador", "descricao": "Tratamento fitossanitário com atomizador rebocável, linha a linha, abrindo só o lado com árvores.", "alfaia": "Atomizador rebocável 3000 L", "trator": "Trator com TDF 540 (5095M / 5105M)", "epi": ["Luvas", "Máscara", "Óculos", "Fato", "Botas", "Cabine fechada"], "preparacao": ["Trator desligado e chave tirada", "Engate: lança sem fissuras, cavilha e freio, pé levantado", "Cardan encaixado, proteção inteira, correntes presas", "Cabos e mangueiras presos e longe do cardan", "Cubos sem massa a sair, sem barulho, sem aquecer", "Porcas das rodas apertadas e rodas sem folga", "Pneus: pressão e estado", "Óleo da bomba e da caixa da turbina", "Filtros de aspiração e de água limpos", "Grelha da turbina sem folhas", "Bicos ATR ou pastilha, limpos e bem montados", "Teste de pressão com água: 8 bar em débito reduzido, 25 a 30 bar no regulador, todos os bicos a deitar", "Ler a ficha de segurança de cada produto antes de preparar a calda"], "proibido": ["Desligar a TDF em andamento", "Mudar a turbina a rodar", "Ir junto do cardan a rodar", "Desentupir bicos com a boca", "Tratar com vento forte", "Deixar calda no depósito", "Comer, beber ou fumar durante o trabalho"], "limpeza": ["Na parcela tratada, longe de poços e ribeiras", "Pulverizar até acabar a calda", "Lava-circuitos: água limpa no depósito e pulverizar até sair limpa", "Limpar filtros, lavar bicos com escova macia, tirar folhas da grelha", "Massa no cardan e nos cubos", "Embalagens: 3 lavagens, furar, Valorfito", "Avarias: avisar o responsável"], "velMin": "", "velMax": "", "tdf": "480 a 540 rpm", "utilizacao": ["Ligar a TDF: ralenti, engatar, subir a 480–540 rpm, abrir bicos, arrancar", "Turbina em 1.ª com árvore pequena e em 2.ª com copa cheia (só se muda parado)", "Abrir só o lado com árvores; na última linha fechar o lado de fora; nas viragens fechar os dois", "Vigiar pressão e rotação sempre iguais e olhar para os bicos", "Vento forte: parar"], "debito": "Conforme a receita (L/ha)"}, {"codigo": "SRV-DEST", "nome": "Destroçamento", "descricao": "", "alfaia": "Destroçador", "trator": "", "epi": ["Botas", "Luvas", "Proteção auditiva", "Óculos"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}, {"codigo": "SRV-HERB", "nome": "Herbicida com barra", "descricao": "", "alfaia": "Barra de herbicida", "trator": "", "epi": ["Luvas", "Máscara", "Óculos", "Fato", "Botas", "Cabine fechada"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}, {"codigo": "SRV-PODA", "nome": "Poda mecânica", "descricao": "", "alfaia": "Máquina de poda", "trator": "", "epi": ["Botas", "Luvas", "Proteção auditiva", "Óculos"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}], "maquinas": [{"id": "jd-2090068", "codigo": "28RT", "modelo": "John Deere 6195M", "matricula": "BJ-33-LI"}, {"id": "jd-2369279", "codigo": "CA64TN", "modelo": "John Deere 5105ML", "matricula": "CA-64-TN"}, {"id": "jd-2580211", "codigo": "CA65TN", "modelo": "John Deere 5095M", "matricula": "CA-65-TN"}, {"id": "jd-2656260", "codigo": "CA66TN", "modelo": "John Deere 5095M", "matricula": "CA-66-TN"}, {"id": "jd-2684321", "codigo": "CB43BX", "modelo": "John Deere 5105M", "matricula": "CB-43-BX"}, {"id": "jd-2684323", "codigo": "CB42BX", "modelo": "John Deere 5105M", "matricula": "CB-42-BX"}, {"id": "jd-2702387", "codigo": "CB41BX", "modelo": "John Deere 5105M", "matricula": "CB-41-BX"}, {"id": "jd-2705006", "codigo": "CA67TN", "modelo": "John Deere 5095M", "matricula": "CA-67-TN"}, {"id": "jd-2717915", "codigo": "CA69TN", "modelo": "John Deere 5095M", "matricula": "CA-69-TN"}, {"id": "jd-2720574", "codigo": "CB46BX", "modelo": "John Deere 5105M", "matricula": "CB-46-BX"}, {"id": "jd-2721493", "codigo": "CA68TN", "modelo": "John Deere 5095M", "matricula": "CA-68-TN"}, {"id": "jd-2721494", "codigo": "CB47BX", "modelo": "John Deere 5105M", "matricula": "CB-47-BX"}, {"id": "jd-2723519", "codigo": "CB45BX", "modelo": "John Deere 5105M", "matricula": "CB-45-BX"}, {"id": "jd-2724532", "codigo": "CA70TN", "modelo": "John Deere 5095M", "matricula": "CA-70-TN"}, {"id": "jd-2736747", "codigo": "CB48BX", "modelo": "John Deere 5105M", "matricula": "CB-48-BX"}, {"id": "jd-2737620", "codigo": "CB44BX", "modelo": "John Deere 5105M", "matricula": "CB-44-BX"}, {"id": "jd-2737631", "codigo": "CA71TN", "modelo": "John Deere 5095M", "matricula": "CA-71-TN"}, {"id": "jd-2747369", "codigo": "CA72TN", "modelo": "John Deere 5095M", "matricula": "CA-72-TN"}, {"id": "jd-2747370", "codigo": "CB49BX", "modelo": "John Deere 5105M", "matricula": "CB-49-BX"}, {"id": "jd-2776677", "codigo": "CA62TN", "modelo": "John Deere 5105ML", "matricula": "CA-62-TN"}, {"id": "jd-2780322", "codigo": "CA63TN", "modelo": "John Deere 5105ML", "matricula": "CA-63-TN"}, {"id": "jd-2781632", "codigo": "CA61TN", "modelo": "John Deere 5105ML", "matricula": "CA-61-TN"}, {"id": "jd-2802913", "codigo": "CB50BX", "modelo": "John Deere 5105M", "matricula": "CB-50-BX"}, {"id": "jd-2809037", "codigo": "CB51BX", "modelo": "John Deere 5105M", "matricula": "CB-51-BX"}, {"id": "jd-3000465", "codigo": "CB52BX", "modelo": "John Deere 5105M", "matricula": "CB-52-BX"}, {"id": "jd-3964092", "codigo": "117TR", "modelo": "John Deere 6145R", "matricula": ""}], "operadores": [{"id": "op-ricardo", "nome": "Ricardo", "nomeCompleto": "Ricardo Luz", "cod": "", "primeiroCodigo": true, "marca": "grupo", "funcao": "Gerente"}, {"id": "op-rosa", "nome": "Rosa", "nomeCompleto": "Rosa", "cod": "", "primeiroCodigo": true, "marca": "grupo", "funcao": "Gerência / SST"}, {"id": "op-teste-crew", "nome": "Udine", "nomeCompleto": "Udine (teste Crew)", "cod": "1111", "marca": "crew", "funcao": "Chefe de equipa (prestador)", "chefe": true, "equipa": "udine"}, {"id": "op-teste-ind", "nome": "David", "nomeCompleto": "David (teste Indústria)", "cod": "2222", "marca": "industria", "funcao": "Serralheiro"}, {"id": "op-teste-ind2", "nome": "Jacinto", "nomeCompleto": "Jacinto (teste Indústria)", "cod": "3333", "marca": "industria", "funcao": "Serralheiro"}, {"id": "op-crew-1", "nome": "Trabalhador Crew 1", "nomeCompleto": "Trabalhador Crew 1 (teste)", "cod": "4444", "marca": "crew", "equipa": "udine"}, {"id": "op-crew-2", "nome": "Trabalhador Crew 2", "nomeCompleto": "Trabalhador Crew 2 (teste, sem telemóvel)", "cod": "", "marca": "crew", "equipa": "udine"}, {"id": "op-crew-3", "nome": "Trabalhador Crew 3", "nomeCompleto": "Trabalhador Crew 3 (teste, sem telemóvel)", "cod": "", "marca": "crew", "equipa": "udine"}, {"id": "op-crew-4", "nome": "Trabalhador Crew 4", "nomeCompleto": "Trabalhador Crew 4 (teste, sem telemóvel)", "cod": "", "marca": "crew", "equipa": "udine"}, {"id": "op-crew-5", "nome": "Trabalhador Crew 5", "nomeCompleto": "Trabalhador Crew 5 (teste, sem telemóvel)", "cod": "", "marca": "crew", "equipa": "udine"}, {"id": "op-teste-agro1", "nome": "Tratorista", "nomeCompleto": "Tratorista Teste", "cod": "5555", "marca": "agro", "funcao": "Tratorista"}, {"id": "op-teste-agro2", "nome": "Manuel", "nomeCompleto": "Manuel Teste", "cod": "6666", "marca": "agro", "funcao": "Tratorista"}], "herdade": {"id": "vale-de-moura", "nome": "Herdade Vale de Moura", "centro": [38.504076, -7.841494], "clienteId": "m-amendoas"}, "zonas": [{"id": null, "nome": "Ilha Barragem", "numero": null}, {"id": null, "nome": "Ilha", "numero": null}, {"id": null, "nome": "Cima do Paineis Junto à Barragem", "numero": null}, {"id": null, "nome": "Cima do Paineis", "numero": null}, {"id": null, "nome": "Paineis Fotovoltaicos", "numero": null}, {"id": null, "nome": "Casão", "numero": null}, {"id": null, "nome": "Casa Velha", "numero": null}, {"id": null, "nome": "Monte", "numero": null}, {"id": null, "nome": "Baixo Eucaliptos", "numero": null}, {"id": null, "nome": "Varzea", "numero": null}]};
+const CH = 'ryrox-ponto-minuta';
+// ---------- dados de exemplo (obras) ----------
+const CLIENTES = {'m-amendoas':{nome:'Cliente M. (exemplo)',resp:'Responsável do cliente',tel:'9xx xxx xxx'},'cli-ex-a':{nome:'Cliente exemplo A',resp:'Responsável A',tel:'9xx xxx xxx'},'cli-ex-b':{nome:'Cliente exemplo B',resp:'Responsável B',tel:'9xx xxx xxx'}};
+const HERDADES = [
+  {id:D.herdade.id||'vale-de-moura',nome:D.herdade.nome,centro:D.herdade.centro,clienteId:'m-amendoas'},
+  {id:'h-ex-pereira',nome:'Herdade da Pereira (exemplo)',centro:[38.40,-7.93],clienteId:'cli-ex-a'},
+  {id:'h-ex-melo',nome:'Herdade do Melo (exemplo)',centro:[38.30,-7.99],clienteId:'cli-ex-b'}];
+const SV = Object.fromEntries(D.servicos.map(s=>[s.codigo,s]));
+const OBRAS = [
+  {id:'OB-0001',herdadeId:HERDADES[0].id,servico:'SRV-ATOM',zonas:'Zonas 1 a 3',descricao:'Tratamento fungicida no amendoal, zonas 1 a 3. Ruas alternadas, 1000 L/ha.'},
+  {id:'OB-0002',herdadeId:HERDADES[0].id,servico:'SRV-HERB',zonas:'Zonas 4 a 9',descricao:'Herbicida na linha, 5,5 km/h, 1000 L por depósito.'},
+  {id:'OB-0003',herdadeId:'h-ex-pereira',servico:'SRV-DEST',zonas:'Toda a herdade',descricao:'Destroçamento da lenha da poda nas entrelinhas.'},
+  {id:'OB-0004',herdadeId:'h-ex-melo',servico:'SRV-PODA',zonas:'Talhões A e B',descricao:'Poda mecânica lateral, olival em sebe.'}];
+HERDADES.push({id:'oficina-viana',nome:'Oficina Ryrox · Viana do Alentejo',centro:[38.335,-8.002],clienteId:'cli-ex-c'},{id:'loc-ex-ind',nome:'Instalações do Cliente C (exemplo)',centro:[38.57,-7.91],clienteId:'cli-ex-c'});
+CLIENTES['cli-ex-c']={nome:'Cliente exemplo C',resp:'Responsável C',tel:'9xx xxx xxx'};
+OBRAS.forEach(o=>o.marca='agro');
+OBRAS.push(
+  {id:'OB-0005',marca:'crew',herdadeId:HERDADES[0].id,servico:'CREW-PODA',zonas:'Zonas 5 e 6',descricao:'Poda manual e limpeza de rebentos com motosserra. Equipa de 8 pessoas.'},
+  {id:'OB-0006',marca:'crew',herdadeId:'h-ex-pereira',servico:'CREW-APANHA',zonas:'Talhão norte',descricao:'Apanha de pedras e limpeza das linhas antes da colheita.'},
+  {id:'OB-I001',marca:'industria',herdadeId:'oficina-viana',servico:'IND-REP',zonas:'Oficina',descricao:'Reparação do chassis do reboque basculante (soldadura e reforço).'},
+  {id:'OB-I002',marca:'industria',herdadeId:'loc-ex-ind',servico:'IND-MONT',zonas:'Armazém 2',descricao:'Montagem da estrutura metálica do alpendre.'});
+Object.assign(SV,{
+  'CREW-PODA':{nome:'Poda manual (Crew)',descricao:'Poda com motosserra e tesoura elétrica.',epi:['Capacete com auriculares','Luvas anticorte','Calças/safões anticorte','Manguitos anticorte','Colete de alta visibilidade'],proibido:['Usar a motosserra acima dos ombros','Trabalhar sozinho fora da vista da equipa'],preparacao:['Corrente afiada e esticada','Travão de corrente a funcionar','Combustível e óleo de corrente'],limpeza:['Limpar filtro de ar','Guardar com proteção da lâmina']},
+  'CREW-APANHA':{nome:'Apanha e limpeza (Crew)',descricao:'Trabalho manual nas linhas.',epi:['Luvas de cabedal','Botas','Colete de alta visibilidade','Boné'],proibido:['Andar à frente de tratores em movimento'],preparacao:['Água e sombra para a equipa'],limpeza:['Ferramentas recolhidas e contadas']},
+  'IND-REP':{nome:'Reparação em serralharia',descricao:'Soldadura e corte de metal.',epi:['Máscara de soldar','Luvas de soldador','Avental de cabedal','Botas S3','Óculos'],proibido:['Soldar perto de combustíveis','Trabalhar sem extintor por perto'],preparacao:['Verificar cabos e massa da máquina de soldar','Zona limpa de materiais inflamáveis'],limpeza:['Desligar garrafas de gás','Arrumar a bancada']},
+  'IND-MONT':{nome:'Montagem de estrutura metálica',descricao:'Montagem em altura.',epi:['Capacete','Arnês','Luvas','Botas S3','Colete'],proibido:['Trabalhar em altura sem arnês preso'],preparacao:['Plataforma inspecionada','Zona isolada por baixo'],limpeza:['Recolher parafusos e sobras']}});
+const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png',maquina:true},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png',maquina:true},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png',maquina:true},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png',maquina:false}};
+const marcaAtual=()=>{if(!E.opId)return 'grupo';const o=OP(E.opId);if(o.marca)return o.marca;const t=aberto();return t?t.marca:'grupo'};
+const H = id => HERDADES.find(h=>h.id===id);
+const OB = id => OBRAS.find(o=>o.id===id);
+const MQ = id => D.maquinas.find(m=>m.id===id);
+const OP = id => D.operadores.find(o=>o.id===id);
+function obraTxt(o){const h=H(o.herdadeId);return {tit:(SV[o.servico]||{}).nome||o.servico,sub:h.nome+' · '+CLIENTES[h.clienteId].nome}}
+
+// ---------- estado ----------
+let E = JSON.parse(localStorage.getItem(CH)||'null');
+if(E&&E.codRicardo){E.codigos={'op-ricardo':E.codRicardo};delete E.codRicardo}
+if(!E){ // semente: um dia anterior com guia em falta, para mostrar alertas, trator habitual e última obra
+  const op=D.operadores[0], ont=new Date(Date.now()-864e5);
+  const d=ont.toISOString().slice(0,10), mq=D.maquinas.find(m=>m.codigo==='CA67TN')||D.maquinas[0];
+  E={rede:true,opId:null,turnos:[{id:'T-semente',operadorId:op.id,data:d,obraId:'OB-0001',maquinaId:mq.id,
+     entrada:d+'T07:32:00',saida:d+'T16:41:00',almocoIni:d+'T12:30:00',almocoFim:d+'T13:30:00',
+     contadorEntrada:3412.4,contadorSaida:3420.9,jdEntrada:3412.1,jdSaida:3420.9,
+     guia:{estado:'falta'},criadoOffline:false,sync:true,eventos:[]}],fila:[]};
+}
+E.provisorios=E.provisorios||[];E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};E.guias=E.guias||{};E.gps=E.gps||HERDADES[0].id;
+E.provisorios.forEach(p=>{if(!D.operadores.find(o=>o.id===p.id))D.operadores.push(p)});
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function verFoto(src){const d=document.createElement('div');d.id='vf';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+function gravar(){localStorage.setItem(CH,JSON.stringify(E));desenhar()}
+const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
+const hh=s=>s?s.slice(11,16):'—';
+const dd=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+function horasTrab(t){if(!t.entrada||!t.saida)return null;let m=(new Date(t.saida)-new Date(t.entrada))/6e4;if(t.almocoIni&&t.almocoFim)m-=(new Date(t.almocoFim)-new Date(t.almocoIni))/6e4;return m/60}
+const fh=h=>h==null?'—':Math.floor(h)+'h'+String(Math.round((h%1)*60)).padStart(2,'0');
+
+// ---------- GPS (obrigatório em todas as picagens) ----------
+let FIX=null,GPSERR=null;
+const gpsOk=()=>APP?!!FIX:E.gps!=='off';
+function posAgora(){if(APP)return FIX?{...FIX}:null;if(!gpsOk())return null;const c=E.gps==='longe'?[38.70,-7.60]:H(E.gps).centro,j=()=>(Math.random()-.5)*0.004;
+  return {lat:+(c[0]+j()).toFixed(5),lon:+(c[1]+j()).toFixed(5),prec:Math.round(5+Math.random()*10)}}
+const avisoGps=`<div class="alerta"><b>Sem localização</b><br>Para picar o ponto, a localização (GPS) do telemóvel tem de estar ligada. Ligue-a e tente outra vez.</div>`;
+function avisoGpsTxt(){if(APP&&!FIX&&GPSERR==null)return `<div class="aviso-a">📍 A obter a localização do telemóvel… Se perguntar, carregue em «Permitir».</div>`;return avisoGps}
+function localTeste(){let t=null;try{t=JSON.parse(localStorage.getItem(CH+'-local'))}catch(e){}
+  if(!t&&FIX){if(HERDADES.some(h=>h.id!=='h-teste'&&dist([FIX.lat,FIX.lon],h.centro)<4))return;t=[FIX.lat,FIX.lon];try{localStorage.setItem(CH+'-local',JSON.stringify(t))}catch(e){}}
+  if(t&&!HERDADES.find(h=>h.id==='h-teste')){HERDADES.push({id:'h-teste',nome:'Local de teste (onde instalou)',centro:t,clienteId:'cli-ex-a'});
+    OBRAS.push({id:'OB-T01',marca:'agro',herdadeId:'h-teste',servico:'SRV-ATOM',zonas:'Teste',descricao:'Obra de teste para experimentar a picagem neste sítio.'},
+      {id:'OB-T02',marca:'crew',herdadeId:'h-teste',servico:'CREW-PODA',zonas:'Teste',descricao:'Obra de teste (Crew).'},
+      {id:'OB-T03',marca:'industria',herdadeId:'h-teste',servico:'IND-REP',zonas:'Teste',descricao:'Obra de teste (Indústria).'})}}
+function desenharSimGps(){const el=document.getElementById('simGps');if(!el)return;
+  el.innerHTML=`<b>Simulação do GPS do telemóvel</b> (na aplicação é automático)<select onchange="E.gps=this.value;gravar()">`+
+  HERDADES.map(h=>`<option value="${h.id}" ${E.gps===h.id?'selected':''}>Estou na ${h.nome}</option>`).join('')+
+  `<option value="longe" ${E.gps==='longe'?'selected':''}>Estou longe de qualquer obra</option><option value="off" ${E.gps==='off'?'selected':''}>Localização desligada</option></select>`+
+  `<div style="margin-top:10px"><b>Simulação da cara à frente da câmara</b> (para «Entrar com o rosto»)<select onchange="E.simRosto=this.value;gravar()"><option value="">Alguém sem rosto registado</option>`+
+  Object.keys(E.rostos).filter(OP).map(id=>`<option value="${id}" ${E.simRosto===id?'selected':''}>${esc(OP(id).nomeCompleto||OP(id).nome)}</option>`).join('')+`</select></div>`}
+
+// ---------- rede e sincronização ----------
+function trocarRede(){E.rede=!E.rede;if(E.rede)sincronizar();gravar()}
+function marcar(t,ev){t.eventos.push({tipo:ev,hora:agora(),offline:!E.rede,pos:posAgora()});
+  if(E.rede){t.sync=true}else{t.sync=false;if(!E.fila.includes(t.id))E.fila.push(t.id);t.criadoOffline=true}}
+function sincronizar(){E.fila.forEach(id=>{const t=E.turnos.find(x=>x.id===id);if(t)t.sync=true});E.fila=[]}
+
+// ---------- telemóvel ----------
+let V={ecra:'inicio'}; // estado do ecrã
+const meus=()=>E.turnos.filter(t=>t.operadorId===E.opId);
+const aberto=()=>meus().find(t=>t.entrada&&!t.saida);
+const guiasFalta=()=>meus().filter(t=>t.saida&&t.guia.estado==='falta');
+const eChefe=()=>!!(E.opId&&OP(E.opId).chefe);
+const daEquipa=()=>D.operadores.filter(o=>o.equipa&&o.equipa===OP(E.opId).equipa&&o.id!==E.opId);
+const abertoDe=id=>E.turnos.find(t=>t.operadorId===id&&t.entrada&&!t.saida);
+const equipaAberta=()=>{const t=aberto();return t?E.turnos.filter(x=>x.registadoPor===E.opId&&x.chefeTurno===t.id&&!x.saida):[]};
+function estadoGuia(t){if(t.guia.ref){const c=E.turnos.find(x=>x.id===t.guia.ref);return c&&c!==t?estadoGuia(c):t.guia.estado}if(t.guia.num&&E.guias[t.guia.num])return E.guias[t.guia.num].estado;return t.guia.estado}
+function ultimaObra(){const l=meus().filter(t=>t.obraId).sort((a,b)=>b.entrada.localeCompare(a.entrada));return l[0]&&l[0].obraId}
+function tratorHabitual(){const l=meus().filter(t=>t.maquinaId).sort((a,b)=>b.entrada.localeCompare(a.entrada));return l[0]&&l[0].maquinaId}
+function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const q=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+function usaMaq(){const o=OP(E.opId);if(o&&!o.marca&&V.obra)return MARCAS[OB(V.obra).marca].maquina;return MARCAS[marcaAtual()].maquina}
+const obrasMarca=()=>marcaAtual()==='grupo'?OBRAS:OBRAS.filter(o=>o.marca===marcaAtual());
+function obrasPerto(pos){if(!pos)return[];const h=HERDADES.filter(h=>dist(pos,h.centro)<4).map(h=>h.id);return obrasMarca().filter(o=>h.includes(o.herdadeId))}
+
+function telApp(){
+  const a=document.getElementById('app');
+  const n=E.fila.length;
+  const fila=n?`<div class="fila">Sem rede: ${n} registo(s) guardado(s) no telemóvel. Enviam-se sozinhos quando houver rede.</div>`:'';
+  document.getElementById('ecra').className='ecra '+marcaAtual();
+  const op=E.opId&&OP(E.opId);
+  if(V.cam){a.innerHTML=ecraCam();ligarCam();return}
+  if(!E.opId&&V.ecra==='registo'){a.innerHTML=ecraRegisto();return}
+  if(!E.opId){a.innerHTML=`<div class="corpo login ${E.tema==='escuro'?'escuro':''}">
+    <button class="tema" onclick="E.tema=E.tema==='escuro'?'claro':'escuro';gravar()" title="Mudar entre claro e escuro">${E.tema==='escuro'?'☀ Claro':'☾ Escuro'}</button>
+    <div class="login-logo"><img src="img/logo-grupo-vertical${E.tema==='escuro'?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">REGISTO DE PONTO</div></div>
+    <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
+    <input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" onkeydown="if(event.key==='Enter')login()">
+    <div class="erro" id="lErro">${V.erroRosto?'Não reconheci a cara. Entre com o nome e o código.':''}</div>
+    <button class="btn p" onclick="login()">Entrar</button>
+    <div class="ou">ou</div>
+    <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button>
+    <button class="novo" onclick="V={ecra:'registo'};telApp()">Sou novo · registar-me</button></div>`;return}
+
+  const M=MARCAS[marcaAtual()];const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:6px;line-height:1.15"><small>${op.nome}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>${fila}`;
+  let c='';
+  const separ=marcaAtual()==='grupo'&&(V.ecra==='inicio'||V.ecra==='equipas')?`<div class="tabs" style="margin:0 0 12px"><button class="${V.ecra==='inicio'?'on':''}" onclick="V={ecra:'inicio'};telApp()">O meu ponto</button><button class="${V.ecra==='equipas'?'on':''}" onclick="V={ecra:'equipas'};telApp()">Equipas</button></div>`:'';
+  if(V.ecra==='inicio')c=separ+ecraInicio();
+  else if(V.ecra==='equipas')c=separ+ecraEquipas();
+  else if(V.ecra==='juntar')c=ecraJuntar();
+  else if(V.ecra==='obra')c=ecraObra();
+  else if(V.ecra==='maquina')c=ecraMaquina();
+  else if(V.ecra==='saida')c=ecraSaida();
+  else if(V.ecra==='guia')c=ecraGuia();
+  else if(V.ecra==='manut')c=ecraManut();
+  if(!gpsOk()&&['inicio','obra','maquina','saida','juntar','manut'].includes(V.ecra))c=avisoGpsTxt()+c;
+  if(V.ecra==='inicio'&&!(APP?E.rostosDesc[E.opId]:E.rostos[E.opId]))c+=`<div class="cart" style="margin-top:14px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel, sem escrever o nome.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
+  if(op.provisorio)c=`<div class="prov">Conta provisória · o seu código é <b>${op.cod}</b>${op.nif?' (4 últimos números do NIF)':' (guarde-o)'}. Também pode entrar pelo rosto. O escritório vai completar o seu registo.</div>`+c;
+  a.innerHTML=top+`<div class="corpo">${c}</div>`;
+  if(V.ecra==='obra')listaObras();
+  if(V.ecra==='maquina'&&V.comMaq)listaMaq();
+  if(V.ecra==='guia')infoGuia(V.turno);
+}
+const norm=x=>(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
+  E.codigos=E.codigos||{};
+  D.operadores.filter(o=>o.primeiroCodigo).forEach(o=>{o.cod=E.codigos[o.id]||'';
+    if(!o.cod&&/^\d{4}$/.test(c)&&[norm(o.nome),norm(o.nomeCompleto)].includes(n)){E.codigos[o.id]=c;o.cod=c}});
+  const pal=n.split(' ').filter(Boolean);
+  const o=D.operadores.find(o=>o.cod&&o.cod===c&&pal.length&&pal.every(p=>norm(o.nome+' '+o.nomeCompleto).split(' ').includes(p)));
+  if(!o){document.getElementById('lErro').textContent='Nome ou código errado. Confirme os 4 últimos números do seu NIF. Se é novo, carregue em «Sou novo».';return}
+  E.opId=o.id;E.via='codigo';V={ecra:'inicio'};gravar()}
+function ecraRegisto(){const r=V.reg||{};const f=(k,ph,x='')=>`<input class="campo" id="r_${k}" placeholder="${ph}" value="${esc(r[k]||'')}" ${x}>`;
+  return `<div class="corpo login reg ${E.tema==='escuro'?'escuro':''}">
+  <div class="reg-tit">Sou novo na Ryrox</div>
+  <p class="reg-txt">Só o nome e a fotografia do rosto são obrigatórios. O resto preencha o que souber; os documentos tratam-se depois no escritório.</p>
+  <div class="reg-sec">Nome *</div>
+  ${f('nome','Nome *','autocomplete="given-name"')}
+  ${f('apelido','Apelido *','autocomplete="family-name"')}
+  <div class="reg-sec">Fotografia do rosto *</div>
+  <div class="fotos-reg">
+    <div class="ft ${V.fotoRosto?'feito':''}" onclick="lerReg();V.cam={modo:'guardar',destino:'registo'};telApp()">${V.fotoRosto?`<img src="${V.fotoRosto}">`:`<span class="ic-face" style="color:#008bd2">${FACE(34)}</span>`}<span>Rosto</span><small>${V.fotoRosto?'tocar para repetir':'para entrar sem escrever'}</small></div>
+  </div>
+  <div class="reg-sec">Identificação</div>
+  ${f('nif','NIF (contribuinte)','inputmode="numeric" maxlength="9"')}
+  <div class="reg-l">Data de nascimento</div>${f('nasc','','type="date"')}
+  ${f('nac','Nacionalidade')}
+  ${f('niss','N.º da Segurança Social','inputmode="numeric" maxlength="11"')}
+  <div class="reg-sec">Contactos</div>
+  ${f('tel','Telemóvel','inputmode="tel"')}
+  ${f('email','Email','inputmode="email"')}
+  ${f('morada','Morada (rua, n.º, andar)')}
+  <div class="duo">${f('cp','Código postal','inputmode="numeric" maxlength="8" style="flex:0 0 40%"')}${f('localidade','Localidade')}</div>
+  ${f('emerg','Contacto de emergência (nome e telefone)')}
+  <div class="reg-sec">Trabalho</div>
+  ${f('chefe','Quem é o seu chefe / quem o chamou?')}
+  ${f('iban','IBAN para o ordenado')}
+  <label class="reg-ok"><input type="checkbox" id="r_rgpd" ${r.rgpd?'checked':''}> Autorizo a Ryrox a guardar estes dados e a fotografia do meu rosto para a admissão e para o registo de ponto (entrar pelo rosto), e a localização do telemóvel no momento em que pico o ponto. *</label>
+  <div class="erro" id="rErro"></div>
+  <button class="btn p" onclick="registar()">Registar e começar a trabalhar</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function comprimir(fl,cb){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=700/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
+const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
+function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
+  return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'REGISTO DE PONTO':'FOTOGRAFIA DO ROSTO'}</div>
+  <div class="cam ${ok?'ok':''}"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><div class="sombra"></div>
+    <div class="moldura"><i></i><i></i><i></i><i></i></div>${lg?'<div class="scan"></div>':''}
+    <div class="certo"><span><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+    <div class="semcam" id="semcam" hidden>Sem câmara neste aparelho (na minuta continua na mesma)</div></div>
+  <p class="cam-t">${ok?'Olá, '+esc(ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
+  <p class="cam-s" id="camMsg">${ok?'A abrir o seu ponto…':lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
+  ${lg?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
+  ${ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
+function ligarCam(){if(V.cam.ok)return;const v=document.getElementById('vid'),lg=V.cam.modo==='login';
+  const seguir=()=>{if(APP){if(lg){if(!V.cam.t){V.cam.t=1;reconhecerReal()}}else carregarFA().catch(()=>{});return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
+  if(window._st){v.srcObject=window._st;return seguir()}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){document.getElementById('semcam').hidden=false;return seguir()}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)pararCam();seguir()})
+    .catch(()=>{const e=document.getElementById('semcam');if(e)e.hidden=false;seguir()})}
+function pararCam(){if(window._st){window._st.getTracks().forEach(x=>x.stop());window._st=null}}
+function fecharCam(){if(V.cam&&V.cam.t>1)clearTimeout(V.cam.t);pararCam();V.cam=null;telApp()}
+function disparar(){if(APP)return dispararReal();const v=document.getElementById('vid');if(!window._st||!v.videoWidth){document.getElementById('semcam').hidden=false;return}
+  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);camFeita(c.toDataURL('image/jpeg',.75))}
+function camFeita(u,desc){const d=V.cam&&V.cam.destino;pararCam();V.cam=null;
+  if(d==='registo'){V.fotoRosto=u;V.descRosto=desc||null;telApp()}else if(d==='meu'){E.rostos[E.opId]=u;if(desc)E.rostosDesc[E.opId]=desc;gravar()}else telApp()}
+let FAP=null;
+function carregarScript(src){return new Promise((ok,er)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=er;document.head.appendChild(x)})}
+function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
+    .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
+    .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
+async function descritor(el){const f=await carregarFA();const r=await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:320,scoreThreshold:.5})).withFaceLandmarks().withFaceDescriptor();return r?Array.from(r.descriptor):null}
+const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
+async function dispararReal(){const v=document.getElementById('vid');if(!window._st||!v||!v.videoWidth)return camMsg('A câmara ainda não está pronta.');
+  camMsg('A verificar a cara…');let d=null;try{d=await descritor(v)}catch(e){return camMsg('Sem rede para carregar o reconhecimento. Tente com rede.')}
+  if(!d)return camMsg('Não encontrei a cara. Ponha-a dentro da moldura, com boa luz.');
+  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);
+  camFeita(c.toDataURL('image/jpeg',.75),d)}
+async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
+  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:true};return telApp()}
+  const fim=Date.now()+15000;
+  const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let d=null;try{d=await descritor(v)}catch(e){}
+      if(V.cam!==cam)return;
+      if(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;const k=distD(d,x);if(k<bd){bd=k;best=id}});
+        if(best&&bd<0.55){pararCam();cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V=aberto()?{ecra:'inicio'}:{ecra:'obra'};gravar()},1100);return}
+        camMsg('Estou a ver uma cara, mas ainda não a reconheço…')}else camMsg('Ponha a cara dentro da moldura…')}
+    if(Date.now()>fim){pararCam();V={ecra:'inicio',erroRosto:true};return telApp()}
+    setTimeout(volta,350)};volta()}
+function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id=E.simRosto,o=id&&E.rostos[id]&&OP(id);
+  if(!o){V={ecra:'inicio',erroRosto:true};return telApp()}
+  V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V=aberto()?{ecra:'inicio'}:{ecra:'obra'};gravar()},1100)}
+function nifOk(n){if(!/^\d{9}$/.test(n))return false;let s=0;for(let i=0;i<8;i++)s+=+n[i]*(9-i);const r=s%11,c=r<2?0:11-r;return c===+n[8]}
+function lerReg(){V.reg=V.reg||{};['nome','apelido','nif','nasc','nac','doc','docN','docVal','niss','tel','email','morada','cp','localidade','emerg','chefe','iban'].forEach(k=>{const e=document.getElementById('r_'+k);if(e)V.reg[k]=e.value.trim()});
+  const c=document.getElementById('r_rgpd');if(c)V.reg.rgpd=c.checked}
+function registar(){lerReg();const r=V.reg,er=m=>{document.getElementById('rErro').textContent=m};
+  if(!r.nome)return er('Falta o nome.');
+  if(!r.apelido)return er('Falta o apelido.');
+  if(!V.fotoRosto)return er('Falta a fotografia do rosto.');
+  const nif=(r.nif||'').replace(/\D/g,'');
+  if(nif&&!nifOk(nif))return er('O NIF não está certo. Confirme os 9 números ou deixe em branco.');
+  if(nif&&D.operadores.find(o=>o.nif===nif||o.id==='op-'+nif))return er('Este NIF já tem conta. Volte atrás e entre com o seu nome e os 4 últimos números do NIF.');
+  if(r.cp&&!/^\d{4}-?\d{3}$/.test(r.cp))return er('O código postal tem o formato 0000-000.');
+  if(!r.rgpd)return er('Para continuar tem de autorizar o registo dos dados.');
+  let cod=nif?nif.slice(-4):'';while(!cod||D.operadores.some(o=>o.cod===cod))cod=String(Math.floor(1000+Math.random()*9000));
+  const dados={...r};delete dados.rgpd;if(dados.cp&&!dados.cp.includes('-'))dados.cp=dados.cp.slice(0,4)+'-'+dados.cp.slice(4);
+  const p={id:nif?'op-'+nif:'op-prov-'+Date.now(),nif:nif||null,nome:r.nome.split(' ')[0],nomeCompleto:r.nome+' '+r.apelido,cod,marca:null,provisorio:true,registadoEm:agora(),rgpdEm:agora(),dados};
+  E.provisorios.push(p);D.operadores.push(p);E.rostos[p.id]=V.fotoRosto;if(V.descRosto)E.rostosDesc[p.id]=V.descRosto;E.simRosto=p.id;E.opId=p.id;E.via='codigo';V={ecra:'inicio'};gravar()}
+function cadastrar(id){const p=OP(id),ts=E.turnos.filter(t=>t.operadorId===id);p.provisorio=false;p.cadastradoEm=agora();p.marca=(ts[ts.length-1]||{}).marca||'agro';gravar()}
+function listaOp(){const q=(document.getElementById('qOp')||{}).value||'';const l=D.operadores.filter(o=>!q||o.nome.toLowerCase().includes(q.toLowerCase())).slice(0,q?8:4);
+  document.getElementById('lOp').innerHTML=l.map(o=>`<button class="obra" onclick="E.opId='${o.id}';V={ecra:'inicio'};gravar()"><b>${o.nome}</b></button>`).join('')}
+
+function blocoAlertas(){const g=guiasFalta();return g.map(t=>`<div class="alerta"><b>Guia de serviço em falta</b> · ${dd(t.data+'T')} · ${obraTxt(OB(t.obraId)).tit}<br>
+  <button class="mini" onclick="V={ecra:'guia',turno:'${t.id}'};telApp()">Carregar a guia agora</button></div>`).join('')}
+
+function ecraInicio(){
+  const t=aberto();
+  if(!t){const u=ultimaObra();return blocoAlertas()+`<div class="cart" style="text-align:center"><p class="mudo">Fora de serviço</p><div class="grande" id="hAgora">${agora().slice(11,16)}</div>
+    <button class="btn p" onclick="V={ecra:'obra',pos:null};telApp()">Picar ENTRADA</button></div>
+    ${u?`<div class="cart"><span class="chip ult">Última obra</span><h3 style="margin-top:6px">${obraTxt(OB(u)).tit}</h3><div class="mudo">${obraTxt(OB(u)).sub}</div></div>`:''}`}
+  const o=OB(t.obraId),ot=obraTxt(o),m=t.maquinaId&&MQ(t.maquinaId),emAlmoco=t.almocoIni&&!t.almocoFim;
+  return blocoAlertas()+`<div class="cart"><span class="chip hab">${emAlmoco?'Em almoço':'Em serviço'}</span><h3 style="margin-top:6px">${ot.tit}</h3><div class="mudo">${ot.sub} · ${o.zonas}</div>
+    <div class="linha"><span>Entrada</span><b>${hh(t.entrada)}${t.eventos.some(e=>e.tipo==='entrada'&&e.pos)?' · 📍 local registado':''}</b></div>
+    <div class="linha"><span>Máquina</span><b>${m?m.codigo+' · '+m.modelo:'Sem máquina'}</b></div>
+    ${m?`<div class="linha"><span>Horas do trator à entrada</span><b>${t.contadorEntrada} h</b></div>`:''}
+    ${t.almocoIni?`<div class="linha"><span>Almoço</span><b>${hh(t.almocoIni)} – ${hh(t.almocoFim)}</b></div>`:''}</div>
+    ${eChefe()?`<div class="cart"><h3>A sua equipa hoje</h3>${equipaAberta().length?equipaAberta().map(x=>`<div class="linha"><span>${OP(x.operadorId).nome}</span><button class="mini" style="margin:0" onclick="saidaMembro('${x.id}')">Saída já</button></div>`).join(''):'<p class="mudo">Só você.</p>'}${daEquipa().filter(o=>!o.cod&&!abertoDe(o.id)).length?`<button class="mini" onclick="V={ecra:'juntar'};telApp()">+ Juntar alguém que chegou agora</button>`:''}</div>`:''}
+    ${m?blocoManut(t):''}
+    ${!t.almocoIni&&!manutAberta(t)?`<button class="btn s" onclick="almoco('ini')">Começar almoço</button>`:''}
+    ${emAlmoco?`<button class="btn a" onclick="almoco('fim')">Acabar almoço</button>`:''}
+    <button class="btn s" onclick="V={ecra:'rec'};verRec()">Ver recomendações da obra</button>
+    <button class="btn v" ${emAlmoco||manutAberta(t)?'disabled':''} onclick="V={ecra:'saida'};telApp()">Picar SAÍDA</button>
+    <p class="mudo" style="margin-top:10px">Mudou de obra a meio do dia? Pique a saída aqui e uma entrada nova na outra obra.</p>`}
+function saidaMembro(id){if(!gpsOk())return telApp();const x=E.turnos.find(t=>t.id===id);x.saida=agora();marcar(x,'saida');gravar()}
+function ecraJuntar(){V.equipa=V.equipa||[];return `<div class="cart"><h3>Juntar à equipa · ${agora().slice(11,16)}</h3>`+daEquipa().filter(o=>!o.cod&&!abertoDe(o.id)).map(o=>{const on=V.equipa.includes(o.id);
+  return `<button class="obra ${on?'sel':''}" onclick="V.equipa=${on?`V.equipa.filter(x=>x!=='${o.id}')`:`[...V.equipa,'${o.id}']`};telApp()">${on?'☑':'☐'} ${o.nome}</button>`}).join('')+
+  `<button class="btn p" ${V.equipa.length?'':'disabled'} onclick="juntar()">Picar entrada destes</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function juntar(){if(!gpsOk())return telApp();const t=aberto(),h=agora();V.equipa.forEach((id,i)=>{const x={...t,id:t.id+'-j'+Date.now()+i,operadorId:id,entrada:h,almocoIni:null,almocoFim:null,maquinaId:null,contadorEntrada:null,registadoPor:E.opId,chefeTurno:t.id,guia:{estado:'falta',ref:t.id},eventos:[]};E.turnos.push(x);marcar(x,'entrada')});V={ecra:'inicio'};gravar()}
+function almoco(q){if(!gpsOk())return telApp();const t=aberto(),h=agora();[t,...equipaAberta()].forEach(x=>{if(q==='ini')x.almocoIni=h;else x.almocoFim=h;marcar(x,'almoco_'+q)});gravar()}
+function ecraEquipas(){
+  const vis=E.turnos.filter(t=>t.sync);
+  const serv=vis.filter(t=>!t.saida),falta=vis.filter(t=>t.saida&&estadoGuia(t)==='falta'&&!t.guia.ref);
+  const nomes={agro:'Agro',crew:'Crew',industria:'Indústria',grupo:'Grupo'};
+  let h=`<div class="kpis" style="grid-template-columns:1fr 1fr;margin-bottom:12px"><div class="kpi"><b>${serv.length}</b><span>em serviço agora</span></div><div class="kpi ${falta.length?'mau':''}"><b>${falta.length}</b><span>guias em falta</span></div></div>`;
+  ['agro','crew','industria','grupo'].forEach(k=>{const l=serv.filter(t=>(t.marca||'agro')===k);if(!l.length)return;
+    h+=`<div class="cart"><span class="mchip m-${k}">${nomes[k]}</span> <b style="font-size:14px">${l.length} em serviço</b>`+l.map(t=>{const m=t.maquinaId&&MQ(t.maquinaId);
+      return `<div class="linha"><span><b>${OP(t.operadorId).nome}</b><br><small class="mudo">${obraTxt(OB(t.obraId)).tit} · ${H(t.herdadeId).nome}${m?' · '+m.codigo:''}</small></span><b>${t.almocoIni&&!t.almocoFim?'almoço':'desde '+hh(t.entrada)}</b></div>`}).join('')+'</div>'});
+  if(!serv.length)h+='<p class="mudo">Ninguém em serviço neste momento.</p>';
+  if(falta.length)h+=`<div class="cart"><h3>Guias em falta</h3>`+falta.map(t=>`<div class="linha"><span>${OP(t.operadorId).nome}<br><small class="mudo">${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}</small></span></div>`).join('')+'</div>';
+  const pend=E.turnos.filter(t=>!t.sync).length;if(pend)h+=`<p class="mudo">${pend} registo(s) ainda nos telemóveis, sem rede.</p>`;
+  return h}
+
+function ecraObra(){
+  const hs=[...new Set(obrasMarca().map(o=>o.herdadeId))].map(H);const op=`<option value="">— escolher —</option>`+hs.map(h=>`<option value="${h.centro}">Estou na ${h.nome}</option>`).join('')+`<option value="38.70,-7.60">Estou longe de qualquer obra</option>`;
+  const np=usaMaq()?3:2;return `<div class="passos"><i class="on"></i>${'<i></i>'.repeat(np-1)}</div>
+  <p class="mudo" style="margin:0 0 8px">📍 ${gpsOk()?'Localização ligada: aparecem as obras onde está.':'Localização desligada.'}</p>
+  <h3 style="font:600 20px var(--ft);margin:0 0 8px">Em que obra está?</h3>
+  <div id="lObras"></div>
+  <label class="cmp">Outra obra: procurar por herdade, cliente ou n.º de obra</label>
+  <input class="pesq" id="qObra" placeholder="Herdade, local, cliente ou n.º de obra" oninput="listaObras()">
+  <div id="lPesq"></div>
+  <div id="recObra"></div>
+  <button class="btn p" id="btObra" ${V.obra?'':'disabled'} onclick="seguinteObra()">${usaMaq()?'Seguinte':'Confirmar ENTRADA · '+agora().slice(11,16)}</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Cancelar</button>`}
+function seguinteObra(){if(usaMaq()){V.ecra='maquina';telApp()}else{V.comMaq=false;entrar()}}
+function cartObra(o,chips){const t=obraTxt(o);return `<button class="obra ${V.obra===o.id?'sel':''}" onclick="V.obra='${o.id}';telApp()">${chips}<b>${t.tit}</b><small>${o.id} · ${t.sub} · ${o.zonas}</small></button>`}
+function listaObras(){
+  const p=posAgora(),perto=obrasPerto(p&&[p.lat,p.lon]),u=ultimaObra();let h='';
+  if(p&&!perto.length)h+=`<p class="mudo">Não há obras abertas aqui perto. Procure abaixo.</p>`;
+  perto.forEach(o=>h+=cartObra(o,`<span class="chip gps">Aqui (GPS)</span>${o.id===u?'<span class="chip ult">Última</span>':''}`));
+  if(u&&!perto.find(o=>o.id===u))h+=cartObra(OB(u),'<span class="chip ult">Última obra</span>');
+  document.getElementById('lObras').innerHTML=h;
+  const q=(document.getElementById('qObra').value||'').toLowerCase().trim();
+  document.getElementById('lPesq').innerHTML=q?obrasMarca().filter(o=>{const hd=H(o.herdadeId);return (hd.nome+' '+CLIENTES[hd.clienteId].nome+' '+o.id+' '+(SV[o.servico]||{}).nome).toLowerCase().includes(q)}).map(o=>cartObra(o,'')).join('')||'<p class="mudo">Nenhuma obra aberta com esse nome.</p>':'';
+  document.getElementById('recObra').innerHTML=V.obra?blocoRec(OB(V.obra)):'';
+}
+function blocoRec(o){const s=SV[o.servico]||{};V.tab=V.tab||'serv';
+  const L=a=>(a&&a.length)?'<ul class="rec">'+a.map(x=>`<li>${x}</li>`).join('')+'</ul>':'<p class="mudo">Por preencher no Smart Farm.</p>';
+  let corpo='';
+  if(V.tab==='serv')corpo=`<p style="font-size:14px;margin:4px 0">${o.descricao}</p><p class="mudo">${s.descricao||''}</p>${s.velMin?`<p style="font-size:14px">Velocidade: ${s.velMin} a ${s.velMax} km/h</p>`:''}${s.alfaia?`<p style="font-size:14px">Alfaia: ${s.alfaia}</p>`:''}`;
+  if(V.tab==='seg')corpo=`<b style="font-size:13px">EPI obrigatório</b>${L(s.epi)}<b style="font-size:13px">Proibido</b>${L(s.proibido)}`;
+  if(V.tab==='eq')corpo=`<b style="font-size:13px">Antes de começar</b>${L(s.preparacao)}<b style="font-size:13px">No fim / limpeza</b>${L(s.limpeza)}`;
+  return `<div class="cart" style="margin-top:12px"><h3>Recomendações da obra</h3>
+  <div class="tabs"><button class="${V.tab==='serv'?'on':''}" onclick="V.tab='serv';listaObras()">Serviço</button><button class="${V.tab==='seg'?'on':''}" onclick="V.tab='seg';listaObras()">Segurança</button><button class="${V.tab==='eq'?'on':''}" onclick="V.tab='eq';listaObras()">Equipamento</button></div>${corpo}</div>`}
+function verRec(){const t=aberto();V={ecra:'inicio'};const a=document.querySelector('#app .corpo');V.obra=t.obraId;
+  a.innerHTML=`<div id="lObras"></div><input id="qObra" type="hidden"><div id="lPesq"></div><div id="recObra"></div><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button>`;
+  listaObras=(function(orig){return function(){document.getElementById('recObra').innerHTML=blocoRec(OB(t.obraId))}})(listaObras);listaObras();
+  setTimeout(()=>{listaObras=listaObrasOrig},0)}
+const listaObrasOrig=listaObras;
+
+function ecraMaquina(){
+  return `<div class="passos"><i class="on"></i><i class="on"></i><i></i></div>
+  <h3 style="font:600 20px var(--ft);margin:0 0 8px">Vai trabalhar com máquina?</h3>
+  <div class="sim"><button class="btn ${V.comMaq===true?'p':'s'}" onclick="V.comMaq=true;telApp()">Sim</button><button class="btn ${V.comMaq===false?'p':'s'}" onclick="V.comMaq=false;V.maq=null;telApp()">Não</button></div>
+  ${V.comMaq?`<label class="cmp">Qual trator / máquina?</label><input class="pesq" id="qMaq" placeholder="Código ou matrícula (ex.: CA67TN)" oninput="listaMaq()"><div id="lMaq"></div>
+   <label class="cmp">Horas que o contador do trator marca agora</label><input class="num" id="cont" inputmode="decimal" placeholder="Ex.: 3420,9" value="${V.cont||''}" oninput="V.cont=this.value;document.getElementById('btEnt').disabled=!podeEntrar()">
+   <p class="mudo">Escreva o que vê no painel. O escritório confirma depois com o JDLink à hora da picagem.</p>`:''}
+  ${eChefe()?blocoEquipaEntrada():''}
+  <button class="btn p" id="btEnt" ${podeEntrar()?'':'disabled'} onclick="entrar()">Confirmar ENTRADA · ${agora().slice(11,16)}</button>
+  <button class="btn s" onclick="V.ecra='obra';telApp()">Voltar</button>`}
+function blocoEquipaEntrada(){V.equipa=V.equipa||[];
+  return `<div class="cart" style="margin-top:14px"><h3>Quem está consigo hoje?</h3><p class="mudo">Marque quem não tem telemóvel. Fica com a mesma entrada, almoço e saída que a sua.</p>`+
+  daEquipa().map(o=>{const ab=abertoDe(o.id),proprio=!!o.cod;
+    if(ab)return `<div class="linha"><span>${o.nome}</span><small class="mudo">já picou (${hh(ab.entrada)})</small></div>`;
+    if(proprio)return `<div class="linha"><span>${o.nome}</span><small class="mudo">pica no seu telemóvel</small></div>`;
+    const on=V.equipa.includes(o.id);
+    return `<button class="obra ${on?'sel':''}" style="padding:9px 12px" onclick="V.equipa=${on?`V.equipa.filter(x=>x!=='${o.id}')`:`[...V.equipa,'${o.id}']`};telApp()">${on?'☑':'☐'} ${o.nome}</button>`}).join('')+'</div>'}
+function podeEntrar(){return V.comMaq===false||(V.comMaq===true&&V.maq&&String(V.cont||'').trim()!=='')}
+function listaMaq(){const q=((document.getElementById('qMaq')||{}).value||'').toLowerCase();const hab=tratorHabitual();
+  let l=D.maquinas.filter(m=>!q||(m.codigo+' '+m.matricula+' '+m.modelo).toLowerCase().includes(q));
+  l.sort((a,b)=>(b.id===hab)-(a.id===hab));if(!q)l=l.slice(0,hab?3:3);
+  document.getElementById('lMaq').innerHTML=l.map(m=>`<button class="obra ${V.maq===m.id?'sel':''}" onclick="V.maq='${m.id}';telApp()">${m.id===hab?'<span class="chip hab">O seu trator</span>':''}<b>${m.codigo}</b><small>${m.modelo} · ${m.matricula}</small></button>`).join('')}
+function entrar(){if(!gpsOk())return telApp();const o=OB(V.obra),h=H(o.herdadeId),now=agora();
+  const t={id:'T-'+Date.now(),operadorId:E.opId,data:now.slice(0,10),obraId:o.id,marca:o.marca,herdadeId:h.id,clienteId:h.clienteId,servicoId:o.servico,
+    maquinaId:V.comMaq?V.maq:null,entrada:now,saida:null,almocoIni:null,almocoFim:null,
+    contadorEntrada:V.comMaq?parseFloat(String(V.cont).replace(',','.')):null,contadorSaida:null,jdEntrada:null,jdSaida:null,
+    gps:posAgora(),via:E.via||'codigo',guia:{estado:'falta'},sync:false,eventos:[]};
+  E.turnos.push(t);marcar(t,'entrada');
+  if(eChefe())(V.equipa||[]).forEach((id,i)=>{const x={...t,id:t.id+'-'+i,operadorId:id,maquinaId:null,contadorEntrada:null,registadoPor:E.opId,chefeTurno:t.id,guia:{estado:'falta',ref:t.id},eventos:[]};E.turnos.push(x);marcar(x,'entrada')});
+  V={ecra:'inicio'};gravar()}
+
+// ---------- verificação / manutenção do trator ----------
+const NIV=[['max','Máximo'],['meio','Meio'],['min','Mínimo'],['abaixo','Abaixo do mínimo']];
+const CK=[
+  {sec:'Níveis',itens:[
+    {k:'oleoMotor',n:'Óleo do motor (vareta)',op:NIV,mau:['min','abaixo'],vareta:true},
+    {k:'oleoHidr',n:'Óleo hidráulico (visor ou vareta)',op:NIV,mau:['min','abaixo'],vareta:true},
+    {k:'comb',n:'Combustível',pct:true},
+    {k:'adblue',n:'AdBlue',pct:true}]},
+  {sec:'Inspeção geral',itens:[
+    {k:'fugas',n:'Fugas de óleo',op:[['nao','Não há fugas'],['sim','Há fugas']],mau:['sim']},
+    {k:'limpeza',n:'Limpeza da máquina',op:[['limpa','Limpa'],['suja','Suja']],mau:['suja']}]},
+  {sec:'Lubrificação',lub:true},
+  {sec:'Segurança',so:'completa',itens:[
+    {k:'pirilampo',n:'Pirilampo (luz rotativa) a funcionar',op:[['sim','Sim'],['nao','Não']],mau:['nao']},
+    {k:'triangulo',n:'Triângulo de pré-sinalização',op:[['sim','Tem'],['nao','Não tem']],mau:['nao']},
+    {k:'colete',n:'Colete refletor',op:[['sim','Tem'],['nao','Não tem']],mau:['nao']}]}];
+const PLUB=[['eixoF','Eixo da frente'],['eixoT','Eixo traseiro'],['cilElev','Cilindros de elevação do hidráulico'],['bracos','Braços do hidráulico'],['terceiro','Terceiro ponto hidráulico']];
+const manutAberta=t=>!!(t&&t.manut&&!t.manut.fim);
+function tipoVerif(t){const ant=E.turnos.filter(x=>x.id!==t.id&&x.operadorId===t.operadorId&&x.manut&&x.manut.fim&&x.manut.tipo==='completa');
+  if(!ant.some(x=>x.obraId===t.obraId))return {tipo:'completa',motivo:'obra nova'};
+  if(!ant.some(x=>x.obraId===t.obraId&&x.maquinaId===t.maquinaId))return {tipo:'completa',motivo:'trator diferente nesta obra'};
+  return {tipo:'diaria',motivo:'verificação diária'}}
+function reMan(){const c=document.querySelector('#app .corpo'),y=c?c.scrollTop:0;gravar();const d=document.querySelector('#app .corpo');if(d)d.scrollTop=y}
+function comecarManut(){if(!gpsOk())return telApp();const t=aberto();t.manut={ini:agora(),fim:null,...tipoVerif(t),r:{},fotos:{},lub:{},serv:{}};marcar(t,'manut_ini');V={ecra:'manut'};gravar()}
+function mSet(k,v){aberto().manut.r[k]=v;reMan()}
+function mLub(k,v){aberto().manut.lub[k]=v;reMan()}
+function mServ(i){const S=aberto().manut.serv;S[i]=!S[i];reMan()}
+function mFoto(inp,k){comprimir(inp.files[0],u=>{aberto().manut.fotos[k]=u;reMan()})}
+const catNiv=v=>v<17?'abaixo':v<50?'min':v<83?'meio':'max';
+function txtNiv(v){return ({abaixo:'Abaixo do mínimo',min:'No mínimo',meio:'Meio (entre mínimo e máximo)',max:'No máximo'})[catNiv(v)]}
+function mNiv(k,v){const R=aberto().manut.r;R[k]=catNiv(v);R[k+'_v']=v;reMan()}
+function txtPct(v){const q=[[0,'Vazio'],[25,'¼'],[50,'½'],[75,'¾'],[100,'Cheio']].reduce((a,b)=>Math.abs(b[0]-v)<Math.abs(a[0]-v)?b:a);return (Math.abs(q[0]-v)<=2?q[1]:'perto de '+q[1])+' · '+v+'%'}
+function blocoManut(t){const M=t.manut;
+  if(!M){const v=tipoVerif(t);return `<div class="alerta"><b>Verificação do trator por fazer</b><br>${v.tipo==='completa'?'Completa, porque é '+v.motivo+': níveis, fugas, limpeza, lubrificação e segurança.':'Diária: níveis, fugas e limpeza.'}<button class="btn a" onclick="comecarManut()">Começar manutenção</button></div>`}
+  if(!M.fim)return `<div class="aviso-a"><b>Manutenção em curso</b> desde ${hh(M.ini)}<button class="btn a" onclick="V={ecra:'manut'};telApp()">Continuar a verificação</button></div>`;
+  const c=contrariedades(t).length;return `<div class="ok-v">✓ Verificação do trator feita · ${hh(M.ini)}–${hh(M.fim)}${c?` · <b>${c} problema(s) enviado(s) à técnica</b>`:''}</div>`}
+function fotoHtml(M,k){const f=M.fotos[k];return f?`<div class="ck-foto"><img src="${f}" onclick="verFoto(this.src)"><label class="mini">Trocar fotografia<input type="file" accept="image/*" capture="environment" hidden onchange="mFoto(this,'${k}')"></label></div>`
+  :`<label class="foto-obr">📷 Tirar fotografia (obrigatória)<input type="file" accept="image/*" capture="environment" hidden onchange="mFoto(this,'${k}')"></label>`}
+function itemHtml(M,it){const r=M.r[it.k];let h=`<div class="ck"><div class="ck-n">${it.n}</div>`;
+  if(it.pct)h+=`<div class="gauge ${r==null?'vazio':''}"><input type="range" min="0" max="100" step="5" value="${r??50}" oninput="this.parentNode.classList.remove('vazio');this.parentNode.querySelector('.val').textContent=txtPct(+this.value)" onchange="mSet('${it.k}',+this.value)">
+    <div class="marcas"><span>Vazio</span><span>¼</span><span>½</span><span>¾</span><span>Cheio</span></div>
+    <div class="val">${r==null?'Arraste até onde o ponteiro do painel está':txtPct(r)}</div></div>`;
+  else if(it.vareta){const v=M.r[it.k+'_v'];h+=`<div class="gauge oleo ${r==null?'vazio':''}"><input type="range" min="0" max="99" step="3" value="${v??50}" oninput="this.parentNode.classList.remove('vazio');this.parentNode.querySelector('.val').textContent=txtNiv(+this.value)" onchange="mNiv('${it.k}',+this.value)">
+    <div class="marcas"><span>Abaixo</span><span>Mínimo</span><span>Meio</span><span>Máximo</span></div>
+    <div class="val">${r==null?'Arraste até onde o óleo está':txtNiv(v)}</div></div>`}
+  else h+='<div class="seg">'+it.op.map(([v,n])=>`<button class="${r===v?(it.mau.includes(v)?'on mau':'on'):''}" onclick="mSet('${it.k}','${v}')">${n}</button>`).join('')+'</div>';
+  if(it.mau&&it.mau.includes(r))h+=fotoHtml(M,it.k)+`<input class="campo-t" placeholder="O que viu? (opcional)" value="${esc(M.r['obs_'+it.k]||'')}" onchange="mSet('obs_${it.k}',this.value)">`;
+  return h+'</div>'}
+function lubHtml(M){const L=M.lub;let h='';
+  if(M.tipo==='diaria'){h+=`<div class="ck"><div class="ck-n">Lubrificou a máquina hoje?</div><div class="seg">${[['nao','Não'],['sim','Sim']].map(([v,n])=>`<button class="${L.fez===v?'on':''}" onclick="mLub('fez','${v}')">${n}</button>`).join('')}</div></div>`;if(L.fez!=='sim')return h}
+  h+=`<div class="ck"><div class="ck-n">Que lubrificação fez?</div><div class="seg">${[['diaria','Diária'],['semanal','Semanal']].map(([v,n])=>`<button class="${L.tipo===v?'on':''}" onclick="mLub('tipo','${v}')">${n}</button>`).join('')}</div>
+  <div class="ck-n" style="margin-top:12px">Pontos que lubrificou</div>`+PLUB.map(([k,n])=>`<button class="vis ${L[k]?'on':''}" onclick="mLub('${k}',${!L[k]})"><span>${L[k]?'✓':''}</span>${n}</button>`).join('');
+  if(M.tipo==='completa'&&!PLUB.every(([k])=>L[k]))h+=`<label class="cmp">Porque não lubrificou os pontos que faltam?</label><input class="campo-t" value="${esc(L.motivo||'')}" onchange="mLub('motivo',this.value)">`;
+  return h+'</div>'}
+const pedServ=t=>((SV[t.servicoId]||{}).preparacao)||[];
+function faltasManut(t){const M=t.manut,f=[];
+  CK.forEach(s=>{if(s.so&&s.so!==M.tipo)return;
+    if(s.lub){const L=M.lub;if(M.tipo==='diaria'&&!L.fez){f.push('lubrificação (sim ou não)');return}if(M.tipo==='diaria'&&L.fez==='nao')return;
+      if(!L.tipo)f.push('tipo de lubrificação');
+      if(!PLUB.some(([k])=>L[k]))f.push('pontos lubrificados');
+      else if(M.tipo==='completa'&&!PLUB.every(([k])=>L[k])&&!(L.motivo||'').trim())f.push('porque não lubrificou tudo');return}
+    s.itens.forEach(it=>{const r=M.r[it.k];if(r==null||r==='')f.push(it.n.toLowerCase());else if(it.mau&&it.mau.includes(r)&&!M.fotos[it.k])f.push('fotografia: '+it.n.toLowerCase())})});
+  const sp=pedServ(t);if(sp.length&&!sp.every((x,i)=>M.serv[i]))f.push('pedidos deste serviço');
+  return f}
+function contrariedades(t){const M=t.manut,l=[];if(!M)return l;
+  CK.forEach(s=>{if(s.lub||(s.so&&s.so!==M.tipo))return;s.itens.forEach(it=>{const r=M.r[it.k];if(it.mau&&it.mau.includes(r))l.push({k:it.k,n:it.n,v:it.op.find(o=>o[0]===r)[1],foto:M.fotos[it.k],obs:M.r['obs_'+it.k]})})});
+  if(M.tipo==='completa'&&M.lub.tipo&&!PLUB.every(([k])=>M.lub[k]))l.push({k:'lub',n:'Lubrificação incompleta',v:'faltou: '+PLUB.filter(([k])=>!M.lub[k]).map(x=>x[1].toLowerCase()).join(', '),obs:M.lub.motivo});
+  return l}
+function ecraManut(){const t=aberto();if(!t||!t.manut)return '';const M=t.manut,m=MQ(t.maquinaId),f=faltasManut(t);
+  let h=`<div class="cart"><h3>Verificação do trator</h3><div class="mudo">${m.codigo} · ${m.modelo}<br>${M.tipo==='completa'?'Verificação completa ('+M.motivo+')':'Verificação diária'} · começou às ${hh(M.ini)}</div>
+  <p class="mudo" style="margin:6px 0 0">Veja mesmo cada ponto. O que estiver mal tem de levar fotografia, que segue para a técnica.</p></div>`;
+  CK.forEach(s=>{if(s.so&&s.so!==M.tipo)return;h+=`<div class="ck-sec">${s.sec}</div>`+(s.lub?lubHtml(M):s.itens.map(it=>itemHtml(M,it)).join(''))});
+  const sp=pedServ(t);if(sp.length)h+=`<div class="ck-sec">Pedidos deste serviço (${(SV[t.servicoId]||{}).nome||''})</div>`+sp.map((x,i)=>`<button class="vis ${M.serv[i]?'on':''}" onclick="mServ(${i})"><span>${M.serv[i]?'✓':''}</span>${esc(x)}</button>`).join('');
+  h+=`<label class="cmp">Observações (opcional)</label><textarea class="campo-t" rows="2" onchange="aberto().manut.obs=this.value;reMan()">${esc(M.obs||'')}</textarea>`;
+  if(f.length)h+=`<div class="aviso-a">Falta: ${f.join(' · ')}</div>`;
+  return h+`<button class="btn p" ${f.length?'disabled':''} onclick="acabarManut()">Acabar manutenção · ${agora().slice(11,16)}</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar (fica em curso)</button>`}
+function acabarManut(){if(!gpsOk())return telApp();const t=aberto();if(faltasManut(t).length)return reMan();
+  t.manut.fim=agora();t.manut.tecnica=contrariedades(t).length?'por ver':null;marcar(t,'manut_fim');V={ecra:'inicio'};gravar()}
+
+function ecraSaida(){const t=aberto();const m=t.maquinaId&&MQ(t.maquinaId);
+  return `<div class="cart"><h3>Picar saída · ${agora().slice(11,16)}</h3><div class="mudo">${obraTxt(OB(t.obraId)).tit} · entrada ${hh(t.entrada)}</div>
+  ${m?`<label class="cmp">Horas do contador do ${m.codigo} agora</label><input class="num" id="contS" inputmode="decimal" placeholder="Entrada: ${t.contadorEntrada}" oninput="document.getElementById('btSai').disabled=!this.value">`:''}
+  <button class="btn v" id="btSai" ${m?'disabled':''} onclick="sair()">Confirmar SAÍDA</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function sair(){if(!gpsOk())return telApp();const t=aberto(),c=document.getElementById('contS');t.saida=agora();equipaAberta().forEach(x=>{});E.turnos.filter(x=>x.chefeTurno===t.id&&!x.saida).forEach(x=>{x.saida=t.saida;marcar(x,'saida')});if(c)t.contadorSaida=parseFloat(c.value.replace(',','.'));marcar(t,'saida');V={ecra:'guia',turno:t.id};gravar()}
+
+function ecraGuia(){const t=E.turnos.find(x=>x.id===V.turno);
+  return `<div class="cart"><h3>Guia de serviço do dia</h3><p class="mudo">Se a guia é da equipa toda, cada um carrega a mesma folha, com o mesmo número. O cliente assina uma vez só.</p>
+  <label class="btn s" style="text-align:center">📷 Tirar fotografia da guia<input type="file" accept="image/*" capture="environment" style="display:none" onchange="comprimir(this.files[0],u=>{V.foto=u;telApp()})"></label>
+  ${V.foto?`<img class="foto" src="${V.foto}">`:''}
+  <label class="cmp">N.º da guia (o que está impresso na folha)</label>
+  <input class="num" id="gNum" inputmode="numeric" placeholder="Ex.: 0457" value="${esc(V.gNum||'')}" oninput="V.gNum=this.value;infoGuia('${t.id}')">
+  <div id="gInfo"></div>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Agora não (fica em falta)</button></div>`}
+function infoGuia(id){const el=document.getElementById('gInfo');if(!el)return;const t=E.turnos.find(x=>x.id===id),o=OB(t.obraId),cl=CLIENTES[H(o.herdadeId).clienteId];
+  const num=(V.gNum||'').trim(),g=num&&E.guias[num],mesma=g&&g.obraId===t.obraId&&g.data===t.data;
+  const sug=[...new Set(E.turnos.filter(x=>x.id!==t.id&&x.obraId===t.obraId&&x.data===t.data&&x.guia.num).map(x=>x.guia.num))];
+  let h='';
+  if(!num&&sug.length)h+=`<div class="aviso-a">Os colegas desta obra já carregaram hoje a guia ${sug.map(n=>`<button class="mini" onclick="V.gNum='${n}';document.getElementById('gNum').value='${n}';infoGuia('${id}')">n.º ${n}</button>`).join(' ')}. Se é a mesma folha, carregue no número.</div>`;
+  if(g&&!mesma)h+=`<div class="alerta"><b>Este número não bate certo</b><br>A guia n.º ${esc(num)} já está registada noutra obra ou noutro dia (${obraTxt(OB(g.obraId)).tit}, ${dd(g.data+'T')}). Confirme o número da folha.</div>`;
+  else if(mesma)h+=`<div class="ok-v">✓ Guia n.º ${esc(num)} já carregada por ${g.cargas.map(c=>OP(c.operadorId).nome).join(', ')}. Fica junta à deles: o cliente assina só uma vez.</div>`;
+  else if(num)h+=`<label class="cmp">Vai para assinar a</label><div class="linha"><span>${cl.resp} (${cl.nome})</span><b>WhatsApp</b></div>`;
+  const pode=V.foto&&num&&(!g||mesma);
+  h+=`<button class="btn p" ${pode?'':'disabled'} onclick="enviarGuia('${id}')">${mesma?'Carregar a mesma guia':'Enviar ao cliente para assinar'}</button>`;
+  el.innerHTML=h}
+function enviarGuia(id){const t=E.turnos.find(x=>x.id===id),num=(V.gNum||'').trim();let g=E.guias[num];
+  if(!g)g=E.guias[num]={num,obraId:t.obraId,data:t.data,clienteId:t.clienteId,estado:'enviada',enviadaEm:agora(),foto:V.foto,cargas:[]};
+  g.cargas.push({turnoId:t.id,operadorId:t.operadorId,foto:V.foto,hora:agora()});
+  t.guia={estado:g.estado,num,foto:V.foto,carregadaEm:agora()};marcar(t,'guia_carregada');V={ecra:'inicio'};gravar()}
+function assinarGuia(num){const g=E.guias[num];g.estado='assinada';g.assinadaEm=agora();E.turnos.filter(t=>t.guia.num===num).forEach(t=>t.guia.estado='assinada');gravar()}
+
+// ---------- escritório ----------
+let FM='';
+function escritorio(){
+  const vis=E.turnos.filter(t=>t.sync&&(!FM||(t.marca||'agro')===FM)).sort((a,b)=>(b.entrada||'').localeCompare(a.entrada||''));
+  const pend=E.turnos.filter(t=>!t.sync).length;
+  document.getElementById('escSync').textContent=pend?`· ${pend} registo(s) ainda no telemóvel, por chegar`:'· tudo recebido';
+  const emServ=vis.filter(t=>!t.saida).length,falta=vis.filter(t=>t.saida&&!t.guia.ref&&t.guia.estado==='falta').length,
+    porAss=Object.values(E.guias).filter(g=>g.estado==='enviada').length+vis.filter(t=>!t.guia.ref&&!t.guia.num&&t.guia.estado==='enviada').length,dif=vis.filter(t=>difs(t).some(x=>x>0.2)).length;
+  let h=`<div class="filtros">${[['','Todas'],['agro','Agro'],['crew','Crew'],['industria','Indústria']].map(([k,n])=>`<button class="${FM===k?'on':''}" onclick="FM='${k}';escritorio()">${n}</button>`).join('')}</div><div class="kpis"><div class="kpi"><b>${emServ}</b><span>em serviço agora</span></div><div class="kpi ${falta?'mau':''}"><b>${falta}</b><span>guias em falta</span></div>
+   <div class="kpi"><b>${porAss}</b><span>à espera da assinatura do cliente</span></div><div class="kpi ${dif?'mau':''}"><b>${dif}</b><span>horas do trator não batem com o JDLink</span></div></div>`;
+  const provs=D.operadores.filter(o=>o.provisorio);
+  if(provs.length)h+=`<h4>Trabalhadores novos por cadastrar</h4>`+provs.map(p=>{const ts=E.turnos.filter(t=>t.operadorId===p.id&&t.sync),d=p.dados;
+    return `<div class="alerta"><b>Não está cadastrado</b> · ${esc(p.nomeCompleto)} · ${p.nif?'NIF '+p.nif:'<b>sem NIF</b>'} · registou-se no telemóvel a ${dd(p.registadoEm)} às ${hh(p.registadoEm)} · ${ts.length?'já picou '+ts.length+' vez(es), última obra: '+obraTxt(OB(ts[ts.length-1].obraId)).tit:'ainda não picou'}.
+     <br>Tem de ser cadastrado no RH com a documentação: documento de identificação (cartão, título de residência ou passaporte), NISS, contrato, exame médico de admissão e entrega do EPI.
+     <details><summary>Ver os dados que ele escreveu</summary><div class="dados">${E.rostos[p.id]?`<img class="thumb" src="${E.rostos[p.id]}" onclick="verFoto(this.src)" title="Rosto"> `:''}${p.fotoDoc?`<img class="thumb" src="${p.fotoDoc}" onclick="verFoto(this.src)" title="Documento">`:''}<br>Nascimento: ${esc(d.nasc)||'—'} · ${esc(d.nac)||'—'}<br>NISS: ${esc(d.niss)||'—'} · IBAN: ${esc(d.iban)||'—'}<br>Telemóvel: ${esc(d.tel)||'—'} · ${esc(d.email)||'sem email'}<br>Morada: ${esc(d.morada)||'—'}${d.cp||d.localidade?', '+esc(d.cp)+' '+esc(d.localidade):''}<br>Emergência: ${esc(d.emerg)||'—'}<br>Chefe / quem o chamou: ${esc(d.chefe)||'—'}</div></details>
+     <button class="mini" onclick="cadastrar('${p.id}')">Simular: cadastrado no RH</button></div>`}).join('');
+  if(!vis.length)h+='<p class="vazio">Ainda não há picagens.</p>';
+  else h+=`<table><thead><tr><th>Dia</th><th>Marca</th><th>Trabalhador</th><th>Obra</th><th>Entrada</th><th>Almoço</th><th>Saída</th><th>Horas</th><th>Local (GPS)</th><th>Trator: declarado / JDLink</th><th>Guia</th></tr></thead><tbody>`+
+   vis.map(t=>{const o=OB(t.obraId),ot=obraTxt(o),m=t.maquinaId&&MQ(t.maquinaId);
+    const g={falta:'<span class="est-g g-falta">Em falta</span>',enviada:'<span class="est-g g-env">À espera do cliente</span>',assinada:'<span class="est-g g-ass">Assinada ✓</span>'}[estadoGuia(t)]+(t.guia.ref?'<br><small class="mudo">na guia do chefe</small>':'')+(t.guia.num&&E.guias[t.guia.num]?`<br><small class="mudo">guia n.º ${esc(t.guia.num)}${E.guias[t.guia.num].cargas.length>1?' · partilhada por '+E.guias[t.guia.num].cargas.length:''}</small>`:'');
+    return `<tr><td>${dd(t.entrada)}${t.criadoOffline?'<br><small class="mudo">sem rede</small>':''}</td><td><span class="mchip m-${t.marca||'agro'}">${({agro:'Agro',crew:'Crew',industria:'Indústria',grupo:'Grupo'})[t.marca||'agro']}</span></td><td>${esc(OP(t.operadorId).nome)}${OP(t.operadorId).provisorio?' <span class="est-g g-falta">sem cadastro</span>':''}${t.via==='rosto'?'<br><small class="mudo">entrou pelo rosto</small>':''}${t.registadoPor?`<br><small class="mudo">picado por ${OP(t.registadoPor).nome}</small>`:''}</td><td><b>${ot.tit}</b><br><small class="mudo">${o.id} · ${ot.sub}</small></td>
+    <td>${hh(t.entrada)}</td><td>${t.almocoIni?hh(t.almocoIni)+'–'+hh(t.almocoFim):'—'}</td><td>${t.saida?hh(t.saida):'<span class="bate">em serviço</span>'}</td><td>${fh(horasTrab(t))}</td><td>${celLocal(t)}</td>
+    <td>${m?celTrator(t,m):'<span class="mudo">sem máquina</span>'}</td>
+    <td>${g}${t.guia.foto?`<br><img class="thumb" src="${t.guia.foto}" onclick="verFoto(this.src)">`:''}${!t.guia.ref&&estadoGuia(t)==='enviada'?`<br><button class="mini" onclick="${t.guia.num?`assinarGuia('${esc(t.guia.num)}')`:`assinar('${t.id}')`}">Simular: cliente assinou</button>`:''}</td></tr>`}).join('')+'</tbody></table>';
+  const gs=Object.values(E.guias).sort((a,b)=>b.enviadaEm.localeCompare(a.enviadaEm));
+  if(gs.length)h+=`<h4>Guias de serviço (uma folha serve a equipa toda)</h4>`+gs.map(g=>{
+    const naObra=E.turnos.filter(x=>x.sync&&x.obraId===g.obraId&&x.data===g.data&&!x.guia.ref);
+    const com=naObra.filter(x=>x.guia.num===g.num),sem=naObra.filter(x=>x.saida&&!x.guia.num),serv=naObra.filter(x=>!x.saida);
+    const viaChefe=E.turnos.filter(x=>x.guia.ref&&com.some(c=>c.id===x.guia.ref)).length;
+    const est={enviada:'<span class="est-g g-env">À espera do cliente</span>',assinada:'<span class="est-g g-ass">Assinada ✓</span>'}[g.estado];
+    return `<div class="guia-c"><img class="thumb" src="${g.foto}" onclick="verFoto(this.src)"><div style="flex:1"><b>Guia n.º ${esc(g.num)}</b> · ${dd(g.data+'T')} · ${obraTxt(OB(g.obraId)).tit} ${est}
+     <br><small>Carregada por ${com.map(x=>esc(OP(x.operadorId).nome)).join(', ')} <span class="bate">✓ mesmo número, mesma obra, mesmo dia</span>${viaChefe?` · mais ${viaChefe} na guia do chefe`:''}</small>
+     ${sem.length?`<br><small class="dif">Estiveram nesta obra e ainda não carregaram a guia: ${sem.map(x=>esc(OP(x.operadorId).nome)).join(', ')}</small>`:''}
+     ${serv.length?`<br><small class="mudo">Ainda em serviço: ${serv.map(x=>esc(OP(x.operadorId).nome)).join(', ')}</small>`:''}
+     ${g.estado==='enviada'?`<br><button class="mini" onclick="assinarGuia('${esc(g.num)}')">Simular: cliente assinou</button>`:''}</div></div>`}).join('');
+  const tec=vis.filter(t=>t.manut&&t.manut.fim&&contrariedades(t).length);
+  if(tec.length)h+=`<h4>Para a técnica (problemas encontrados na verificação)</h4>`+tec.map(t=>{const m=MQ(t.maquinaId);
+    return contrariedades(t).map(c=>`<div class="tec">${c.foto?`<img src="${c.foto}" onclick="verFoto(this.src)">`:''}<div style="flex:1"><b>${m.codigo} · ${c.n}: ${c.v}</b><br><small>${esc(OP(t.operadorId).nome)} · ${dd(t.manut.fim)} às ${hh(t.manut.fim)} · ${obraTxt(OB(t.obraId)).tit}</small>${c.obs?`<br><small>«${esc(c.obs)}»</small>`:''}
+      <br>${t.manut.tecnica==='tratado'?'<small class="bate">Tratado pela técnica ✓</small>':`<button class="mini" onclick="tecTratou('${t.id}')">Simular: técnica tratou</button>`}</div></div>`).join('')}).join('');
+  const fal=vis.filter(t=>t.saida&&!t.guia.ref&&t.guia.estado==='falta');
+  const longe=vis.filter(t=>t.eventos.some(e=>e.pos&&dist([e.pos.lat,e.pos.lon],H(t.herdadeId).centro)>=4));
+  const semVer=vis.filter(t=>t.maquinaId&&!(t.manut&&t.manut.fim));
+  h+=`<h4>Alertas</h4>`+semVer.map(t=>`<div class="alerta"><b>Trator sem verificação</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${MQ(t.maquinaId).codigo}${t.manut?' (em curso)':''}</div>`).join('')+longe.map(t=>`<div class="alerta"><b>Picagem longe da obra</b> · ${esc(OP(t.operadorId).nome)} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. Ver a coluna «Local (GPS)».</div>`).join('')+(fal.length||longe.length||semVer.length?fal.map(t=>`<div class="alerta"><b>Guia em falta</b> · ${OP(t.operadorId).nome} · ${dd(t.entrada)} · ${obraTxt(OB(t.obraId)).tit}. O trabalhador recebe aviso no telemóvel até a pôr.</div>`).join(''):'<p class="vazio">Sem alertas.</p>');
+  h+=`<p class="nota">Como funciona a confirmação das horas do trator: o trabalhador escreve o que vê no contador; aqui o sistema vai buscar ao JDLink a leitura mais próxima da hora da picagem e compara; também compara o GPS do trator com o GPS do telemóvel do trabalhador. Diferença acima de 0,2 h fica a vermelho. Nesta minuta o JDLink é simulado com o botão.</p>`;
+  document.getElementById('esc').innerHTML=h}
+function celLocal(t){const h=H(t.herdadeId),ev=t.eventos.filter(e=>e.pos&&['entrada','saida','almoco_ini','almoco_fim'].includes(e.tipo));
+  if(!ev.length)return '<span class="mudo">sem registo</span>';
+  const nm={entrada:'Ent',saida:'Saí',almoco_ini:'Alm',almoco_fim:'Vol'};
+  return '<div class="loc">'+ev.map(e=>{const km=dist([e.pos.lat,e.pos.lon],h.centro),ok=km<4;
+    return `<span title="${e.pos.lat}, ${e.pos.lon} (±${e.pos.prec} m)">${nm[e.tipo]}: <span class="${ok?'bate':'dif'}">${ok?'✓ na obra':'✗ a '+km.toFixed(1).replace('.',',')+' km'}</span></span>`}).join('<br>')+(t.registadoPor?'<br><small class="mudo">GPS do telemóvel do chefe</small>':'')+'</div>'}
+function dTrat(t){const e=t.eventos.find(e=>e.tipo==='entrada'&&e.pos);if(!t.jdPos||!e)return '';const km=dist([e.pos.lat,e.pos.lon],[t.jdPos.lat,t.jdPos.lon]);
+  return `<br><small class="${km<1?'bate':'dif'}">GPS do trator ${km<1?'junto do trabalhador ✓':'a '+km.toFixed(1).replace('.',',')+' km do trabalhador ✗'}</small>`}
+function manutCel(t){const M=t.manut;if(!M)return `<br><small class="dif">Sem verificação do trator</small>`;
+  if(!M.fim)return `<br><small class="mudo">Verificação em curso desde ${hh(M.ini)}</small>`;
+  const min=Math.round((new Date(M.fim)-new Date(M.ini))/6e4),c=contrariedades(t).length;
+  const cmp=(n,d,j)=>j==null||d==null?'':`<br><small>${n}: ${d}% / JDLink ${j}% <span class="${Math.abs(d-j)>10?'dif':'bate'}">${Math.abs(d-j)>10?'≠ não bate':'✓'}</span></small>`;
+  return `<br><small>Verificação ${M.tipo==='completa'?'completa':'diária'} ${hh(M.ini)}–${hh(M.fim)} (<span class="${min>30?'dif':''}">${min} min</span>)</small>`+(c?`<br><small class="dif">${c} problema(s) → técnica</small>`:'<br><small class="bate">sem problemas ✓</small>')+cmp('Comb.',M.r.comb,t.jdComb)+cmp('AdBlue',M.r.adblue,t.jdAdblue)}
+function tecTratou(id){E.turnos.find(t=>t.id===id).manut.tecnica='tratado';gravar()}
+function difs(t){const r=[];if(t.jdEntrada!=null&&t.contadorEntrada!=null)r.push(Math.abs(t.contadorEntrada-t.jdEntrada));if(t.jdSaida!=null&&t.contadorSaida!=null)r.push(Math.abs(t.contadorSaida-t.jdSaida));return r}
+function celTrator(t,m){const f=(dec,jd)=>dec==null?'—':jd==null?`${dec}`:`${dec} / ${jd} <span class="${Math.abs(dec-jd)>0.2?'dif':'bate'}">${Math.abs(dec-jd)>0.2?'≠':'✓'}</span>`;
+  return `<b>${m.codigo}</b><br><small>Ent: ${f(t.contadorEntrada,t.jdEntrada)}<br>Saí: ${f(t.contadorSaida,t.jdSaida)}</small>${dTrat(t)}${manutCel(t)}${(t.contadorEntrada!=null&&t.jdEntrada==null)||(t.contadorSaida!=null&&t.jdSaida==null)||(t.manut&&t.manut.fim&&t.jdComb==null)?`<br><button class="mini" onclick="confJD('${t.id}')">Confirmar com JDLink</button>`:''}`}
+function confJD(id){const t=E.turnos.find(x=>x.id===id);const r=v=>Math.round((v+(Math.random()<.5?0:(Math.random()-.5)))*10)/10;
+  if(t.manut&&t.manut.fim&&t.jdComb==null){const q=v=>v==null?null:Math.max(0,Math.min(100,Math.round(v+(Math.random()<.7?(Math.random()-.5)*6:(Math.random()<.5?-1:1)*(15+Math.random()*15)))));t.jdComb=q(t.manut.r.comb);t.jdAdblue=q(t.manut.r.adblue)}
+  if(!t.jdPos){const c=H(t.herdadeId).centro;t.jdPos={lat:c[0]+(Math.random()-.5)*.003,lon:c[1]+(Math.random()-.5)*.003}}if(t.contadorEntrada!=null&&t.jdEntrada==null)t.jdEntrada=r(t.contadorEntrada);if(t.contadorSaida!=null&&t.jdSaida==null)t.jdSaida=r(t.contadorSaida);gravar()}
+function assinar(id){const t=E.turnos.find(x=>x.id===id);t.guia.estado='assinada';t.guia.assinadaEm=agora();gravar()}
+
+function desenhar(){desenharSimGps();telApp();escritorio();const b=document.getElementById('btRede');b.className='rede '+(E.rede?'on':'off');b.textContent=E.rede?'● Com rede':'○ Sem rede'}
+setInterval(()=>{document.getElementById('relogio').textContent=agora().slice(11,16)},1000);
+document.getElementById('relogio').textContent=agora().slice(11,16);
+if(APP){E.rede=navigator.onLine;addEventListener('online',()=>{E.rede=true;sincronizar();gravar()});addEventListener('offline',()=>{E.rede=false;gravar()});
+  localTeste();
+  if(navigator.geolocation)navigator.geolocation.watchPosition(p=>{const novo=!FIX;FIX={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy)};GPSERR=null;localTeste();if(novo&&!V.cam)telApp()},
+    e=>{GPSERR=e.code;if(!V.cam)telApp()},{enableHighAccuracy:true,maximumAge:30000,timeout:30000});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+desenhar();
+</script>
+</body>
+</html>
