@@ -291,6 +291,8 @@ select.campo-t{appearance:auto}
 .opc.pess{display:flex;align-items:center;gap:12px}.opc.pess .av{width:40px;height:40px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 17px var(--f);flex:none}
 .tot-l{display:flex;justify-content:space-between;align-items:center;margin:14px 4px 0;font-weight:600}.tot-l b{font:700 26px var(--ft)}
 label.btn{display:block}
+.pdf{width:48px;height:48px;border-radius:8px;background:#c0392b;color:#fff;display:inline-flex;align-items:center;justify-content:center;font:700 13px var(--f);flex:none;letter-spacing:.05em}
+.talao .pdf{width:120px;height:150px;font-size:26px;border-radius:12px}.resumo .pdf{width:90px;height:110px;font-size:20px}.pdf.thumb{width:44px;height:44px}
 .pedc{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pedc summary{list-style:none;cursor:pointer}.pedc summary::-webkit-details-marker{display:none}
 .pedc summary b{display:block;margin-top:5px;font-size:15px}.pedc summary small{display:block;color:var(--mudo);font-size:13px;margin-top:2px}.pedc summary small b{display:inline;margin:0;font-size:13px;color:var(--txt)}
@@ -323,7 +325,7 @@ label.btn{display:block}
     </div>
   </section>
 </main>
-<footer>Versão 0.8 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.9 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -465,7 +467,7 @@ function login(){const n=norm(document.getElementById('lNome').value),c=document
   E.opId=o.id;E.via='codigo';V={ecra:'inicio'};gravar()}
 function acimaAut(x){if(!x.dest||x.dest.tipo!=='aut')return false;const p=E.pedidos.find(p=>p.id===x.dest.ref);return p&&saldoCod(p)<0}
 function cartaoDesp(x,modo){const [et,cl]=EST[x.estado];
-  return `<div class="desp">${x.foto?`<img src="${x.foto}" onclick="verFoto(this.src)">`:`<span style="width:48px;height:48px;border-radius:8px;background:#eef0ee;display:flex;align-items:center;justify-content:center;color:#8a97ab;flex:none">${navIc('lista')}</span>`}
+  return `<div class="desp">${x.foto?`${mini(x.foto,1)}`:`<span style="width:48px;height:48px;border-radius:8px;background:#eef0ee;display:flex;align-items:center;justify-content:center;color:#8a97ab;flex:none">${navIc('lista')}</span>`}
     <div class="m"><b>${esc(x.tipo==='geral'?x.cat:'Compra')}${x.forn?' · '+esc(x.forn):''}</b><small>${dd(x.data)} · ${x.lote?'<b>'+x.lote+'</b> · ':''}${esc(destTxt(x))}</small>${x.maq?`<small>Máquina/viatura: ${esc(x.maq)}</small>`:''}<small>${esc(x.desc)}</small>
     <small>${PAG[x.pag]}${x.emp?' · '+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim()):''}${modo==='esc'?' · '+esc(nomeOp(x.opId)):''}</small>${acimaAut(x)?`<small class="dif">Acima do autorizado</small>`:''}</div>
     <div class="v">${eur(x.valor)}<br><span class="vb ${cl}">${et}</span></div></div>`}
@@ -516,7 +518,7 @@ function porNumero(inp){const v=norm(inp.value).replace(/\s/g,'').toUpperCase(),
   const l=numeros(),x=l.find(o=>o.id===v)||(/^\d+$/.test(v)?l.filter(o=>o.id.replace(/\D/g,'').replace(/^0+/,'')===v.replace(/^0+/,'')):[]).find(()=>1);
   if(x){n.dt=x.dt;n.ref=x.id;m.innerHTML='';ir(1)}else{const ped=E.pedidos.find(p=>p.id===v&&p.opId===E.opId);m.textContent=ped&&ped.estado==='pedido'?'Este código ainda não foi autorizado.':ped?'Este código já não tem saldo ou foi recusado.':'Número não encontrado.'}}
 const tile=(k,v,t,ic,on)=>`<button class="tile ${on?'on':''}" onclick="esc_('${k}','${v}')">${SV_(ICN[ic||v])}<span>${t}</span></button>`;
-function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(n.tipo==='compra'&&!String(n.desc).trim())F.push('o que comprou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return n.tipo!=='compra'?'Indique a obra, a Técnica ou quem lhe deu a ordem.':'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia do talão.';return ''}
+function faltaPasso(n,s){if(s==='valor'){const F=[];if(!(parseFloat(String(n.valor).replace(',','.'))>0))F.push('o valor');if(!String(n.forn).trim())F.push('o fornecedor');if(n.tipo==='compra'&&!String(n.desc).trim())F.push('o que comprou');if(!n.emp)F.push('a empresa');if(F.length)return 'Falta: '+F.join(', ')+'.'}if(s==='dest'&&!n.ref)return n.tipo!=='compra'?'Indique a obra, a Técnica ou quem lhe deu a ordem.':'Indique a obra, a Técnica ou o código.';if(s==='foto')return n.foto?'':'Tire a fotografia ou escolha o PDF do talão.';return ''}
 function seguinte(){nLer();const n=nv(),s=passos(n)[n.p],f=faltaPasso(n,s);if(f){V.tentou=f;return telApp()}ir(1)}
 function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusCodigos();
   const obras=OBRAS.filter(o=>mk==='grupo'||o.marca===mk);
@@ -531,7 +533,8 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
     if(n.dt==='aut')h+=cods.map(p=>op(p.id,p.motivo,p.id+' · '+nomeOp(p.por)+' autorizou '+eur(p.valorAut)+' · resta '+eur(saldoCod(p)))).join('')+`<button class="btn ${cods.length?'s':'p'}" onclick="nLer();V.ecra='pedir';telApp()">Pedir código à chefia</button>`}
   if(s==='cat')h+=`<h2 class="perg">Que despesa?</h2><div class="tiles">${CATS2.map(([v,t])=>tile('cat',v,t,v,n.cat===v)).join('')}</div>`;
   if(s==='foto'){h+=`<h2 class="perg">Fotografia do talão</h2>
-    <label class="talao grande-t ${n.foto?'feito':''}">${n.foto?`<img src="${n.foto}"><small>Tocar para repetir</small>`:`${SV_(ICN.foto)}<b>Tirar fotografia</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{const n=nv();n.foto=u;V.tentou=false;lerTalao(u);n.p=passos(n).indexOf('valor');telApp()},1200)"></label>`;pe='seg'}
+    <label class="talao grande-t ${n.foto?'feito':''}">${n.foto?`${mini(n.foto)}<small>Tocar para trocar</small>`:`${SV_(ICN.foto)}<b>Tirar fotografia</b>`}<input type="file" accept="image/*" capture="environment" hidden onchange="ficheiro(this.files[0],talaoEscolhido)"></label>
+    <label class="btn s g" style="text-align:center">Escolher PDF ou fotografia<input type="file" accept="application/pdf,image/*" hidden onchange="ficheiro(this.files[0],talaoEscolhido)"></label><p class="erro" id="fErr" style="text-align:center"></p>`;pe='seg'}
   if(s==='valor'){const L=n.lido||{},f=k=>String(n[k]??'').trim()?'':' falta',lb=(k,t)=>`<label class="cmp2">${t}${L[k]?' <span class="lido">lido</span>':''}</label>`,emps=empresasDe(E.opId);
     h+=`<h2 class="perg">Quanto foi?</h2>${estadoLeitura(n)}
     <div class="valor-g"><input id="n_valor" inputmode="decimal" placeholder="0,00" value="${esc(n.valor)}"><span>€</span></div>
@@ -541,7 +544,7 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
     ${emps.length>1?`<label class="cmp2">Fatura em nome de</label><div class="seg" style="margin-bottom:10px">${emps.map(id=>`<button class="${n.emp===id?'on':''}" onclick="nLer();nv().emp='${id}';rer()">${esc(EMP(id).nome.split(/[,-]/)[0].trim())}</button>`).join('')}</div>`:''}`;pe='seg'}
   if(s==='pag')h+=`<h2 class="perg">Como pagou?</h2><div class="tiles um">${PAG2.map(([v,t])=>tile('pag',v,t+(v==='revolut'?`<small>Saldo ${eur(saldoRevolut(E.opId))}</small>`:v==='proprio'?'<small>A empresa devolve-lhe</small>':'<small>Fica em dívida ao fornecedor</small>'),v,n.pag===v)).join('')}</div>`;
   if(s==='lote'){n.itens=n.itens||[];const I=n.itens,ed=n.ed!=null?I[n.ed]:null;
-    if(ed){const L=ed.lido||{};h+=`<h2 class="perg">Talão ${n.ed+1}</h2><div class="resumo" style="align-items:center"><img src="${ed.foto}" onclick="verFoto(this.src)"><div>${estadoLeitura(ed)}</div></div>
+    if(ed){const L=ed.lido||{};h+=`<h2 class="perg">Talão ${n.ed+1}</h2><div class="resumo" style="align-items:center">${mini(ed.foto,1)}<div>${estadoLeitura(ed)}</div></div>
       <label class="cmp2">Que despesa</label><div class="seg" style="margin-bottom:10px">${CATS2.map(([v,t])=>`<button class="${ed.cat===v?'on':''}" onclick="lLer();lote().cat='${v}';rer()">${t}</button>`).join('')}</div>
       <div class="valor-g"><input id="l_valor" inputmode="decimal" placeholder="0,00" value="${esc(ed.valor)}"><span>€</span></div>
       <label class="cmp2">Fornecedor / loja${L.forn?' <span class="lido">lido</span>':''}</label><input class="campo" id="l_forn" value="${esc(ed.forn)}">
@@ -550,10 +553,11 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
       <button class="btn p g" onclick="guardarItem()">Guardar talão</button><button class="voltar" onclick="apagarItem()">Apagar este talão</button>`;return h}
     const tot=I.reduce((a,x)=>a+(parseFloat(String(x.valor).replace(',','.'))||0),0);
     h+=`<h2 class="perg">Talões da viagem</h2><p class="mudo" style="text-align:center;margin:-8px 0 10px">${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}</p>`+
-      I.map((x,i)=>`<div class="desp" onclick="nv().ed=${i};V.tentou=false;telApp()" style="cursor:pointer"><img src="${x.foto}"><div class="m"><b>${esc(x.cat||'—')}${x.forn?' · '+esc(x.forn):''}</b><small>${(PAG2.find(p=>p[0]===x.pag)||[,''])[1]}</small></div><div class="v">${eur(parseFloat(String(x.valor).replace(',','.')))}</div></div>`).join('')+
-      `<label class="btn s g" style="text-align:center;border:2px dashed var(--marca);color:var(--marca)">+ Juntar talão<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],novoItem,1200)"></label>
+      I.map((x,i)=>`<div class="desp" onclick="nv().ed=${i};V.tentou=false;telApp()" style="cursor:pointer">${mini(x.foto)}<div class="m"><b>${esc(x.cat||'—')}${x.forn?' · '+esc(x.forn):''}</b><small>${(PAG2.find(p=>p[0]===x.pag)||[,''])[1]}</small></div><div class="v">${eur(parseFloat(String(x.valor).replace(',','.')))}</div></div>`).join('')+
+      `<label class="btn s g" style="text-align:center;border:2px dashed var(--marca);color:var(--marca)">+ Fotografar talão<input type="file" accept="image/*" capture="environment" hidden onchange="ficheiro(this.files[0],novoItem)"></label>
+      <label class="btn s" style="text-align:center">Juntar PDF ou fotografia<input type="file" accept="application/pdf,image/*" hidden onchange="ficheiro(this.files[0],novoItem)"></label><p class="erro" id="fErr" style="text-align:center"></p>
       ${I.length?`<div class="tot-l"><span>${I.length} talão(ões)</span><b>${eur(tot)}</b></div><button class="btn p g" onclick="enviarLote()">Enviar tudo</button>`:'<p class="mudo" style="text-align:center">Tire a fotografia de cada talão. Pode juntar quantos quiser.</p>'}`;return h+voltar}
-  if(s==='fim'){h+=`<h2 class="perg">Confirme e envie</h2><div class="resumo">${n.foto?`<img src="${n.foto}" onclick="verFoto(this.src)">`:''}
+  if(s==='fim'){h+=`<h2 class="perg">Confirme e envie</h2><div class="resumo">${n.foto?`${mini(n.foto,1)}`:''}
       <div><b class="vv">${eur(parseFloat(String(n.valor).replace(',','.')))}</b><span>${esc(n.desc)}</span>
       <small>${n.tipo==='geral'?esc(n.cat)+' · ':''}${esc(destTxt({dest:{tipo:n.dt,ref:n.ref}}))}${n.maq?' · '+esc(n.maq):''}</small><small>${(PAG2.find(x=>x[0]===n.pag)||[,''])[1]}</small></div></div>${(n.leit||{}).estado==='feito'&&(n.leit.faltam||[]).length?`<div class="aviso-a">Ao talão falta: ${n.leit.faltam.join(', ')}.</div>`:''}`;pe='env';
     const pc=n.dt==='aut'&&E.pedidos.find(p=>p.id===n.ref),vv=parseFloat(String(n.valor).replace(',','.'));
@@ -639,6 +643,20 @@ function ecraConta(){const id=E.opId;
     <p class="mudo">Cartão = dinheiro carregado pela empresa e o que gastou com ele. A receber = o que pagou do seu bolso e a empresa ainda não lhe devolveu.</p>`}
 
 
+// ---------- ficheiros: fotografia (reduzida) ou PDF (tal como vem) ----------
+const ePdf=u=>typeof u==='string'&&u.startsWith('data:application/pdf');
+function ficheiro(f,cb){if(!f)return;if(f.type==='application/pdf'||/\.pdf$/i.test(f.name)){if(f.size>3e6){const e=document.getElementById('fErr');if(e)e.textContent='O PDF é grande demais (máximo 3 MB).';return}
+    const r=new FileReader();r.onload=()=>cb(String(r.result).replace(/^data:[^;]*;/,'data:application/pdf;'));r.readAsDataURL(f)}else comprimir(f,cb,1200)}
+function talaoEscolhido(u){const n=nv();n.foto=u;V.tentou=false;lerTalao(u);n.p=passos(n).indexOf('valor');telApp()}
+function mini(u,abre,cls){if(!u)return '';const a=abre?`onclick="event.stopPropagation();verDoc(this.dataset.u)" data-u="${u}" style="cursor:pointer"`:'';
+  return ePdf(u)?`<span class="pdf ${cls||''}" ${a}>PDF</span>`:`<img class="${cls||''}" src="${u}" ${a}>`}
+function verDoc(u){if(!ePdf(u))return verFoto(u);const b=atob(u.split(',')[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);window.open(URL.createObjectURL(new Blob([a],{type:'application/pdf'})),'_blank')}
+// texto de um PDF feito por programa de faturação (sem câmara nem leitura de imagem)
+let PJS=null;
+async function textoPdf(u){if(!PJS)PJS=import('https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.min.mjs').then(m=>{m.GlobalWorkerOptions.workerSrc='https://cdn.jsdelivr.net/npm/pdfjs-dist@4.10.38/build/pdf.worker.min.mjs';return m});
+  const pdf=await (await PJS).getDocument({data:Uint8Array.from(atob(u.split(',')[1]),c=>c.charCodeAt(0))}).promise;let t='';
+  for(let i=1;i<=Math.min(pdf.numPages,2);i++){const c=await (await pdf.getPage(i)).getTextContent();let y=null;c.items.forEach(it=>{const yy=Math.round(it.transform[5]);t+=(y!==null&&yy!==y?'\n':' ')+it.str;y=yy})}
+  return t}
 // ---------- leitura do talão: Claude (Supabase) e, se não houver, leitura simples no telemóvel ----------
 const FN_TALAO='https://dxhpsgyysphzaeatafit.supabase.co/functions/v1/despesas-ler-talao';
 function estadoLeitura(n){const r=n.leit||{};
@@ -646,9 +664,9 @@ function estadoLeitura(n){const r=n.leit||{};
   if(r.estado==='feito'){const fl=r.faltam||[];return fl.length?`<div class="aviso-a">Ao talão falta: ${fl.join(', ')}. Peça uma fatura completa da próxima vez.</div>`:`<div class="ok-v" style="text-align:center">Talão com todos os elementos ✓</div>`}
   if(r.estado==='falhou')return `<div class="aviso-a" style="text-align:center">Não consegui ler o talão. Escreva o valor e o fornecedor.</div>`;return ''}
 const comTempo=(pr,ms)=>Promise.race([pr,new Promise((_,r)=>setTimeout(()=>r(new Error('tempo')),ms))]);
-async function lerDados(u){try{const r=await comTempo(fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:'image/jpeg'})}),15000);
+async function lerDados(u){try{const r=await comTempo(fetch(FN_TALAO,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({imagem:u,tipo:ePdf(u)?'application/pdf':'image/jpeg'})}),15000);
     const j=await r.json();if(j.ok)return {d:j.dados,via:'claude'}}catch(e){}
-  try{return {d:await comTempo(ocrTelemovel(u),25000),via:'telemovel'}}catch(e){return null}}
+  try{return {d:ePdf(u)?extrair(await comTempo(textoPdf(u),20000)):await comTempo(ocrTelemovel(u),25000),via:'telemovel'}}catch(e){return null}}
 async function lerTalao(u){const n=nv(),meu=n.leit={estado:'lendo'};const r=await lerDados(u);const d=r&&r.d;if(r)n.leitura=r.via;
   if(n.leit!==meu)return; // tirou outra fotografia entretanto
   const aqui=V.ecra==='nova'&&V.n===n;if(aqui)nLer(); // guardar primeiro o que ele já escreveu
@@ -661,7 +679,8 @@ function aplicarLeitura(n,d){const L=n.lido={};const pos=(k,v)=>{if(v!=null&&Str
 let TSP=null;
 function reduzir(u,max){return new Promise(ok=>{const im=new Image();im.onload=()=>{const k=Math.min(1,max/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;const g=c.getContext('2d');g.filter='grayscale(1) contrast(1.4)';g.drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.8))};im.src=u})}
 async function ocrTelemovel(u){if(!TSP)TSP=carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js');await TSP;
-  const r=await Tesseract.recognize(await reduzir(u,1000),'por');const t=r.data.text,T=t.replace(/\s+/g,' ');
+  const r=await Tesseract.recognize(await reduzir(u,1000),'por');return extrair(r.data.text)}
+function extrair(t){const T=t.replace(/\s+/g,' ');
   const num=x=>x?parseFloat(x.replace(/\s/g,'').replace(/\.(?=\d{3}\b)/g,'').replace(',','.')):null;
   const nifs=[...T.matchAll(/(?:NIF|N\.?I\.?F|Contribuinte|NIPC)[^\d]{0,12}(?:PT)?\s?(\d{9})/gi)].map(m=>m[1]);
   const tot=[...T.matchAll(/TOTAL[^\d]{0,15}(\d{1,5}[.,]\d{2})/gi)].map(m=>num(m[1]));
@@ -685,7 +704,7 @@ function escritorio(){const el=document.getElementById('esc');if(!el)return;
   h+=`<div class="esc-tabs">${t('validar','Por validar')}${t('todas','Todas')}${t('codigos','Códigos provisórios')}${t('revolut','Revolut'+(sd.length?' ⚠':''))}${t('contas','Conta corrente')}${t('pessoas','Pessoas e empresas')}</div>`;
   if(VE.tab==='validar'||VE.tab==='todas'){const l=(VE.tab==='validar'?por:[...E.despesas]).sort((a,b)=>b.criada.localeCompare(a.criada));
     h+=l.length?`<table><tr><th></th><th>Despesa</th><th>Destino</th><th>Pagamento</th><th style="text-align:right">Valor</th><th>Estado</th><th></th></tr>`+l.map(x=>{const [et,cl]=EST[x.estado];
-      return `<tr><td>${x.foto?`<img class="thumb" src="${x.foto}" onclick="verFoto(this.src)">`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${x.emp?'<b>'+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim())+'</b> · ':''}${esc(x.forn)}${x.doc?' · '+esc(x.doc):''}${x.faltam&&x.faltam.length?' · <b class="dif">talão sem '+esc(x.faltam.join(', '))+'</b>':''}${x.nif?' · NIF '+esc(x.nif):''} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
+      return `<tr><td>${x.foto?`${mini(x.foto,1,"thumb")}`:'<small class="dif">sem foto</small>'}</td><td><b>${x.id}</b> · ${dd(x.data)}<br>${esc(nomeOp(x.opId))} · ${esc(x.tipo==='geral'?x.cat:'Compra')}<br><small class="mudo">${x.emp?'<b>'+esc(EMP(x.emp).nome.split(/[,-]/)[0].trim())+'</b> · ':''}${esc(x.forn)}${x.doc?' · '+esc(x.doc):''}${x.faltam&&x.faltam.length?' · <b class="dif">talão sem '+esc(x.faltam.join(', '))+'</b>':''}${x.nif?' · NIF '+esc(x.nif):''} · ${esc(x.desc)}${x.maq?' · '+esc(x.maq):''}${x.com?' · com '+esc(x.com):''}</small></td>
         <td><small>${esc(destTxt(x))}</small>${acimaAut(x)?'<br><small class="dif">Acima do autorizado</small>':''}</td><td><small>${PAG[x.pag]}</small></td><td style="text-align:right"><b>${eur(x.valor)}</b></td><td><span class="vb ${cl}">${et}</span></td>
         <td>${x.estado==='enviada'&&x.ordem&&x.ordem.estado==='pedida'?`<small class="mudo">À espera de ${esc(nomeOp(x.dest.ref))}</small>`:x.estado==='enviada'?`<button class="mini" onclick="decidir('${x.id}','aprovada')">Validar</button> <button class="mini" onclick="decidir('${x.id}','recusada')">Recusar</button>`:''}${x.estado==='aprovada'&&x.pag==='proprio'?`<button class="mini" onclick="reembolsar('${x.id}')">Reembolsado</button>`:''}</td></tr>`}).join('')+'</table>':'<p class="vazio">Nada por validar.</p>'}
   if(VE.tab==='codigos'){const l=[...E.pedidos].sort((a,b)=>b.criado.localeCompare(a.criado));
