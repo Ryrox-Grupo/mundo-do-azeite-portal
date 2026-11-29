@@ -207,7 +207,12 @@ const TIPOS=[
  {id:'deposito',nome:'Depósito',sub:'para levar a uma obra',contador:true,comb:'agricola'},
  {id:'posto',nome:'Posto da empresa',sub:'descarga do fornecedor',comb:'agricola'},
 ];
-const COMB={agricola:{nome:'Gasóleo agrícola',sub:'verde',cor:'#2e7d32'},rodoviario:{nome:'Gasóleo rodoviário',sub:'camiões e ligeiros',cor:'#37474f'},gasolina:{nome:'Gasolina',sub:'95 / 98',cor:'#c62828'},adblue:{nome:'AdBlue',sub:'',cor:'#1565c0'}};
+const COMB={agricola:{nome:'Gasóleo agrícola',sub:'verde',cor:'#2e7d32'},rodoviario:{nome:'Gasóleo rodoviário',sub:'camiões e ligeiros',cor:'#37474f'},gasolina:{nome:'Gasolina',sub:'95 / 98',cor:'#c62828'},gpl:{nome:'GPL',sub:'automóveis a gás',cor:'#6a1b9a'},adblue:{nome:'AdBlue',sub:'',cor:'#1565c0'}};
+// que combustível cada um pode levar: 'sim', 'motivo' (só com motivo escrito, vai a autorização) ou não aparece
+const PODE={trator:{agricola:'sim',adblue:'sim',rodoviario:'motivo'},maquina:{agricola:'sim',adblue:'sim',rodoviario:'motivo'},
+ deposito:{agricola:'sim',rodoviario:'sim',adblue:'sim'},camiao:{rodoviario:'sim',adblue:'sim'},ligeiro:{rodoviario:'sim',gasolina:'sim',gpl:'sim',adblue:'sim'},
+ posto:{agricola:'sim',rodoviario:'sim',gasolina:'sim',gpl:'sim',adblue:'sim'}};
+const precisaMotivo=a=>(PODE[a.tipo]||{})[a.comb]==='motivo';
 const PAG={dinheiro:{nome:'Dinheiro meu',sub:'fica a haver'},mbway:{nome:'MB Way',sub:'desconta-se'},revolut:{nome:'Cartão Revolut',sub:'da empresa'}};
 const tipo=id=>TIPOS.find(t=>t.id===id);
 const ORIG={nosso:{nome:'Nosso',sub:'posto ou depósito Ryrox'},cliente:{nome:'Do cliente',sub:'gasóleo do cliente'},bomba:{nome:'Bomba',sub:'posto público · fatura'}};
@@ -303,7 +308,7 @@ function ecraLogin(){const es=E.tema==='escuro';
 function novo(t){const op=OP(E.opId),tp=tipo(t);V={ecra:'qual',a:{tipo:t,comb:tp.comb,opId:E.opId}};
  // trator / máquina: o dele primeiro (o do Ponto, se houver)
  if(t==='trator'||t==='maquina'){const m=MAQ.find(x=>x.tipo===t&&x.habitual===E.opId);if(m)V.a.maqId=m.id}
- V.a.origem=tp.viatura?'bomba':'nosso';
+ V.a.origem=tp.viatura?'bomba':'nosso';if(!(PODE[t]||{})[V.a.comb]||PODE[t][V.a.comb]==='motivo')V.a.comb=Object.keys(PODE[t]).find(k=>PODE[t][k]==='sim');
  if(t==='posto'){const p=postoPerto();V.a.maqId=(p&&p.empresa)?p.id:'p-sede';V.ecra='dados'}
  desenhar()}
 function maqsDo(t){if(t==='posto')return postos().filter(p=>p.empresa).map(p=>({id:p.id,nome:p.nome}));return MAQ.filter(m=>m.tipo===t)}
@@ -315,8 +320,9 @@ function ecraQual(){const a=V.a,tp=tipo(a.tipo),q=norm(V.qm||'');
  <input class="pesq" placeholder="Matrícula, nome ou condutor…" value="${esc(V.qm||'')}" oninput="V.qm=this.value;desenhar();focar('.pesq')">
  <div class="lista">${l.map(m=>{const o=ondeEsta(m.id),h=OP(m.habitual);return `<button class="${a.maqId===m.id?'on':''}" onclick="V.a.maqId='${m.id}';desenhar()">${m.habitual===E.opId?'<span class="tag">o meu</span>':''}<b>${esc(m.nome)}</b>${m.mat?' · '+esc(m.mat):''}<i>${h?esc(h.nome):''}${o?(h?' · ':'')+esc(o.herdade):''}</i></button>`}).join('')||'<div class="vazio">Nada encontrado.</div>'}</div>
  <div class="lbl">Que combustível?</div>
- <div class="comb">${Object.entries(COMB).map(([k,c])=>`<button class="cb ${a.comb===k?'on':''}" onclick="V.a.comb='${k}';desenhar()"><span class="cor" style="background:${c.cor}">${GOTA}</span><span>${c.nome}<small>${c.sub}</small></span></button>`).join('')}</div>
- <button class="btn p" ${a.maqId?'':'disabled'} onclick="V.ecra='dados';desenhar();scrollTo(0,0)">Seguinte</button>`}
+ <div class="comb">${Object.entries(COMB).filter(([k])=>(PODE[a.tipo]||{})[k]).map(([k,c])=>{const mot=PODE[a.tipo][k]==='motivo';return `<button class="cb ${a.comb===k?'on':''}" onclick="V.a.comb='${k}';desenhar()"><span class="cor" style="background:${c.cor}">${GOTA}</span><span>${c.nome}<small>${mot?'só com motivo · vai a autorização':c.sub}</small></span></button>`}).join('')}</div>
+ ${precisaMotivo(a)?`<div class="leit av"><b>${COMB[a.comb].nome} num ${tipo(a.tipo).nome.toLowerCase()} não é permitido.</b> Só com um motivo escrito, que vai ao escritório para autorizar.</div><div class="cp"><label>Porque tem de pôr ${COMB[a.comb].nome.toLowerCase()}? *</label><textarea data-k="motivo" rows="2" oninput="V.a.motivo=this.value">${esc(a.motivo||'')}</textarea></div>`:''}
+ <div class="erro">${esc(V.erro||'')}</div><button class="btn p" ${a.maqId?'':'disabled'} onclick="lerCampos();if(precisaMotivo(V.a)&&!(V.a.motivo||'').trim()){V.erro='Escreva o motivo.';return desenhar()}V.erro='';V.ecra='dados';desenhar();scrollTo(0,0)">Seguinte</button>`}
 function cab(a){const tp=tipo(a.tipo),m=a.maqId&&(maqsDo(a.tipo).find(x=>x.id===a.maqId));
  return `<div class="cab">${IC[a.tipo]}<div><b>${tp.nome}${m?' · '+esc(m.nome):''}</b><small>${COMB[a.comb].nome}${m&&m.mat?' · '+esc(m.mat):''}</small></div><button class="mud" onclick="V={ecra:'inicio'};desenhar()">Mudar</button></div>`}
 
@@ -401,6 +407,8 @@ function horasJD(maqId){const m=MAQ.find(x=>x.id===maqId);if(!m||m.horasBase==nu
  return Math.round(((ant?ant.horasJD:m.horasBase)+5+Math.random()*4)*10)/10}
 function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},post0=a.tipo==='posto',fat0=!post0&&a.origem==='bomba';
  if(!FIX)return er('Sem localização não se pode gravar. Ative o GPS.');
+ if(!(PODE[a.tipo]||{})[a.comb])return er('Este combustível não pode ir para aqui.');
+ if(precisaMotivo(a)&&!(a.motivo||'').trim())return er('Falta o motivo para '+COMB[a.comb].nome.toLowerCase()+'.');
  if(!a.foto)return er('Falta a fotografia.');
  if(!(num(a.litros)>0)&&(fat0||post0))return er('Faltam os litros.');
  if(!(num(a.litros)>0)&&!(a.nota||'').trim())return er('Sem litros: escreva na nota porque não os pôs.');
@@ -411,7 +419,7 @@ function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},p
  const o=obras().find(x=>x.id===a.obraId),p=postoPerto();
  E.n=(E.n||0)+1;
  const r={id:'ab-'+Date.now(),n:E.n,quando:new Date().toISOString(),opId:E.opId,tipo:a.tipo,maqId:a.maqId,comb:a.comb,litros:num(a.litros),total:num(a.total),
-  acum:num(a.acum),bomba:p?p.id:(a.local||'fora'),km:num(a.km),origem:post0?'nosso':a.origem,hash:a.hash||null,horasJD:horasJD(a.maqId),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
+  acum:num(a.acum),bomba:p?p.id:(a.local||'fora'),km:num(a.km),origem:post0?'nosso':a.origem,autoriz:precisaMotivo(a)?{motivo:a.motivo.trim(),estado:'pedida'}:null,hash:a.hash||null,horasJD:horasJD(a.maqId),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
   obraTxt:o?`${o.n} · ${o.herdade}`:'',paga:o?o.paga:null,gps:{...FIX},foto:a.foto,nota:a.nota||'',ocr:a.ocr&&a.ocr.achados||[],estado:navigator.onLine?'enviado':'por enviar'};
  E.regs.unshift(r);V={ecra:'feito',r:r.id};gravar();scrollTo(0,0)}
 addEventListener('online',()=>{let m=0;E.regs.forEach(r=>{if(r.estado==='por enviar'){r.estado='enviado';m++}});if(m)V.aviso=m+' abastecimento(s) enviados agora que há rede.';gravar()});
@@ -449,10 +457,12 @@ function analisar(r){const out={al:[]},m=MAQ.find(x=>x.id===r.maqId);
   if(out.kmFeitos<0)out.al.push(['v','Km mais baixos que no abastecimento anterior'])}
  if(m&&m.deposito&&r.litros>m.deposito)out.al.push(['v',`Mais litros (${fmt(r.litros)}) do que cabem no depósito (${m.deposito} L)`]);
  if(r.hash){const ig=E.regs.filter(x=>x.id!==r.id&&x.hash&&x.quando<r.quando&&x.hash.length===r.hash.length).map(x=>({x,d:x.foto===r.foto?0:ham(x.hash,r.hash)})).filter(o=>o.d<=4).sort((p,q)=>p.d-q.d).map(o=>o.x)[0];if(ig)out.al.push(['v',`Fotografia repetida: igual à do #${ig.n} (${new Date(ig.quando).toLocaleDateString('pt-PT')})`])}
+ if(r.autoriz)out.al.push([r.autoriz.estado==='autorizada'?'ok':'v',`${COMB[r.comb].nome} em ${tipo(r.tipo).nome.toLowerCase()} · ${r.autoriz.estado==='pedida'?'por autorizar':r.autoriz.estado} · «${r.autoriz.motivo}»`]);
  if(!r.litros)out.al.push(['a','Sem litros · ver nota']);
  if(r.gps&&r.gps.simulado)out.al.push(['a','Localização simulada (teste)']);
  if(r.origem==='bomba'&&!r.doc)out.al.push(['a','Fatura sem n.º lido']);
  return out}
+function autorizar(id,est){const r=E.regs.find(x=>x.id===id);if(r&&r.autoriz){r.autoriz.estado=est;r.autoriz.por=E.opId;r.autoriz.em=new Date().toISOString();gravar()}}
 function fotoGrande(src){const d=document.createElement('div');d.className='vis';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
 function escritorio(){const el=document.getElementById('esc');if(!el)return;el.innerHTML=htmlEscritorio()}
 function htmlEscritorio(){const l=[...E.regs].sort((a,b)=>b.quando.localeCompare(a.quando));const A={};l.forEach(r=>A[r.id]=analisar(r));
@@ -467,7 +477,7 @@ function htmlEscritorio(){const l=[...E.regs].sort((a,b)=>b.quando.localeCompare
   <td style="text-align:right"><b>${r.litros?fmt(r.litros)+' L':'—'}</b>${r.acum!=null?`<br><small>acum. ${fmt(r.acum)}</small>`:''}${r.total?`<br><small>${eur(r.total)}</small>`:''}</td>
   <td style="text-align:right">${a.h!=null?`<b>${fmt(a.h)} h</b><br><small>antes ${a.hAnt!=null?fmt(a.hAnt)+' h':'—'}</small><br><small>${a.hFeitas!=null?'fez '+fmt(a.hFeitas)+' h':''}</small>`:r.km!=null?`<b>${r.km.toLocaleString('pt-PT')} km</b><br><small>${a.kmFeitos!=null?'fez '+a.kmFeitos.toLocaleString('pt-PT')+' km':''}</small>`:'—'}</td>
   <td style="text-align:right">${a.lh!=null?`<b>${fmt(a.lh)}</b> L/h<br><small>média ${fmt((MAQ.find(x=>x.id===r.maqId)||{}).mediaLh)}</small>`:a.l100!=null?`<b>${fmt(a.l100)}</b> L/100<br><small>média ${fmt((MAQ.find(x=>x.id===r.maqId)||{}).mediaL100)}</small>`:'—'}</td>
-  <td>${a.al.map(([c,x])=>`<span class="al ${c}">${esc(x)}</span>`).join('')||'<span class="al ok">✓ normal</span>'}${r.nota?`<br><small>Nota: ${esc(r.nota)}</small>`:''}</td></tr>`};
+  <td>${a.al.map(([c,x])=>`<span class="al ${c}">${esc(x)}</span>`).join('')||'<span class="al ok">✓ normal</span>'}${r.autoriz&&r.autoriz.estado==='pedida'?`<br><button class="mini" onclick="autorizar('${r.id}','autorizada')">Autorizar</button> <button class="mini" onclick="autorizar('${r.id}','recusada')">Recusar</button>`:''}${r.nota?`<br><small>Nota: ${esc(r.nota)}</small>`:''}</td></tr>`};
  const cab='<tr><th></th><th>Quando · quem</th><th>O quê · obra</th><th style="text-align:right">Litros</th><th style="text-align:right">Horas / km (JDLink)</th><th style="text-align:right">Consumo</th><th>Alarmes</th></tr>';
  if(VE.tab==='abast')h+=l.length?`<div class="wrapt"><table>${cab}${l.map(linha).join('')}</table></div>`:'<div class="vazio">Ainda não há abastecimentos. Faça um no telemóvel ao lado.</div>';
  if(VE.tab==='alarmes'){const la=l.filter(r=>A[r.id].al.some(x=>x[0]==='v'));h+=la.length?`<div class="wrapt"><table>${cab}${la.map(linha).join('')}</table></div>`:'<div class="vazio">Sem alarmes.</div>'}
