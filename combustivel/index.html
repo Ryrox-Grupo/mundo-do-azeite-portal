@@ -209,10 +209,12 @@ const TIPOS=[
 ];
 const COMB={agricola:{nome:'Gasóleo agrícola',sub:'verde',cor:'#2e7d32'},rodoviario:{nome:'Gasóleo rodoviário',sub:'camiões e ligeiros',cor:'#37474f'},gasolina:{nome:'Gasolina',sub:'95 / 98',cor:'#c62828'},gpl:{nome:'GPL',sub:'automóveis a gás',cor:'#6a1b9a'},adblue:{nome:'AdBlue',sub:'',cor:'#1565c0'}};
 // que combustível cada um pode levar: 'sim', 'motivo' (só com motivo escrito, vai a autorização) ou não aparece
-const PODE={trator:{agricola:'sim',adblue:'sim',rodoviario:'motivo'},maquina:{agricola:'sim',adblue:'sim',rodoviario:'motivo'},
+const PODE={trator:{agricola:'sim',adblue:'sim',rodoviario:'motivo'},maquina:{agricola:'sim',gasolina:'sim',adblue:'sim',rodoviario:'motivo'},
  deposito:{agricola:'sim',rodoviario:'sim',adblue:'sim'},camiao:{rodoviario:'sim',adblue:'sim'},ligeiro:{rodoviario:'sim',gasolina:'sim',gpl:'sim',adblue:'sim'},
  posto:{agricola:'sim',rodoviario:'sim',gasolina:'sim',gpl:'sim',adblue:'sim'}};
 const precisaMotivo=a=>(PODE[a.tipo]||{})[a.comb]==='motivo';
+// gasolina: nas viaturas é sempre na bomba (nunca no nosso depósito nem no do cliente); nas máquinas pode vir do cliente
+function origens(a){if(a.comb==='gasolina')return tipo(a.tipo).viatura?['bomba']:['cliente','bomba'];return Object.keys(ORIG)}
 const PAG={dinheiro:{nome:'Dinheiro meu',sub:'fica a haver'},mbway:{nome:'MB Way',sub:'desconta-se'},revolut:{nome:'Cartão Revolut',sub:'da empresa'}};
 const tipo=id=>TIPOS.find(t=>t.id===id);
 const ORIG={nosso:{nome:'Nosso',sub:'posto ou depósito Ryrox'},cliente:{nome:'Do cliente',sub:'gasóleo do cliente'},bomba:{nome:'Bomba',sub:'posto público · fatura'}};
@@ -357,9 +359,11 @@ function interpretar(a,t){const T=t.replace(/[Oo](?=\d)/g,'0');const achados=[];
 function lerCampos(){document.querySelectorAll('[data-k]').forEach(e=>{V.a[e.dataset.k]=e.value.trim()})}
 function campo(k,lbl,extra=''){return `<div class="cp"><label>${lbl}</label><input data-k="${k}" value="${esc(V.a[k]||'')}" ${extra} oninput="V.a['${k}']=this.value"></div>`}
 
-function ecraDados(){const a=V.a,tp=tipo(a.tipo),post=a.tipo==='posto',fat=!post&&a.origem==='bomba';
+function ecraDados(){const a=V.a,tp=tipo(a.tipo),post=a.tipo==='posto';
+ if(!post&&!origens(a).includes(a.origem))a.origem=origens(a)[0];
+ const fat=!post&&a.origem==='bomba';
  let h=cab(a);
- if(!post)h+=`<div class="lbl">De quem é o combustível?</div><div class="pay">${Object.entries(ORIG).map(([k,o])=>`<button class="${a.origem===k?'on':''}" onclick="lerCampos();V.a.origem='${k}';desenhar()">${o.nome}<small>${o.sub}</small></button>`).join('')}</div>`;
+ if(!post)h+=`<div class="lbl">De quem é o combustível?</div>${a.comb==='gasolina'?`<div class="sub" style="margin:0">${tipo(a.tipo).viatura?'Gasolina nas viaturas: sempre na bomba.':'Gasolina nas máquinas: do cliente ou da bomba.'}</div>`:''}<div class="pay" style="grid-template-columns:repeat(${origens(a).length},1fr)">${Object.entries(ORIG).filter(([k])=>origens(a).includes(k)).map(([k,o])=>`<button class="${a.origem===k?'on':''}" onclick="lerCampos();V.a.origem='${k}';desenhar()">${o.nome}<small>${o.sub}</small></button>`).join('')}</div>`;
  const semC=false;
  h+=`<div class="lbl">${fat?'Fotografia da fatura (cópia)':post?'Fotografia da guia ou fatura do fornecedor':semC?'Fotografia de como abasteceu (jerrican, bidão…)':'Fotografia do contador da bomba'}</div>
  <label class="foto">${a.foto?`<img src="${a.foto}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar fotografia<small>${fat?'a fatura inteira, direita e com boa luz':semC?'que mostre como abasteceu e que não há contador':'com os números bem à vista'}</small>`}
@@ -408,6 +412,7 @@ function horasJD(maqId){const m=MAQ.find(x=>x.id===maqId);if(!m||m.horasBase==nu
 function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()},post0=a.tipo==='posto',fat0=!post0&&a.origem==='bomba';
  if(!FIX)return er('Sem localização não se pode gravar. Ative o GPS.');
  if(!(PODE[a.tipo]||{})[a.comb])return er('Este combustível não pode ir para aqui.');
+ if(!post0&&!origens(a).includes(a.origem))return er('Gasolina: '+(tp.viatura?'nas viaturas é sempre na bomba.':'nas máquinas só do cliente ou da bomba.'));
  if(precisaMotivo(a)&&!(a.motivo||'').trim())return er('Falta o motivo para '+COMB[a.comb].nome.toLowerCase()+'.');
  if(!a.foto)return er('Falta a fotografia.');
  if(!(num(a.litros)>0)&&(fat0||post0))return er('Faltam os litros.');
