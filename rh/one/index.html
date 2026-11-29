@@ -1,0 +1,468 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYROX ONE</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e36">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RYROX ONE">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--verde:#3d9a2b;--escuro:#123620;--claro:#e6f3e1;--marca:var(--verde);--marca-esc:var(--escuro);--linha:#d9e1d6;--sup:#f6f8f5;--txt:#17231a;--mudo:#5f6f63;--perigo:#c0392b;--aviso:#d68910;--azul:#1f6fb2;
+--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f);color:var(--txt);background:#eef2ec}
+header.topo{background:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;box-shadow:0 1px 0 var(--linha)}
+header.topo b{font:700 22px var(--ft);letter-spacing:.02em}header.topo b span{color:var(--verde)}
+header.topo small{color:var(--mudo)}
+.minuta{margin-left:auto;background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:6px 10px;font-size:13px}
+main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.rot{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mudo);margin:0 0 8px}
+/* ---- telemóvel ---- */
+.tel{width:400px;height:820px;background:#111;border-radius:44px;padding:12px;box-shadow:0 20px 50px #0f141040;position:sticky;top:16px}
+.ecra{background:var(--sup);width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.est{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-size:13px;font-weight:600;background:#fff}
+.rede{border:0;border-radius:12px;padding:3px 9px;font:600 12px var(--f);cursor:pointer}
+.rede.on{background:var(--claro);color:var(--escuro)}.rede.off{background:#fde2df;color:var(--perigo)}
+.ecra.agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.ecra.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.ecra.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.ecra.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
+.app-top img{height:30px;display:block}
+.login{display:flex;flex-direction:column;justify-content:center;padding:24px 28px 60px}
+.login-logo{text-align:center;margin-bottom:44px}.login-logo img{width:180px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 21px var(--ft);letter-spacing:.2em;color:#008bd2;margin-top:18px;padding-left:.2em}.login-nome::before,.login-nome::after{content:'';height:2px;width:34px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.campo{width:100%;padding:16px 18px;border:1px solid #c9d4c5;border-radius:14px;font:17px var(--f);background:#fff;margin-bottom:12px}
+.campo:focus{outline:2px solid #008bd2;border-color:#008bd2}
+.login .erro{text-align:center;min-height:18px}
+.login{position:relative;transition:background .25s}
+.tema{position:absolute;top:12px;right:14px;border:1px solid #c9d4c5;background:#fff;color:#0f1e36;border-radius:16px;padding:5px 11px;font:600 12.5px var(--f);cursor:pointer}
+.login.escuro{background:#0f1e36}
+.ecra:has(.login.escuro) .est{background:#0f1e36;color:#fff}
+.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login.escuro .login-nome{color:#3fb4ef}.login.escuro .login-nome::before,.login.escuro .login-nome::after{background:linear-gradient(90deg,transparent,#3fb4ef)}
+.login.escuro .campo{background:#fff;border-color:#fff;color:#0f1e36}.login.escuro .campo::placeholder{color:#6b7a90}
+.login.escuro .campo:focus{outline-color:#3fb4ef;border-color:#3fb4ef}
+.login.escuro .erro{color:#ff8a7a}
+.app-top{background:var(--marca-esc);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.app-top b{font:600 18px var(--ft);letter-spacing:.03em}.app-top small{opacity:.75;font-size:12px}
+.app-top .sair{margin-left:auto;background:none;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:4px 8px;font:12px var(--f);cursor:pointer}
+.corpo{flex:1;overflow-y:auto;padding:14px}
+.nav-b{display:flex;border-top:1px solid var(--linha);background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-b button{flex:1;border:0;background:none;padding:7px 2px 6px;font:600 11px var(--f);color:var(--mudo);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;cursor:pointer}
+.nav-b button.on{color:var(--marca)}.nav-b button.on svg{stroke:var(--marca)}
+.nav-b .bol{position:absolute;top:2px;left:calc(50% + 6px);background:var(--perigo);color:#fff;border-radius:9px;font-size:10px;line-height:16px;min-width:16px;padding:0 4px}
+.vb{font-weight:700;font-size:11.5px;border-radius:8px;padding:2px 7px;white-space:nowrap;display:inline-block}
+.vb-auto,.vb-ok{background:var(--claro);color:var(--escuro)}.vb-chefe{background:#fff4dc;color:#7a5a06}.vb-admin{background:#e3ebf6;color:#0f1e36}
+.vb-rec{background:#fde2df;color:var(--perigo)}.vb-espera,.vb-aberta{background:#eef0ee;color:var(--mudo)}
+.pic{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pic summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pic summary::-webkit-details-marker{display:none}
+.pic .rg{font-size:13px;margin:3px 0}.pic .hist{font-size:12.5px;color:var(--mudo);border-left:3px solid var(--linha);padding-left:8px;margin-top:6px}
+.nota-v{width:100%;box-sizing:border-box;border:1px solid var(--linha);border-radius:8px;padding:7px;font:14px var(--f);margin:6px 0}
+.dia-t{font:600 12px var(--f);letter-spacing:.08em;color:var(--mudo);text-transform:uppercase;margin:12px 0 6px}
+.conv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:14px var(--f)}
+.conv .av{width:36px;height:36px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px var(--f);flex:none}
+.conv .ul{margin-left:auto;background:var(--perigo);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+.msgs{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.msg{max-width:82%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--linha);font-size:14px;align-self:flex-start;white-space:pre-wrap}
+.msg.eu{align-self:flex-end;background:var(--claro);border-color:transparent}.msg.sis{align-self:center;background:#eef0ee;border:0;font-size:12.5px;color:var(--mudo);text-align:center}
+.msg small{display:block;color:var(--mudo);font-size:11px;margin-bottom:2px}.msg .ref{display:block;font-size:12px;border-left:3px solid var(--marca);padding-left:6px;margin-bottom:4px;color:var(--mudo)}
+.chat-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--linha);background:#fff}
+.chat-in input{flex:1;border:1px solid var(--linha);border-radius:18px;padding:9px 12px;font:15px var(--f)}
+.chat-in button{border:0;background:var(--marca);color:#fff;border-radius:18px;padding:0 14px;font:600 14px var(--f);cursor:pointer}
+.fila{background:#fff4dc;color:#7a5a06;font-size:12.5px;padding:7px 14px;border-bottom:1px solid #f0d28a}
+.cart{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
+.cart h3{margin:0 0 6px;font:600 18px var(--ft)}
+.mudo{color:var(--mudo);font-size:13.5px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:600 17px var(--f);cursor:pointer;margin-top:10px}
+.btn.p{background:var(--marca);color:#fff}.btn.s{background:#fff;border:1px solid var(--linha);color:var(--txt)}
+.btn.v{background:var(--perigo);color:#fff}.btn.a{background:var(--aviso);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grande{font:700 44px var(--ft);margin:4px 0}
+.alerta{background:#fde2df;border:1px solid #f3b7af;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.alerta b{color:var(--perigo)}
+.ok{background:var(--claro);border:1px solid #bfe0b5;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.pesq{width:100%;padding:12px 14px;border:1px solid #c9d4c5;border-radius:22px;font:15px var(--f);background:#fff}
+.obra{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;font:15px var(--f)}
+.obra:hover{background:var(--claro)}.obra.sel{border:2px solid var(--marca);background:var(--claro)}
+.obra b{display:block}.obra small{color:var(--mudo)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-right:4px;text-transform:uppercase;letter-spacing:.04em}
+.chip.gps{background:#dbeafa;color:var(--azul)}.chip.ult{background:#efe6fb;color:#6b3fa0}.chip.hab{background:var(--claro);color:var(--escuro)}
+.passos{display:flex;gap:6px;margin-bottom:12px}.passos i{flex:1;height:5px;border-radius:3px;background:var(--linha)}.passos i.on{background:var(--marca)}
+.sim{display:flex;gap:8px}.sim button{flex:1}
+label.cmp{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+input.num{width:100%;padding:12px;border:1px solid #c9d4c5;border-radius:10px;font:600 20px var(--f)}
+.tabs{display:flex;gap:4px;margin:8px 0}.tabs button{flex:1;border:1px solid var(--linha);background:var(--sup);border-radius:8px;padding:7px 4px;font:600 13px var(--f);cursor:pointer}
+.tabs button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.mchip{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}.m-agro{background:#3d9a2b}.m-crew{background:#e87722}.m-industria{background:#1f4e8c}.m-grupo{background:#0f1e36}
+.filtros{display:flex;gap:6px;margin-bottom:12px}.filtros button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:5px 12px;font:600 13px var(--f);cursor:pointer}.filtros button.on{background:var(--escuro);color:#fff}
+.erro{color:var(--perigo);font-size:13.5px;margin-top:8px}
+ul.rec{margin:6px 0 0;padding-left:18px;font-size:14px}ul.rec li{margin:3px 0}
+.foto{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--linha)}
+.linha{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--linha)}
+.linha:last-child{border:0}
+.sim-gps{background:#fff;border:1px dashed #9db;border-radius:10px;padding:8px;margin-bottom:10px;font-size:12.5px}
+.sim-gps select{font:13px var(--f);padding:4px;border-radius:6px;width:100%;margin-top:4px}
+/* ---- escritório ---- */
+.esc{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.esc-top{background:var(--escuro);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center}
+.esc-top b{font:600 20px var(--ft)}.esc-top small{opacity:.75}
+.esc-corpo{padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 28px var(--ft)}.kpi span{font-size:13px;color:var(--mudo)}
+.kpi.mau b{color:var(--perigo)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mudo);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--linha);padding:7px 6px}
+td{border-bottom:1px solid var(--linha);padding:8px 6px;vertical-align:top}
+.est-g{font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.g-falta{background:#fde2df;color:var(--perigo)}.g-env{background:#fff4dc;color:#7a5a06}.g-ass{background:var(--claro);color:var(--escuro)}
+.dif{color:var(--perigo);font-weight:700}.bate{color:var(--verde);font-weight:700}
+.mini{border:1px solid var(--linha);background:#fff;border-radius:7px;padding:4px 8px;font:600 12px var(--f);cursor:pointer;margin-top:4px}
+.mini:hover{background:var(--claro)}
+h4{font:600 17px var(--ft);margin:18px 0 8px}
+.nota{font-size:13px;color:var(--mudo);margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.vazio{color:var(--mudo);font-size:14px;padding:10px 0}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--linha);cursor:pointer}
+.novo{background:none;border:0;color:#008bd2;font:600 14px var(--f);margin-top:16px;cursor:pointer;text-decoration:underline}
+.login.escuro .novo{color:#3fb4ef}
+.login.reg{justify-content:flex-start;padding:16px 20px 30px}
+.reg-tit{font:600 20px var(--ft);color:#0f1e36;margin:6px 0 4px}.login.escuro .reg-tit{color:#fff}
+.reg-txt{font-size:13.5px;color:var(--mudo);margin:0 0 8px}
+.login.escuro .reg-txt,.login.escuro .reg-l,.login.escuro .reg-ok{color:#c9d6ea}
+.reg-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:#008bd2;margin:12px 0 6px}
+.login.escuro .reg-sec{color:#3fb4ef}
+.reg-l{font-size:12.5px;color:var(--mudo);margin:0 0 4px 4px}
+.reg .campo{padding:12px 14px;font-size:15px;margin-bottom:8px}
+.reg-ok{display:flex;gap:8px;font-size:13px;margin:12px 0 4px;align-items:flex-start}
+.prov{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.ok-v{background:var(--claro);border:1px solid #b9dcae;color:var(--escuro);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.aviso-a{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.sim-fora{width:400px;margin-top:14px;background:#fff;border:1px dashed #9db;border-radius:12px;padding:10px 12px;font-size:13px}
+.sim-fora select{width:100%;margin-top:6px;font:14px var(--f);padding:6px;border-radius:8px}
+.loc{font-size:12px;line-height:1.5}
+.dados{font-size:13px;background:#fff;border-radius:8px;padding:8px;margin:6px 0;line-height:1.55}
+details summary{cursor:pointer;font-weight:600;margin-top:6px}
+.guia-c{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.guia-c .thumb{width:60px;height:60px}
+#vf{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}#vf img{max-width:92vw;max-height:92vh;border-radius:8px}
+.ck-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:14px 2px 6px}
+.ck{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ck-n{font-weight:600;font-size:14.5px;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--linha);background:#fff;border-radius:9px;padding:9px 8px;font:600 13px var(--f);cursor:pointer;color:var(--txt)}
+.seg button.on{background:var(--marca);border-color:var(--marca);color:#fff}.seg button.on.mau{background:var(--perigo);border-color:var(--perigo)}
+.gauge{padding:4px 2px 0}
+.gauge input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0%,#d68910 25%,#3d9a2b 55%,#3d9a2b 100%);outline:none;margin:10px 0 4px}
+.gauge input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--escuro);box-shadow:0 2px 6px #0004;cursor:grab}
+.gauge.vazio input[type=range]{filter:grayscale(1) opacity(.45)}.gauge.vazio input[type=range]::-webkit-slider-thumb{border-color:#999}
+.gauge.oleo input[type=range]{background:linear-gradient(90deg,#c0392b 0%,#c0392b 17%,#d68910 17%,#d68910 50%,#3d9a2b 50%,#3d9a2b 100%)}
+.gauge .marcas{display:flex;justify-content:space-between;font:600 12px var(--f);color:var(--mudo);padding:0 4px}
+.gauge .val{text-align:center;font:600 15px var(--f);margin-top:6px;color:var(--txt)}.gauge.vazio .val{color:var(--perigo);font-weight:500;font-size:13.5px}
+.foto-obr{display:block;margin-top:8px;border:2px dashed var(--perigo);color:var(--perigo);border-radius:10px;padding:10px;text-align:center;font:600 13.5px var(--f);cursor:pointer}
+.ck-foto{display:flex;gap:10px;align-items:center;margin-top:8px}.ck-foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+.vis{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font:14px var(--f);cursor:pointer;color:var(--txt)}
+.vis span{width:22px;height:22px;border:2px solid var(--linha);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.vis.on span{background:var(--marca);border-color:var(--marca)}
+.campo-t{width:100%;border:1px solid #c9d4c5;border-radius:10px;padding:9px 11px;font:14px var(--f);margin-top:6px;background:#fff}
+.tec{display:flex;gap:12px;border:1px solid #f3b7af;background:#fff7f6;border-radius:12px;padding:10px;margin-bottom:8px}.tec img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#0f1e36;aspect-ratio:3/4;margin-top:6px}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .pts{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.cam.lendo .scan{display:block}.cam .scan{display:none}
+.cam .prog{position:absolute;left:18%;right:18%;bottom:7%;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.cam .prog i{display:block;height:100%;background:#3fb4ef;transition:width .3s}
+.cam .oval{position:absolute;left:17%;right:17%;top:11%;bottom:17%;border:3px solid #3fb4ef;border-radius:50%;box-shadow:0 0 0 999px #0f1e36a8}
+.cam.login .oval{animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{border-color:#fff;transform:scale(1.03)}}
+.cam .semcam{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font-size:13px}
+.cam-t{text-align:center;font:600 18px var(--ft);margin:14px 0 2px}
+.btn.rosto{background:#fff;border:1px solid #c9d4c5;color:#0f1e36}
+.login.escuro .btn.rosto{background:transparent;border-color:#ffffff60;color:#fff}
+.fotos-reg{display:flex;gap:8px;margin:4px 0 6px}
+.ft{flex:1;border:2px dashed #c9d4c5;border-radius:12px;padding:10px 6px;text-align:center;font:600 13px var(--f);cursor:pointer;color:#0f1e36;background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ft.feito{border-style:solid;border-color:var(--verde)}.ft img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ft small{font-weight:400;color:var(--mudo)}
+.login.escuro .ft{background:#fff}
+.duo{display:flex;gap:8px}.duo .campo{min-width:0}
+.ou{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#8a97ab;font-size:13px}.ou::before,.ou::after{content:'';flex:1;height:1px;background:#c9d4c5}
+.login.escuro .ou{color:#8fa3c0}.login.escuro .ou::before,.login.escuro .ou::after{background:#ffffff30}
+.face-btn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;margin:0 auto;font:600 15px var(--f);color:#0f1e36}
+.login.escuro .face-btn{color:#fff}
+.face-ic{position:relative;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#008bd214;border:2px solid #008bd2;color:#008bd2}
+.login.escuro .face-ic{background:#3fb4ef1a;border-color:#3fb4ef;color:#3fb4ef}
+.face-ic::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:onda 2.4s ease-out infinite}
+@keyframes onda{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.face-btn:hover .face-ic{background:#008bd2;color:#fff}.login.escuro .face-btn:hover .face-ic{background:#3fb4ef;color:#0f1e36}
+.face-btn small{font-weight:400;font-size:12.5px;color:#8a97ab;margin-top:-6px}.login.escuro .face-btn small{color:#8fa3c0}
+.cam-ecra{background:#0f1e36;color:#fff;display:flex;flex-direction:column;padding:18px 18px 22px}
+.ecra:has(.cam-ecra) .est{background:#0f1e36;color:#fff}
+.cam-ecra .cam-tit{text-align:center;font:600 13px var(--f);letter-spacing:.2em;color:#3fb4ef;margin:4px 0 14px}
+.cam-ecra .cam{border-radius:28px;background:#16294a;margin:0}
+.cam .moldura{position:absolute;left:14%;right:14%;top:12%;bottom:14%}
+.cam .moldura i{position:absolute;width:38px;height:38px;border:4px solid #3fb4ef;transition:border-color .3s}
+.cam .moldura i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.cam .moldura i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.cam .moldura i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.cam .moldura i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.cam .scan{position:absolute;left:4%;right:4%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3fb4ef,transparent);box-shadow:0 0 14px #3fb4ef;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.cam .sombra{position:absolute;inset:0;background:radial-gradient(ellipse 36% 40% at 50% 47%,transparent 98%,#0f1e3680 100%)}
+.cam .vazia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3fb4ef40}
+.cam.ok .moldura i{border-color:#3fb4ef00}.cam.ok .scan{display:none}
+.cam .certo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0f1e36b0}
+.cam.ok .certo{display:flex}.certo span{width:92px;height:92px;border-radius:50%;background:#3d9a2b;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cam-ecra .cam-t{color:#fff;margin:18px 0 2px}.cam-ecra .cam-s{text-align:center;color:#8fa3c0;font-size:13.5px;margin:0 0 10px}
+.cam-ecra .btn.s{background:transparent;border-color:#ffffff40;color:#fff}
+.cam-ecra .semcam{color:#8fa3c0}
+.ic-face{display:inline-flex;vertical-align:middle}
+html.app,html.app body{height:100%;background:#0f1e36}
+html.app header.topo,html.app footer,html.app main>section:nth-child(2),html.app .rot,html.app .sim-fora{display:none!important}
+html.app main{display:block;padding:0;height:100%}
+html.app main>section{height:100%}
+html.app .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none;position:static}
+html.app .ecra{border-radius:0;height:100dvh}
+html.app .est{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.app #btRede{pointer-events:none}
+.grid-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ft2{border:2px dashed #c9d4c5;border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px;justify-content:center}
+.ft2 b{font-size:13.5px}.ft2 small{font-size:11.5px;color:var(--mudo)}.ft2 .cam-ic{font-size:24px}
+.ft2.feito{border-style:solid;border-color:var(--verde)}.ft2 img{width:100%;height:72px;object-fit:cover;border-radius:8px}
+footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
+
+
+/* ---- RYROX ONE ---- */
+.esc-top{background:#0f1e36}header.topo b span{color:#008bd2}
+main{grid-template-columns:420px 1fr}
+.ola{font:700 26px var(--ft);margin:4px 0 2px}.ola+p{margin:0 0 14px}
+.plats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.plat{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;min-height:128px;border:0;border-radius:20px;background:#fff;box-shadow:0 1px 0 var(--linha),0 4px 14px #0f1e3612;font:600 15px var(--f);color:var(--txt);cursor:pointer;text-align:center;padding:14px 8px;text-decoration:none}
+.plat .ico{width:62px;height:62px;border-radius:16px;display:flex;align-items:center;justify-content:center;color:#fff}
+.plat small{font-weight:400;font-size:11.5px;color:var(--mudo)}
+.plat.breve{opacity:.45;cursor:default;box-shadow:0 1px 0 var(--linha)}
+.plat .sso{position:absolute;top:8px;right:8px;background:var(--claro);color:var(--escuro);border-radius:8px;font:700 10px var(--f);padding:2px 6px}
+.sec-t{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:18px 2px 8px}
+.expl{background:#fff;border:1px solid var(--linha);border-radius:16px;padding:16px 18px;font-size:14.5px;line-height:1.55}
+.expl h3{font:600 20px var(--ft);margin:0 0 6px}.expl ol{padding-left:20px;margin:6px 0}
+.sel-b{background:#e0f1fa;border-radius:10px;padding:8px 10px;margin:10px 0;font-size:13px;line-height:2}.sel-p{display:inline-block;margin-right:10px;white-space:nowrap}
+.tg{width:42px;height:24px;border-radius:12px;border:0;background:#cfd8cc;position:relative;cursor:pointer;padding:0}.tg i{position:absolute;top:3px;left:3px;width:18px;height:18px;border-radius:50%;background:#fff;transition:left .15s}
+.tg.on{background:#008bd2}.tg.on i{left:21px}
+.sess{font:13px var(--f);background:#0f1e36;color:#cfe3f5;border-radius:12px;padding:10px 12px;margin-top:10px;white-space:pre-wrap}
+</style>
+</head>
+<body>
+<header class="topo">
+  <img src="img/logo-grupo.png" alt="Ryrox Grupo" title="Voltar ao início" style="height:46px;cursor:pointer" onclick="inicio()"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>ONE</span></b><br><small>Uma só entrada para todas as plataformas</small></div>
+  <div class="minuta">Protótipo. Contas de teste: <b>Tratorista</b> / 5555, <b>Manuel</b> / 6666, <b>Udine</b> / 1111, <b>David</b> / 2222, <b>Bruno</b> / 7777, <b>Luís</b> / 8888; <b>Ricardo</b> e <b>Rosa</b>: o primeiro código de 4 números fica a ser o seu.</div>
+</header>
+<main>
+  <section>
+    <p class="rot">Telemóvel</p>
+    <div class="tel"><div class="ecra grupo" id="ecra">
+      <div class="est"><span id="relogio">--:--</span><span></span></div>
+      <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div></div>
+    <div class="sim-fora" id="simRosto"></div>
+  </section>
+  <section>
+    <p class="rot">Escritório (back-office) · acessos</p>
+    <div class="esc"><div class="esc-top"><b>Quem tem acesso a quê</b><small>Escolha uma ou várias pessoas e ative ou desative as funcionalidades</small></div><div class="esc-corpo" id="esc"></div></div>
+    <div class="expl" style="margin-top:16px"><h3>Entra uma vez, abre tudo</h3>
+      <ol><li>A pessoa entra no RYROX ONE com o nome e o código, ou só a olhar para o telemóvel.</li>
+      <li>Aparecem as plataformas a que tem acesso, na cor da sua área.</li>
+      <li>Ao abrir uma plataforma, já entra com a mesma pessoa, sem voltar a pôr o código.</li>
+      <li>Ao carregar em «Sair» em qualquer uma, sai de todas.</li></ol>
+      <p class="mudo">Nesta minuta a entrada automática já funciona nas <b>Despesas</b>. O Registo de Ponto e o Registo de Combustível abrem, mas ainda pedem a entrada: ligam-se a seguir. Na aplicação a sério a sessão fica no Supabase (uma conta por pessoa, criada no RH).</p>
+      <div class="sess" id="sess"></div></div>
+  </section>
+</main>
+<footer>Versão 0.1 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+
+<script>
+const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if(APP)document.documentElement.classList.add('app');
+const CH='ryrox-one-minuta',SESSAO='ryrox-sessao',OUTROS=['ryrox-ponto-minuta','ryrox-despesas-minuta'];
+const OPS=[
+  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerente',admin:true},
+  {id:'op-rosa',nome:'Rosa',nomeCompleto:'Rosa',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerência',admin:true},
+  {id:'op-teste-agro1',nome:'Tratorista',nomeCompleto:'Tratorista Teste',cod:'5555',marca:'agro',funcao:'Tratorista'},
+  {id:'op-teste-agro2',nome:'Manuel',nomeCompleto:'Manuel Teste',cod:'6666',marca:'agro',funcao:'Chefe de equipa',chefe:true},
+  {id:'op-teste-crew',nome:'Udine',nomeCompleto:'Udine (teste Crew)',cod:'1111',marca:'crew',funcao:'Chefe de equipa (prestador)',chefe:true},
+  {id:'op-crew-1',nome:'Trabalhador Crew 1',nomeCompleto:'Trabalhador Crew 1 (teste)',cod:'4444',marca:'crew'},
+  {id:'op-bruno',nome:'Bruno',nomeCompleto:'Bruno (teste)',cod:'7777',marca:'grupo',funcao:'Chefia',chefe:true},
+  {id:'op-luis',nome:'Luís',nomeCompleto:'Luís Costa (teste)',cod:'8888',marca:'grupo',funcao:'Chefia',chefe:true},
+  {id:'op-teste-ind',nome:'David',nomeCompleto:'David (teste Indústria)',cod:'2222',marca:'industria',funcao:'Serralheiro'}];
+const OP=id=>OPS.find(o=>o.id===id);
+const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png'},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png'},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png'},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png'}};
+const P=d=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const PLATAFORMAS=[
+  {id:'ponto',nome:'Registo de Ponto',url:'../ponto/?app=1',cor:'#008bd2',ic:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',sso:false},
+  {id:'despesas',nome:'Despesas',url:'../despesas/?app=1',cor:'#0f1e36',ic:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9.5 9.5a3 3 0 1 1 0 3M8 10.5h4M8 12h4"/>',sso:true},
+  {id:'combustivel',nome:'Combustível',url:'../../combustivel/',cor:'#d68910',ic:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',sso:false},
+  {id:'frota',nome:'Frota',breve:true,cor:'#3d9a2b',ic:'<path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'},
+  {id:'epi',nome:'Ferramentas e EPI',breve:true,cor:'#e87722',ic:'<path d="M4 13a8 8 0 0 1 16 0v2H4z"/><path d="M12 5v3M3 15h18"/>'},
+  {id:'tecnica',nome:'Técnica',breve:true,cor:'#1f4e8c',ic:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>'}];
+
+const BASE_ACESSO={agro:['ponto','despesas','combustivel'],crew:['ponto','despesas'],industria:['ponto','despesas'],grupo:['ponto','despesas','combustivel']};
+function acessosDe(id){const o=OP(id);if(!o)return[];if(o.admin)return PLATAFORMAS.map(p=>p.id);return (E.acessos&&E.acessos[id])||BASE_ACESSO[o.marca]||[]}
+// ---------- estado ----------
+let E=JSON.parse(localStorage.getItem(CH)||'null')||{tema:'claro',codigos:{},rostos:{},rostosDesc:{}};
+E.acessos=E.acessos||{};E.sel=E.sel||[];E.codigos=E.codigos||{};E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};
+// rostos e códigos já registados nas outras plataformas deste telemóvel também servem aqui
+OUTROS.forEach(k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o)return;
+  Object.entries(o.rostosDesc||{}).forEach(([i,v])=>{if(OP(i)&&!E.rostosDesc[i])E.rostosDesc[i]=v});
+  Object.entries(o.rostos||{}).forEach(([i,v])=>{if(OP(i)&&!E.rostos[i])E.rostos[i]=v});
+  Object.entries(o.codigos||{}).forEach(([i,v])=>{if(!E.codigos[i])E.codigos[i]=v})}catch(e){}});
+let V={ecra:'inicio'};
+function lerSessao(){try{const s=JSON.parse(localStorage.getItem(SESSAO)||'null');if(s&&OP(s.opId)&&Date.now()-new Date(s.em)<12*36e5)return s}catch(e){}return null}
+E.opId=(lerSessao()||{}).opId||null;
+
+const esc=x=>String(x??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
+function verFoto(src){const d=document.createElement('div');d.id='vf';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
+// a sessão é partilhada por todas as plataformas: entrar aqui entra em todas, sair de uma sai de todas
+function gravar(){const s=lerSessao();
+  if(E.opId){if(!s||s.opId!==E.opId)localStorage.setItem(SESSAO,JSON.stringify({opId:E.opId,nome:OP(E.opId).nome,via:E.via||'codigo',em:new Date().toISOString(),de:'RYROX ONE'}))}else localStorage.removeItem(SESSAO);
+  try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}desenhar()}
+function desenhar(){telApp();if(!APP){simRosto();escritorio()}const s=document.getElementById('sess');if(s){const x=lerSessao();s.textContent=x?`Sessão aberta: ${x.nome} · entrou por ${x.via==='rosto'?'rosto':'código'} · ${x.de||''} · ${x.em.slice(11,16)}`:'Sem sessão aberta.'}}
+function inicio(){V={ecra:'inicio'};desenhar()}
+const marcaAtual=()=>E.opId?(OP(E.opId).marca||'grupo'):'grupo';
+const norm=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+
+function telApp(){const a=document.getElementById('app');document.getElementById('ecra').className='ecra '+marcaAtual();
+  if(V.cam){a.innerHTML=ecraCam();ligarCam();return}
+  if(!E.opId){a.innerHTML=`<div class="corpo login ${E.tema==='escuro'?'escuro':''}">
+    <button class="tema" onclick="E.tema=E.tema==='escuro'?'claro':'escuro';gravar()">${E.tema==='escuro'?'☀ Claro':'☾ Escuro'}</button>
+    <div class="login-logo"><img src="img/logo-grupo-vertical${E.tema==='escuro'?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">RYROX ONE</div></div>
+    <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
+    <input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" onkeydown="if(event.key==='Enter')login()">
+    <div class="erro" id="lErro">${V.erroRosto?esc(typeof V.erroRosto==='string'?V.erroRosto:'Não reconheci a cara. Entre com o nome e o código.'):''}</div>
+    <button class="btn p" onclick="login()">Entrar</button>
+    <div class="ou">ou</div>
+    <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button></div>`;return}
+  const op=OP(E.opId),M=MARCAS[marcaAtual()];
+  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}" title="Voltar ao início" style="cursor:pointer" onclick="inicio()"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">RYROX ONE</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
+  const h=new Date().getHours(),sd=h<12?'Bom dia':h<20?'Boa tarde':'Boa noite';
+  let c=`<div class="ola">${sd}, ${esc(op.nome)}</div><p class="mudo">${M.nome}${op.funcao?' · '+esc(op.funcao):''}</p>
+    <div class="plats">${PLATAFORMAS.filter(p=>acessosDe(E.opId).includes(p.id)).map(p=>p.breve?`<div class="plat breve"><span class="ico" style="background:${p.cor}">${P(p.ic)}</span>${p.nome}<small>em breve</small></div>`
+      :`<a class="plat" href="${p.url}" onclick="abrir(event,'${p.id}')">${p.sso?'<span class="sso">já entra</span>':''}<span class="ico" style="background:${p.cor}">${P(p.ic)}</span>${p.nome}</a>`).join('')}</div>${acessosDe(E.opId).length?'':'<p class="vazio" style="text-align:center">Ainda não tem plataformas ativas. Fale com o escritório.</p>'}`;
+  c+=(APP?E.rostosDesc[E.opId]:E.rostos[E.opId])?`<p style="text-align:center;margin:16px 0 0"><button class="mini" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()">Registar o rosto outra vez</button></p>`
+    :`<div class="cart" style="margin-top:16px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel, em todas as plataformas.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
+  a.innerHTML=top+`<div class="corpo">${c}</div>`}
+function abrir(ev,id){const p=PLATAFORMAS.find(x=>x.id===id);if(APP)return; // no telemóvel abre na mesma janela
+  ev.preventDefault();window.open(p.url,'_blank')}
+function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
+  OPS.filter(o=>o.primeiroCodigo).forEach(o=>{o.cod=E.codigos[o.id]||'';
+    if(!o.cod&&/^\d{4}$/.test(c)&&[norm(o.nome),norm(o.nomeCompleto)].includes(n)){E.codigos[o.id]=c;o.cod=c}});
+  const pal=n.split(' ').filter(Boolean);
+  const o=OPS.find(o=>o.cod&&o.cod===c&&pal.length&&pal.every(p=>norm(o.nome+' '+o.nomeCompleto).split(' ').includes(p)));
+  if(!o){document.getElementById('lErro').textContent='Nome ou código errado. Confirme os 4 últimos números do seu NIF.';return}
+  E.opId=o.id;E.via='codigo';V={ecra:'inicio'};gravar()}
+function simRosto(){const el=document.getElementById('simRosto');if(!el)return;const c=OPS.filter(o=>E.rostos[o.id]);
+  el.innerHTML=`<b>Simulador do rosto</b> (só no computador): quem está à frente da câmara.<select onchange="E.simRosto=this.value;localStorage.setItem(CH,JSON.stringify(E))"><option value="">Ninguém registado</option>${c.map(o=>`<option value="${o.id}" ${E.simRosto===o.id?'selected':''}>${esc(o.nome)}</option>`).join('')}</select>`}
+// ---------- back-office: ativar e desativar funcionalidades por pessoa ----------
+function escritorio(){const el=document.getElementById('esc');if(!el)return;const S=new Set(E.sel),q=norm(E.filtro||'');
+  const l=OPS.filter(o=>!q||norm(o.nome+' '+o.nomeCompleto+' '+MARCAS[o.marca].nome).includes(q));
+  let h=`<input class="pesq" placeholder="Procurar pessoa ou área (ex.: Agro)" value="${esc(E.filtro||'')}" oninput="E.filtro=this.value;escritorio();const i=document.querySelector('#esc .pesq');i.focus();i.setSelectionRange(i.value.length,i.value.length)">`;
+  h+=`<div class="sel-b">${S.size?`<b>${S.size} pessoa(s) escolhida(s)</b> · ${PLATAFORMAS.map(p=>`<span class="sel-p">${p.nome} <button class="mini" onclick="emMassa('${p.id}',true)">Ativar</button><button class="mini" onclick="emMassa('${p.id}',false)">Desativar</button></span>`).join('')} <button class="mini" onclick="E.sel=[];gravar()">Limpar escolha</button>`:'<span class="mudo">Marque a caixa à esquerda para escolher várias pessoas de uma vez.</span>'}</div>`;
+  h+=`<table><tr><th style="width:28px"><input type="checkbox" ${l.length&&l.every(o=>S.has(o.id))?'checked':''} onchange="todos(this.checked)"></th><th>Pessoa</th>${PLATAFORMAS.map(p=>`<th style="text-align:center">${p.nome}${p.breve?'<br><small>em breve</small>':''}</th>`).join('')}</tr>`+
+    l.map(o=>{const A=acessosDe(o.id);return `<tr><td><input type="checkbox" ${S.has(o.id)?'checked':''} onchange="escolher('${o.id}',this.checked)"></td><td><b>${esc(o.nome)}</b><br><small class="mudo">${MARCAS[o.marca].nome}${o.funcao?' · '+esc(o.funcao):''}</small></td>`+
+      PLATAFORMAS.map(p=>`<td style="text-align:center">${o.admin?'<span class="vb e-apr">sempre</span>':`<button class="tg ${A.includes(p.id)?'on':''}" onclick="alternar('${o.id}','${p.id}')" title="${A.includes(p.id)?'Desativar':'Ativar'}"><i></i></button>`}</td>`).join('')+'</tr>'}).join('')+'</table>';
+  h+=`<p class="nota">A gerência tem sempre tudo. Na aplicação a sério estes acessos ficam no RH (ficha de cada pessoa) e valem em todas as plataformas.</p>`;
+  el.innerHTML=h}
+function definir(id,pl,sim){const l=new Set(acessosDe(id));sim?l.add(pl):l.delete(pl);E.acessos[id]=[...l]}
+function alternar(id,pl){definir(id,pl,!acessosDe(id).includes(pl));gravar()}
+function escolher(id,sim){const s=new Set(E.sel);sim?s.add(id):s.delete(id);E.sel=[...s];gravar()}
+function todos(sim){const q=norm(E.filtro||'');const l=OPS.filter(o=>!q||norm(o.nome+' '+o.nomeCompleto+' '+MARCAS[o.marca].nome).includes(q)).map(o=>o.id);E.sel=sim?[...new Set([...E.sel,...l])]:E.sel.filter(x=>!l.includes(x));gravar()}
+function emMassa(pl,sim){E.sel.forEach(id=>{if(!OP(id).admin)definir(id,pl,sim)});gravar()}
+// quando outra plataforma abre ou fecha a sessão, este ecrã acompanha
+addEventListener('storage',e=>{if(e.key===SESSAO){E.opId=(lerSessao()||{}).opId||null;V={ecra:'inicio'};desenhar()}});
+
+// ---------- rosto (mesma peça do Registo de Ponto e das Despesas) ----------
+function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=(max||700)/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
+const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
+function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
+  return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'RYROX ONE':'FOTOGRAFIA DO ROSTO'}</div>
+  <div class="cam ${ok?'ok':(lg||APP?'lendo':'')}" id="camBox"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><canvas class="pts" id="camPts"></canvas><div class="sombra"></div>
+    <div class="moldura"><i></i><i></i><i></i><i></i></div><div class="scan"></div>${!lg&&APP?'<div class="prog"><i id="camProg" style="width:0"></i></div>':''}
+    <div class="certo"><span><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+    <div class="semcam" id="semcam" hidden>Sem câmara neste aparelho (na minuta continua na mesma)</div></div>
+  <p class="cam-t">${ok?'Olá, '+esc(ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
+  <p class="cam-s" id="camMsg">${ok?'A abrir as suas plataformas…':lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
+  ${lg||APP?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
+  ${ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
+function ligarCam(){if(V.cam.ok)return;const v=document.getElementById('vid'),lg=V.cam.modo==='login';
+  const seguir=()=>{if(APP){if(!V.cam.t){V.cam.t=1;lg?reconhecerReal():lerRosto()}return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
+  if(window._st){v.srcObject=window._st;return seguir()}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){document.getElementById('semcam').hidden=false;return seguir()}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)pararCam();seguir()})
+    .catch(()=>{const e=document.getElementById('semcam');if(e)e.hidden=false;seguir()})}
+function pararCam(){if(window._st){window._st.getTracks().forEach(x=>x.stop());window._st=null}}
+function fecharCam(){if(V.cam&&V.cam.t>1)clearTimeout(V.cam.t);pararCam();V.cam=null;telApp()}
+function disparar(){if(APP)return dispararReal();const v=document.getElementById('vid');if(!window._st||!v.videoWidth){document.getElementById('semcam').hidden=false;return}
+  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);camFeita(c.toDataURL('image/jpeg',.75))}
+function camFeita(u,desc){const d=V.cam&&V.cam.destino;pararCam();V.cam=null;
+  if(d==='registo'){V.fotoRosto=u;V.descRosto=desc||null;telApp()}else if(d==='meu'){E.rostos[E.opId]=u;if(desc)E.rostosDesc[E.opId]=desc;gravar()}else telApp()}
+let FAP=null;
+function carregarScript(src){return new Promise((ok,er)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=er;document.head.appendChild(x)})}
+function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
+    .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
+    .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
+async function detetar(el){const f=await carregarFA();return await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor()}
+async function descritor(el){const r=await detetar(el);return r?Array.from(r.descriptor):null}
+const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+const amostras=x=>!x?[]:(typeof x[0]==='number'?[x]:x);
+function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
+function pontos(r,cor){const c=document.getElementById('camPts'),v=document.getElementById('vid');if(!c||!v||!v.videoWidth)return;
+  const W=c.clientWidth,H=c.clientHeight,k=window.devicePixelRatio||1;if(c.width!==W*k){c.width=W*k;c.height=H*k}
+  const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);if(!r)return;
+  const s=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;
+  g.fillStyle=cor||'#3fb4ef';r.landmarks.positions.forEach(p=>{g.beginPath();g.arc(ox+p.x*s,oy+p.y*s,2.2,0,7);g.fill()})}
+function melhor(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;amostras(x).forEach(a=>{const k=distD(d,a);if(k<bd){bd=k;best=id}})});return{best,bd}}
+const LIMIAR=0.55;
+async function dispararReal(){}
+async function lerRosto(){const cam=V.cam;camMsg('A preparar a câmara…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Tente com rede.');return}
+  const lidas=[];let ultimo=0,foto=null;camMsg('Olhe para a câmara, com a cara dentro da moldura.');
+  const volta=async()=>{if(V.cam!==cam)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r&&r.detection.score>.6&&Date.now()-ultimo>350){lidas.push(Array.from(r.descriptor));ultimo=Date.now();
+        const pg=document.getElementById('camProg');if(pg)pg.style.width=(lidas.length/3*100)+'%';
+        if(lidas.length===1){const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)}
+        camMsg('A ler o rosto… '+lidas.length+' de 3');
+        if(lidas.length>=3){pontos(r,'#3d9a2b');camMsg('Rosto registado ✓');setTimeout(()=>{if(V.cam===cam)camFeita(foto,lidas)},700);return}}
+      else if(!r)camMsg('Não vejo a cara. Ponha-a dentro da moldura, com boa luz.')}
+    setTimeout(volta,250)};volta()}
+async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
+  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:'Neste telemóvel ainda não há nenhum rosto registado. Entre com o nome e o código e carregue em «Registar o meu rosto».'};return telApp()}
+  const fim=Date.now()+12000;let mais=9,quem=null,viu=false;camMsg('A reconhecer o seu rosto…');
+  const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r){viu=true;const {best,bd}=melhor(Array.from(r.descriptor));if(bd<mais){mais=bd;quem=best}
+        if(best&&bd<LIMIAR){pontos(r,'#3d9a2b');camMsg('Rosto reconhecido ✓');pararCam();setTimeout(()=>{cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V={ecra:'inicio'};gravar()},900)},500);return}
+        camMsg('A comparar o rosto…')}else camMsg('Ponha a cara dentro da moldura…')}
+    if(Date.now()>fim){pararCam();const sem=Math.max(0,Math.round((1-mais)*100));
+      V={ecra:'inicio',erroRosto:viu?`Não reconheci a cara (teste: o mais parecido foi ${quem?OP(quem).nome:'—'}, ${sem}% de semelhança; para entrar é preciso mais de ${Math.round((1-LIMIAR)*100)}%). Entre com o nome e o código.`:'Não consegui ver a cara. Tente com mais luz. Entre com o nome e o código.'};return telApp()}
+    setTimeout(volta,250)};volta()}
+function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id=E.simRosto,o=id&&E.rostos[id]&&OP(id);
+  if(!o){V={ecra:'inicio',erroRosto:true};return telApp()}
+  V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V={ecra:'inicio'};gravar()},1100)}
+
+
+setInterval(()=>{document.getElementById('relogio').textContent=agora().slice(11,16)},1000);
+document.getElementById('relogio').textContent=agora().slice(11,16);
+if(APP&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+desenhar();
+</script>
+</body>
+</html>
