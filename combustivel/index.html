@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYROX Registo de Combustível</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e36">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RYROX Combustível">
+<meta name="robots" content="noindex, nofollow">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif;--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa;--linha:#d9e1e8;--sup:#f5f7f9;--txt:#17212b;--mudo:#5f6b78;--perigo:#c0392b;--aviso:#b9770e;--ok:#1d7a46}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#e6ebf0;font-family:var(--f);color:var(--txt)}
+#app{max-width:440px;margin:0 auto;min-height:100%;background:var(--sup);display:flex;flex-direction:column;position:relative}
+@media(min-width:600px){#app{min-height:calc(100% - 24px);margin:12px auto;border-radius:24px;overflow:hidden;box-shadow:0 12px 40px #0f1e3633}}
+.agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
+button{font-family:var(--f);cursor:pointer}
+/* entrada (igual ao Registo de Ponto) */
+.login{flex:1;display:flex;flex-direction:column;justify-content:center;padding:24px 28px 50px;background:#fff;position:relative}
+.login.escuro{background:#0f1e36;color:#fff}
+.tema{position:absolute;top:14px;right:14px;border:1px solid #c9d4dc;background:#fff;color:#0f1e36;border-radius:16px;padding:5px 11px;font:600 12.5px var(--f)}
+.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login-logo{text-align:center;margin-bottom:36px}.login-logo img{width:170px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 19px var(--ft);letter-spacing:.2em;color:#008bd2;margin-top:16px;padding-left:.2em;text-align:center}
+.login-nome::before,.login-nome::after{content:'';height:2px;min-width:28px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.login.escuro .login-nome{color:#3fb4ef}
+.campo{width:100%;padding:15px 17px;border:1px solid #c9d4dc;border-radius:14px;font:17px var(--f);background:#fff;margin-bottom:12px;color:var(--txt)}
+.campo:focus{outline:2px solid var(--marca);border-color:var(--marca)}
+.erro{color:var(--perigo);text-align:center;min-height:18px;font-size:14px;margin-bottom:6px}
+.login.escuro .erro{color:#ff8a7a}
+.btn{display:block;width:100%;padding:15px;border:0;border-radius:14px;font:600 17px var(--f);text-align:center}
+.btn.p{background:var(--marca);color:#fff}.btn.s{background:#fff;border:1px solid var(--linha);color:var(--txt);margin-top:10px}
+.login .btn.p{background:#008bd2}
+.btn:disabled{opacity:.45}
+.ou{text-align:center;color:#8a97ab;margin:14px 0;font-size:14px}
+.face-btn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;margin:0 auto;font:600 15px var(--f);color:#0f1e36}
+.login.escuro .face-btn{color:#fff}
+.face-ic{position:relative;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#008bd214;border:2px solid #008bd2;color:#008bd2}
+.login.escuro .face-ic{background:#3fb4ef1a;border-color:#3fb4ef;color:#3fb4ef}
+.face-ic::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:onda 2.4s ease-out infinite}
+@keyframes onda{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.face-btn small{font-weight:400;font-size:12.5px;color:#8a97ab;margin-top:-6px}
+.contas{margin-top:22px;font-size:12px;color:#8a97ab;text-align:center;line-height:1.5}
+/* câmara do rosto */
+.cam-ecra{flex:1;background:#0f1e36;color:#fff;display:flex;flex-direction:column;padding:18px 18px 22px}
+.cam-tit{text-align:center;font:600 13px var(--f);letter-spacing:.2em;color:#3fb4ef;margin:4px 0 14px}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#091425;aspect-ratio:3/4;width:100%}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1)}
+.cam canvas{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1)}
+.cam .moldura{position:absolute;inset:14% 16%;border:3px solid #3fb4ef;border-radius:46%}
+.cam.ok .moldura{border-color:#3d9a2b}
+.cam-t{text-align:center;font:600 19px var(--f);margin:16px 0 4px}.cam-s{text-align:center;color:#a9b8cc;margin:0 0 16px;font-size:14px;min-height:20px}
+.prog{height:6px;background:#ffffff22;border-radius:4px;margin-top:10px;overflow:hidden}.prog i{display:block;height:100%;background:#3fb4ef;transition:width .3s}
+/* dentro do programa */
+.top{background:var(--marca-esc);color:#fff;padding:10px 14px;display:flex;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+.top img{height:28px}
+.top .nm{line-height:1.15;font-size:14px}.top .nm small{display:block;font:600 10.5px var(--f);letter-spacing:.14em;opacity:.8}
+.top .sair{margin-left:auto;background:none;border:1px solid #ffffff44;color:#fff;border-radius:8px;padding:5px 9px;font-size:12.5px}
+.net{font-size:12px;text-align:center;padding:5px;background:#fff3cd;color:#7a5a00}
+.net.ok{background:#e8f6ee;color:var(--ok)}
+.corpo{flex:1;padding:14px 14px 90px;display:flex;flex-direction:column;gap:12px}
+.tit{font:700 19px var(--ft);letter-spacing:.04em;color:var(--marca-esc);text-transform:uppercase;margin:2px 0 0}
+.sub{font-size:13px;color:var(--mudo);margin:-6px 0 0}
+.gps{background:#dbeafa;color:#1f5f99;border-radius:12px;padding:9px 12px;font-size:13px;display:flex;gap:8px;align-items:flex-start}
+.gps.sem{background:#fde8e6;color:var(--perigo)}
+.grelha{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.tile{border:2px solid var(--linha);border-radius:18px;padding:16px 8px 12px;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:6px;font:600 15px var(--f);color:var(--marca-esc);background:#fff;text-align:center}
+.tile svg{width:70px;height:70px;color:var(--marca)}
+.tile small{font-weight:400;font-size:11.5px;color:var(--mudo);margin-top:-3px;line-height:1.25}
+.tile:active,.tile.on{border-color:var(--marca);background:var(--claro)}
+.cab{display:flex;align-items:center;gap:12px;background:#fff;border:1px solid var(--linha);border-radius:14px;padding:8px 12px}
+.cab svg{width:44px;height:44px;color:var(--marca);flex:none}
+.cab b{display:block;font-size:15px}.cab small{color:var(--mudo)}
+.cab .mud{margin-left:auto;background:none;border:0;color:var(--marca);font-weight:600;font-size:13px}
+.lbl{font:600 12px var(--f);text-transform:uppercase;letter-spacing:.06em;color:var(--mudo);margin-bottom:-4px}
+.lista{background:#fff;border:1px solid var(--linha);border-radius:14px;overflow:hidden}
+.lista button{display:block;width:100%;text-align:left;border:0;border-bottom:1px solid #eef1f4;background:#fff;padding:11px 13px;font-size:14.5px;color:var(--txt)}
+.lista button:last-child{border-bottom:0}
+.lista button.on{background:var(--claro);box-shadow:inset 4px 0 0 var(--marca)}
+.lista i{font-style:normal;display:block;font-size:12.5px;color:var(--mudo);margin-top:2px}
+.lista .tag{float:right;font-size:11px;border-radius:10px;padding:2px 8px;background:var(--claro);color:var(--marca-esc);font-weight:600}
+.vazio{padding:12px;color:var(--mudo);font-size:13.5px;text-align:center}
+.comb{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cb{display:flex;align-items:center;gap:10px;border:2px solid var(--linha);border-radius:14px;padding:9px 10px;font:600 14px var(--f);background:#fff;text-align:left;color:var(--txt)}
+.cb .cor{width:30px;height:30px;border-radius:9px;flex:none;display:flex;align-items:center;justify-content:center;color:#fff}
+.cb .cor svg{width:18px;height:18px}
+.cb small{display:block;font-weight:400;font-size:11px;color:var(--mudo)}
+.cb.on{border-color:var(--marca);background:var(--claro)}
+.foto{border:2px dashed var(--marca);border-radius:16px;min-height:120px;display:flex;align-items:center;justify-content:center;flex-direction:column;gap:4px;color:var(--marca);font-weight:700;background:#fff;position:relative;overflow:hidden;text-align:center;padding:10px}
+.foto small{font-weight:400;color:var(--mudo)}
+.foto img{max-width:100%;max-height:220px;border-radius:10px}
+.foto input{position:absolute;inset:0;opacity:0}
+.leit{border-radius:12px;padding:9px 12px;font-size:13.5px}
+.leit.ok{background:#e8f6ee;color:var(--ok)}.leit.av{background:#fff3cd;color:#7a5a00}.leit.a{background:#eaf3fb;color:#1f5f99}
+.duas{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.cp label{display:block;font-size:12.5px;color:var(--mudo);margin:0 0 4px}
+.cp input,.cp select,.cp textarea{width:100%;padding:12px 13px;border:1px solid #c9d4dc;border-radius:12px;font:16px var(--f);background:#fff;color:var(--txt)}
+.pesq{width:100%;padding:13px 14px 13px 40px;border:1px solid #c9d4dc;border-radius:14px;font:16px var(--f);background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 24 24' fill='none' stroke='%235f6b78' stroke-width='2'%3E%3Ccircle cx='11' cy='11' r='7'/%3E%3Cpath d='M20 20l-4-4'/%3E%3C/svg%3E") no-repeat 12px center}
+.obra{background:#fff;border:2px solid var(--linha);border-radius:14px;padding:10px 12px;text-align:left;width:100%;font-size:14px;color:var(--txt)}
+.obra.on{border-color:var(--marca);background:var(--claro)}
+.obra b{font-size:15px}.obra .q{color:var(--mudo);font-size:12.5px;margin-top:3px}
+.obra .eq{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.obra .eq span{font-size:11.5px;background:#eef2f6;border-radius:10px;padding:2px 8px}
+.obra .eq span.hit{background:#fff1cc;font-weight:600}
+.paga{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-left:4px}
+.paga.cli{background:#e8f6ee;color:var(--ok)}.paga.ryx{background:#fde8e6;color:var(--perigo)}
+.pay{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.pay button{border:2px solid var(--linha);border-radius:14px;background:#fff;padding:10px 4px;font:600 13px var(--f);color:var(--txt)}
+.pay button small{display:block;font-weight:400;font-size:11px;color:var(--mudo)}
+.pay button.on{border-color:var(--marca);background:var(--claro)}
+.resumo{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:4px 12px}
+.resumo div{display:flex;justify-content:space-between;gap:10px;padding:7px 0;border-bottom:1px solid #eef1f4;font-size:14px}
+.resumo div:last-child{border:0}.resumo span{color:var(--mudo)}
+.barra{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:440px;background:#fff;border-top:1px solid var(--linha);display:flex;z-index:6}
+.barra button{flex:1;border:0;background:none;padding:9px 0 12px;font:600 12px var(--f);color:var(--mudo);display:flex;flex-direction:column;align-items:center;gap:3px}
+.barra button svg{width:24px;height:24px}
+.barra button.on{color:var(--marca)}
+.reg{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:10px 12px;display:flex;gap:10px;align-items:center}
+.reg img{width:52px;height:52px;object-fit:cover;border-radius:10px;flex:none}
+.reg svg{width:40px;height:40px;color:var(--marca);flex:none}
+.reg .t{flex:1;font-size:13.5px}.reg .t b{font-size:15px}.reg .t i{font-style:normal;color:var(--mudo);display:block;font-size:12.5px}
+.reg .l{font:700 17px var(--ft);text-align:right}
+.est{font-size:11px;border-radius:10px;padding:2px 7px;font-weight:600}
+.est.fila{background:#fff3cd;color:#7a5a00}.est.env{background:#e8f6ee;color:var(--ok)}
+.kpi{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.kpi div{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:10px 12px}
+.kpi b{display:block;font:700 22px var(--ft);color:var(--marca-esc)}.kpi span{font-size:12px;color:var(--mudo)}
+table{width:100%;border-collapse:collapse;background:#fff;border-radius:14px;overflow:hidden;font-size:13px}
+th,td{padding:8px 9px;border-bottom:1px solid #eef1f4;text-align:left}th{background:#f0f3f6;font-weight:600;font-size:12px;color:var(--mudo)}
+td.n,th.n{text-align:right}
+.mini{background:none;border:1px solid var(--linha);border-radius:10px;padding:6px 10px;font-size:13px;color:var(--mudo)}
+.feito{text-align:center;padding:30px 10px}
+.feito .v{width:84px;height:84px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;margin:0 auto 14px}
+.vis{position:fixed;inset:0;background:#000d;z-index:20;display:flex;align-items:center;justify-content:center}.vis img{max-width:96%;max-height:90%}
+</style></head>
+<body><div id="app"></div>
+<script>
+const DADOS={"operadores": [{"id": "op-teste-agro1", "nome": "Tratorista", "nomeCompleto": "Tratorista Teste", "cod": "5555", "marca": "agro"}, {"id": "op-teste-agro2", "nome": "Manuel", "nomeCompleto": "Manuel Teste", "cod": "6666", "marca": "agro", "chefe": true}, {"id": "op-teste-agro3", "nome": "António", "nomeCompleto": "António Teste", "cod": "7777", "marca": "agro"}, {"id": "op-teste-crew", "nome": "Udine", "nomeCompleto": "Udine Teste", "cod": "1111", "marca": "crew", "chefe": true}, {"id": "op-teste-ind", "nome": "David", "nomeCompleto": "David Teste", "cod": "2222", "marca": "industria"}, {"id": "op-teste-esc", "nome": "Escritório", "nomeCompleto": "Escritório Teste", "cod": "9999", "marca": "grupo"}], "maquinas": [{"id": "m-6r150", "tipo": "trator", "nome": "JD 6R 150", "mat": "05-TR-12", "habitual": "op-teste-agro1"}, {"id": "m-6155m", "tipo": "trator", "nome": "JD 6155M", "mat": "22-TR-40", "habitual": "op-teste-agro3"}, {"id": "m-5100", "tipo": "trator", "nome": "JD 5100GF", "mat": "61-TR-03", "habitual": "op-teste-agro2"}, {"id": "m-retro", "tipo": "maquina", "nome": "Retroescavadora JCB 3CX", "mat": "", "habitual": "op-teste-ind"}, {"id": "m-empil", "tipo": "maquina", "nome": "Empilhador Manitou", "mat": "", "habitual": null}, {"id": "m-dep1", "tipo": "deposito", "nome": "Depósito 1 (1000 L)", "mat": "", "habitual": null}, {"id": "m-dep2", "tipo": "deposito", "nome": "Depósito 2 (600 L)", "mat": "", "habitual": null}, {"id": "m-cam1", "tipo": "camiao", "nome": "Camião Isuzu N35", "mat": "AA-11-BB", "habitual": "op-teste-crew"}, {"id": "m-lig1", "tipo": "ligeiro", "nome": "Carrinha Toyota Hilux", "mat": "41-XZ-08", "habitual": "op-teste-agro2"}, {"id": "m-lig2", "tipo": "ligeiro", "nome": "Ligeiro Renault Clio", "mat": "BC-22-DE", "habitual": "op-teste-esc"}], "obras": [{"id": "o-1", "n": "OS-0101", "cliente": "Cliente A (exemplo)", "herdade": "Herdade do Monte Novo", "zona": "Zona 3", "servico": "Tratamento fitossanitário", "paga": "cliente", "equipa": ["op-teste-agro3", "op-teste-agro1"], "maquinas": ["m-6155m"], "centro": [38.0102, -7.918]}, {"id": "o-2", "n": "OS-0102", "cliente": "Cliente B (exemplo)", "herdade": "Herdade da Ribeira", "zona": "Zona 1", "servico": "Poda mecânica", "paga": "ryrox", "equipa": ["op-teste-agro2"], "maquinas": ["m-5100"], "centro": [38.0581, -8.1152]}, {"id": "o-3", "n": "OS-0103", "cliente": "Cliente C (exemplo)", "herdade": "Quinta do Vale", "zona": "Zona 2", "servico": "Herbicida", "paga": "cliente", "equipa": ["op-teste-crew"], "maquinas": [], "centro": [37.95, -7.86]}, {"id": "o-4", "n": "OS-0104", "cliente": "Cliente D (exemplo)", "herdade": "Serralharia · obra em Beja", "zona": "", "servico": "Montagem de estrutura", "paga": "ryrox", "equipa": ["op-teste-ind"], "maquinas": ["m-retro"], "centro": [38.0151, -7.8632]}], "postos": [{"id": "p-sede", "nome": "Posto da empresa · sede", "empresa": true, "centro": [38.06, -8.114]}]};
+const CH='ryrox-combustivel-minuta';
+const PONTO='ryrox-ponto-minuta';          // mesma origem: o rosto registado no Ponto serve aqui
+const APP=true;
+let E=JSON.parse(localStorage.getItem(CH)||'null')||{tema:'claro',opId:null,regs:[],rostosDesc:{},n:0};
+let V={ecra:'inicio'};
+let FIX=null,FIXERR=null;
+const OPS=DADOS.operadores,MAQ=DADOS.maquinas,OBRAS=DADOS.obras,POSTOS=DADOS.postos;
+const OP=id=>OPS.find(o=>o.id===id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().trim();
+const num=s=>{if(s==null||s==='')return null;const x=parseFloat(String(s).replace(/\s/g,'').replace(',','.'));return isNaN(x)?null:x};
+const fmt=(x,d=1)=>x==null?'—':x.toLocaleString('pt-PT',{minimumFractionDigits:d,maximumFractionDigits:d});
+const eur=x=>x==null?'—':x.toLocaleString('pt-PT',{style:'currency',currency:'EUR'});
+function gravar(){try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){alerta('O telemóvel está sem espaço para guardar fotografias.')}desenhar()}
+function alerta(t){V.aviso=t;desenhar()}
+
+/* ---------- desenhos (mesmo traço da bomba) ---------- */
+const S=(p)=>`<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linejoin="round" stroke-linecap="round">${p}</svg>`;
+const IC={
+ trator:S(`<path d="M13 33V13h15l5 15"/><path d="M17 17h9l3 9h-12z"/><path d="M33 28h17a4 4 0 0 1 4 4v8"/><path d="M45 28v-9"/><path d="M33 40h10"/><circle cx="21" cy="43" r="11"/><circle cx="21" cy="43" r="4"/><circle cx="51" cy="47" r="7"/><circle cx="51" cy="47" r="2"/>`),
+ camiao:S(`<rect x="4" y="13" width="35" height="27" rx="2"/><path d="M39 21h11l9 11v10H39"/><path d="M43 25h6l5 6H43z"/><path d="M4 44h7M23 44h17M56 44h3"/><circle cx="17" cy="45" r="5.5"/><circle cx="48" cy="45" r="5.5"/>`),
+ ligeiro:S(`<path d="M5 43v-8a3 3 0 0 1 2.4-3L17 30l7-8a4 4 0 0 1 3-1.4h12a4 4 0 0 1 3 1.4L50 30l7 1.4a3 3 0 0 1 2.4 3V43"/><path d="M22 30l4.5-5.6h6V30z"/><path d="M36.5 24.4H40l5 5.6h-8.5z"/><path d="M5 43h6M25 43h14M53 43h6"/><circle cx="18" cy="43" r="6"/><circle cx="46" cy="43" r="6"/>`),
+ maquina:S(`<rect x="5" y="45" width="36" height="11" rx="5.5"/><circle cx="12" cy="50.5" r="1.6"/><circle cx="23" cy="50.5" r="1.6"/><circle cx="34" cy="50.5" r="1.6"/><path d="M9 45v-9h28v9"/><path d="M11 36V22h12l3 14"/><path d="M15 26h6l1.5 6H15z"/><path d="M33 36l9-21 13 9"/><path d="M55 24l3 11-9-2z"/>`),
+ deposito:S(`<rect x="6" y="18" width="52" height="26" rx="13"/><path d="M22 18v26M42 18v26"/><path d="M28 18v-5h8v5"/><path d="M12 44v6M52 44v6M8 50h48"/>`),
+ posto:S(`<path d="M12 54V14a4 4 0 0 1 4-4h16a4 4 0 0 1 4 4v40"/><rect x="17" y="16" width="14" height="10" rx="1.5"/><path d="M36 26h5a4 4 0 0 1 4 4v14a3.5 3.5 0 0 0 7 0V24l-6-7"/><path d="M8 54h32"/>`),
+};
+const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
+const GOTA=`<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2.5S5.5 10 5.5 14.5a6.5 6.5 0 0 0 13 0C18.5 10 12 2.5 12 2.5z"/></svg>`;
+const TIPOS=[
+ {id:'trator',nome:'Trator',contador:true,comb:'agricola'},
+ {id:'camiao',nome:'Camião',fatura:true,comb:'rodoviario'},
+ {id:'ligeiro',nome:'Ligeiro',sub:'carro ou carrinha',fatura:true,comb:'rodoviario'},
+ {id:'maquina',nome:'Máquina',sub:'retro, giratória, empilhador',contador:true,comb:'agricola'},
+ {id:'deposito',nome:'Depósito',sub:'para levar a uma obra',contador:true,comb:'agricola'},
+ {id:'posto',nome:'Posto da empresa',sub:'descarga do fornecedor',comb:'agricola'},
+];
+const COMB={agricola:{nome:'Gasóleo agrícola',sub:'verde',cor:'#2e7d32'},rodoviario:{nome:'Gasóleo rodoviário',sub:'camiões e ligeiros',cor:'#37474f'},gasolina:{nome:'Gasolina',sub:'95 / 98',cor:'#c62828'},adblue:{nome:'AdBlue',sub:'',cor:'#1565c0'}};
+const PAG={dinheiro:{nome:'Dinheiro meu',sub:'fica a haver'},mbway:{nome:'MB Way',sub:'desconta-se'},revolut:{nome:'Cartão Revolut',sub:'da empresa'}};
+const tipo=id=>TIPOS.find(t=>t.id===id);
+
+/* ---------- GPS ---------- */
+function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const h=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(h))}
+function ligarGPS(){if(!navigator.geolocation){FIXERR='Este telemóvel não dá a localização.';return}
+ navigator.geolocation.watchPosition(p=>{const novo=!FIX;FIX={lat:p.coords.latitude,lon:p.coords.longitude,prec:Math.round(p.coords.accuracy)};FIXERR=null;
+   if(!E.local){E.local=[FIX.lat,FIX.lon];try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}}
+   if(novo)desenhar()},
+  e=>{FIXERR=e.code===1?'Sem autorização para a localização. Ative-a nas definições do telemóvel.':'Ainda sem localização…';desenhar()},{enableHighAccuracy:true,maximumAge:30000,timeout:20000})}
+// a obra e o posto de teste ficam onde a aplicação for aberta pela primeira vez
+function postos(){const l=POSTOS.map(p=>({...p}));if(E.local){l.unshift({id:'p-teste',nome:'Posto da empresa (teste: aqui)',empresa:true,centro:E.local})}return l}
+function obras(){const l=OBRAS.map(o=>({...o}));if(E.local){l.unshift({id:'o-teste',n:'OS-0999',cliente:'Cliente de teste',herdade:'Herdade de teste (aqui)',zona:'Zona 1',servico:'Tratamento fitossanitário',paga:'cliente',equipa:['op-teste-agro1','op-teste-agro2'],maquinas:['m-6r150'],centro:E.local})}return l}
+function postoPerto(){if(!FIX)return null;let b=null,bd=9e9;postos().forEach(p=>{const d=dist([FIX.lat,FIX.lon],p.centro);if(d<bd){bd=d;b=p}});return b&&bd<0.5?{...b,d:bd}:null}
+function gpsHtml(){if(FIX){const p=postoPerto();return `<div class="gps">📍<div>${p?`<b>${esc(p.nome)}</b><br>`:'<b>Fora de um posto conhecido</b><br>'}<small>${FIX.lat.toFixed(5)}, ${FIX.lon.toFixed(5)} · ± ${FIX.prec} m</small></div></div>`}
+ return `<div class="gps sem">📍<div>${esc(FIXERR||'A procurar a localização…')}<br><small>Sem localização não se grava o abastecimento.</small></div></div>`}
+
+/* ---------- entrada ---------- */
+function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
+ const o=OPS.find(x=>(norm(x.nome)===n||norm(x.nomeCompleto)===n)&&x.cod===c);
+ if(!o){V.erro='Utilizador ou código errado.';return desenhar()}
+ E.opId=o.id;V={ecra:'inicio'};gravar()}
+function rostos(){const r={...(E.rostosDesc||{})};try{const p=JSON.parse(localStorage.getItem(PONTO)||'null');if(p&&p.rostosDesc)Object.entries(p.rostosDesc).forEach(([k,v])=>{if(!r[k])r[k]=v})}catch(e){}return r}
+let FAP=null;
+function carregarScript(src){return new Promise((ok,er)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=er;document.head.appendChild(x)})}
+function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+ FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
+  .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
+  .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
+async function detetar(el){const f=await carregarFA();return await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor()}
+const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+const amostras=x=>!x?[]:(typeof x[0]==='number'?[x]:x);
+const LIMIAR=0.55;
+function melhor(d){let best=null,bd=9;Object.entries(rostos()).forEach(([id,x])=>{if(!OP(id))return;amostras(x).forEach(a=>{const k=distD(d,a);if(k<bd){bd=k;best=id}})});return{best,bd}}
+function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
+function pontos(r,cor){const c=document.getElementById('camPts'),v=document.getElementById('vid');if(!c||!v||!v.videoWidth)return;
+ const W=c.clientWidth,H=c.clientHeight,k=window.devicePixelRatio||1;if(c.width!==W*k){c.width=W*k;c.height=H*k}
+ const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);if(!r)return;
+ const s=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;
+ g.fillStyle=cor||'#3fb4ef';r.landmarks.positions.forEach(p=>{g.beginPath();g.arc(ox+p.x*s,oy+p.y*s,2.2,0,7);g.fill()})}
+function ecraCam(){const lg=V.cam.modo==='login';
+ return `<div class="cam-ecra"><div class="cam-tit">${lg?'REGISTO DE COMBUSTÍVEL':'REGISTAR O ROSTO'}</div>
+ <div class="cam ${V.cam.ok?'ok':''}"><video id="vid" autoplay playsinline muted></video><canvas id="camPts"></canvas><div class="moldura"></div></div>
+ ${lg?'':'<div class="prog"><i id="camProg" style="width:0"></i></div>'}
+ <p class="cam-t">${V.cam.ok?'Olá, '+esc(V.cam.ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
+ <p class="cam-s" id="camMsg">${lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
+ ${V.cam.ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
+function ligarCam(){if(V.cam.lig)return;V.cam.lig=1;const lg=V.cam.modo==='login';
+ if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){camMsg('Sem câmara neste aparelho.');return}
+ navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)return pararCam();lg?reconhecerReal():lerRosto()})
+  .catch(()=>camMsg('Sem autorização para a câmara.'))}
+function pararCam(){if(window._st){window._st.getTracks().forEach(x=>x.stop());window._st=null}}
+function fecharCam(){pararCam();V={ecra:'inicio'};desenhar()}
+async function lerRosto(){const cam=V.cam;camMsg('A preparar a câmara…');
+ try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Tente com rede.');return}
+ const lidas=[];let ultimo=0;camMsg('Olhe para a câmara, com a cara dentro da moldura.');
+ const volta=async()=>{if(V.cam!==cam)return;const v=document.getElementById('vid');
+  if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}if(V.cam!==cam)return;pontos(r);
+   if(r&&r.detection.score>.6&&Date.now()-ultimo>350){lidas.push(Array.from(r.descriptor));ultimo=Date.now();
+    const pg=document.getElementById('camProg');if(pg)pg.style.width=(lidas.length/3*100)+'%';camMsg('A ler o rosto… '+lidas.length+' de 3');
+    if(lidas.length>=3){pontos(r,'#3d9a2b');camMsg('Rosto registado ✓');setTimeout(()=>{if(V.cam!==cam)return;pararCam();E.rostosDesc[E.opId]=lidas;V={ecra:'inicio',aviso:'Rosto registado. Da próxima vez pode entrar só a olhar para o telemóvel.'};gravar()},700);return}}
+   else if(!r)camMsg('Não vejo a cara. Ponha-a dentro da moldura, com boa luz.')}
+  setTimeout(volta,250)};volta()}
+async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
+ try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
+ if(!Object.keys(rostos()).length){pararCam();V={ecra:'inicio',erro:'Neste telemóvel ainda não há nenhum rosto registado. Entre com o nome e o código e carregue em «Registar o meu rosto».'};return desenhar()}
+ const fim=Date.now()+12000;let viu=false;camMsg('A reconhecer o seu rosto…');
+ const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
+  if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}if(V.cam!==cam)return;pontos(r);
+   if(r){viu=true;const {best,bd}=melhor(Array.from(r.descriptor));
+    if(best&&bd<LIMIAR){pontos(r,'#3d9a2b');pararCam();cam.ok=OP(best).nome;desenhar();setTimeout(()=>{E.opId=best;V={ecra:'inicio'};gravar()},900);return}
+    camMsg('A comparar o rosto…')}else camMsg('Ponha a cara dentro da moldura…')}
+  if(Date.now()>fim){pararCam();V={ecra:'inicio',erro:viu?'Não reconheci a cara. Entre com o nome e o código.':'Não consegui ver a cara. Tente com mais luz, ou entre com o nome e o código.'};return desenhar()}
+  setTimeout(volta,250)};volta()}
+
+function ecraLogin(){const es=E.tema==='escuro';
+ return `<div class="login ${es?'escuro':''}">
+ <button class="tema" onclick="E.tema=E.tema==='escuro'?'claro':'escuro';gravar()">${es?'☀ Claro':'☾ Escuro'}</button>
+ <div class="login-logo"><img src="img/logo-grupo-vertical${es?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">REGISTO DE COMBUSTÍVEL</div></div>
+ <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
+ <input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" onkeydown="if(event.key==='Enter')login()">
+ <div class="erro">${esc(V.erro||'')}</div>
+ <button class="btn p" onclick="login()">Entrar</button>
+ <div class="ou">ou</div>
+ <button class="face-btn" onclick="V={cam:{modo:'login'}};desenhar()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button>
+ <div class="contas">Versão de teste · contas: Tratorista/5555 · Manuel/6666 · Udine/1111 · David/2222 · Escritório/9999</div></div>`}
+
+/* ---------- abastecimento ---------- */
+function novo(t){const op=OP(E.opId),tp=tipo(t);V={ecra:'qual',a:{tipo:t,comb:tp.comb,opId:E.opId}};
+ // trator / máquina: o dele primeiro (o do Ponto, se houver)
+ if(t==='trator'||t==='maquina'){const m=MAQ.find(x=>x.tipo===t&&x.habitual===E.opId);if(m)V.a.maqId=m.id}
+ if(t==='posto'){const p=postoPerto();V.a.maqId=(p&&p.empresa)?p.id:'p-sede';V.ecra='dados'}
+ desenhar()}
+function maqsDo(t){if(t==='posto')return postos().filter(p=>p.empresa).map(p=>({id:p.id,nome:p.nome}));return MAQ.filter(m=>m.tipo===t)}
+function ondeEsta(maqId){const o=obras().find(o=>(o.maquinas||[]).includes(maqId));return o}
+function ecraQual(){const a=V.a,tp=tipo(a.tipo),q=norm(V.qm||'');
+ const l=maqsDo(a.tipo).filter(m=>!q||norm(m.nome+' '+(m.mat||'')+' '+((OP(m.habitual)||{}).nome||'')).includes(q));
+ return `${cab(a)}
+ <div class="lbl">${a.tipo==='deposito'?'Qual depósito?':'Qual?'}</div>
+ <input class="pesq" placeholder="Matrícula, nome ou condutor…" value="${esc(V.qm||'')}" oninput="V.qm=this.value;desenhar();focar('.pesq')">
+ <div class="lista">${l.map(m=>{const o=ondeEsta(m.id),h=OP(m.habitual);return `<button class="${a.maqId===m.id?'on':''}" onclick="V.a.maqId='${m.id}';desenhar()">${m.habitual===E.opId?'<span class="tag">o meu</span>':''}<b>${esc(m.nome)}</b>${m.mat?' · '+esc(m.mat):''}<i>${h?esc(h.nome):''}${o?(h?' · ':'')+esc(o.herdade):''}</i></button>`}).join('')||'<div class="vazio">Nada encontrado.</div>'}</div>
+ <div class="lbl">Que combustível?</div>
+ <div class="comb">${Object.entries(COMB).map(([k,c])=>`<button class="cb ${a.comb===k?'on':''}" onclick="V.a.comb='${k}';desenhar()"><span class="cor" style="background:${c.cor}">${GOTA}</span><span>${c.nome}<small>${c.sub}</small></span></button>`).join('')}</div>
+ <button class="btn p" ${a.maqId?'':'disabled'} onclick="V.ecra='dados';desenhar();scrollTo(0,0)">Seguinte</button>`}
+function cab(a){const tp=tipo(a.tipo),m=a.maqId&&(maqsDo(a.tipo).find(x=>x.id===a.maqId));
+ return `<div class="cab">${IC[a.tipo]}<div><b>${tp.nome}${m?' · '+esc(m.nome):''}</b><small>${COMB[a.comb].nome}${m&&m.mat?' · '+esc(m.mat):''}</small></div><button class="mud" onclick="V={ecra:'inicio'};desenhar()">Mudar</button></div>`}
+
+// fotografia: comprime e tenta ler (OCR) os números
+function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=Math.min(1,(max||1100)/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.72))};im.src=r.result};r.readAsDataURL(fl)}
+let TSP=null;
+function carregarOCR(){if(TSP)return TSP;TSP=carregarScript('https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js').catch(e=>{TSP=null;throw e});return TSP}
+function foto(fl){comprimir(fl,u=>{V.a.foto=u;V.a.ocr={estado:'a ler'};desenhar();lerFoto(u)})}
+async function lerFoto(u){const a=V.a;
+ try{await carregarOCR();const r=await Tesseract.recognize(u,'por');if(V.a!==a)return;const t=r.data.text||'';a.ocr={estado:'lido',texto:t};interpretar(a,t)}
+ catch(e){if(V.a!==a)return;a.ocr={estado:'falhou'}}
+ desenhar()}
+function interpretar(a,t){const T=t.replace(/[Oo](?=\d)/g,'0');const achados=[];
+ const m1=T.match(/(\d{1,4}[.,]\d{1,3})\s*(l\b|lt|litros|ltr)/i)||T.match(/(?:litros|quantidade|qtd\.?)\D{0,12}(\d{1,4}[.,]\d{1,3})/i);
+ if(m1&&!a.litros){a.litros=String(num(m1[1])).replace('.',',');achados.push('litros')}
+ if(tipo(a.tipo).fatura||a.tipo==='posto'){
+  const m2=T.match(/total[^\d\n]{0,20}(\d{1,5}[.,]\d{2})/i);if(m2&&!a.total){a.total=String(num(m2[1])).replace('.',',');achados.push('total')}
+  const m3=T.match(/(?:NIF|contribuinte|N\.?\s?I\.?\s?F\.?)\D{0,15}(\d{9})/i);if(m3&&!a.nif){a.nif=m3[1];achados.push('NIF')}
+  const m4=T.match(/\b((?:FT|FS|FR|GT|FAC)\s?[A-Z0-9]*\s?\d{2,4}\s?\/\s?\d{1,8})/i);if(m4&&!a.doc){a.doc=m4[1].replace(/\s+/g,' ');achados.push('n.º da fatura')}
+  const m5=T.match(/(galp|bp|repsol|cepsa|prio|moeve|intermarch[eé]|e\.?leclerc|alves bandeira|jumbo|auchan)/i);if(m5&&!a.local){a.local=m5[1].toUpperCase();achados.push('posto')}
+ } else {
+  // contador da bomba: números grandes na fotografia
+  const ns=(T.match(/\d{3,7}([.,]\d{1,2})?/g)||[]).map(num).filter(x=>x!=null);
+  if(ns.length&&!a.litros){const p=ns.find(x=>x>5&&x<2000);if(p){a.litros=String(p).replace('.',',');achados.push('litros')}}
+ }
+ a.ocr.achados=achados}
+function lerCampos(){document.querySelectorAll('[data-k]').forEach(e=>{V.a[e.dataset.k]=e.value.trim()})}
+function campo(k,lbl,extra=''){return `<div class="cp"><label>${lbl}</label><input data-k="${k}" value="${esc(V.a[k]||'')}" ${extra} oninput="V.a['${k}']=this.value"></div>`}
+
+function ecraDados(){const a=V.a,tp=tipo(a.tipo),fat=tp.fatura,post=a.tipo==='posto';
+ let h=cab(a);
+ h+=`<div class="lbl">${fat?'Fotografia da fatura':post?'Fotografia da guia ou fatura do fornecedor':'Fotografia do contador da bomba'}</div>
+ <label class="foto">${a.foto?`<img src="${a.foto}">`:`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>Tirar fotografia<small>${fat?'a fatura inteira, direita e com boa luz':'com os números bem à vista'}</small>`}
+ <input type="file" accept="image/*" capture="environment" onchange="lerCampos();foto(this.files[0])"></label>`;
+ if(a.ocr){h+=a.ocr.estado==='a ler'?`<div class="leit a">A ler a fotografia… pode ir preenchendo.</div>`:a.ocr.estado==='falhou'?`<div class="leit av">Não consegui ler a fotografia (sem rede ou pouco nítida). Preencha à mão.</div>`:
+  a.ocr.achados.length?`<div class="leit ok">✓ Lido da fotografia: ${a.ocr.achados.join(', ')}. Confirme os valores.</div>`:`<div class="leit av">Não encontrei os números na fotografia. Preencha à mão.</div>`}
+ if(fat){h+=`<div class="duas">${campo('litros','Litros *','inputmode="decimal"')}${campo('total','Total (€) *','inputmode="decimal"')}</div>
+  <div class="duas">${campo('doc','N.º da fatura')}${campo('nif','NIF na fatura','inputmode="numeric" maxlength="9"')}</div>
+  ${campo('local','Posto (nome)')}
+  ${campo('km','Km da viatura *','inputmode="numeric"')}
+  <div class="lbl">Como pagou? *</div>
+  <div class="pay">${Object.entries(PAG).map(([k,p])=>`<button class="${a.pag===k?'on':''}" onclick="lerCampos();V.a.pag='${k}';desenhar()">${p.nome}<small>${p.sub}</small></button>`).join('')}</div>`}
+ else if(post){h+=`<div class="duas">${campo('litros','Litros descarregados *','inputmode="decimal"')}${campo('total','Total (€)','inputmode="decimal"')}</div>${campo('doc','N.º da guia / fatura')}${campo('local','Fornecedor')}`}
+ else{h+=`<div class="duas">${campo('litros','Litros *','inputmode="decimal"')}${a.tipo==='deposito'?'':campo('horas','Horas do contador','inputmode="decimal"')}</div>`}
+ if(!post){h+=`<div class="lbl">${a.tipo==='deposito'?'Para que obra vai? *':fat?'Obra (se for para uma obra)':'Obra *'}</div>${blocoObra()}`}
+ const okG=!!FIX;
+ h+=gpsHtml()+`${campo('nota','Nota (opcional)')}<div class="erro">${esc(V.erro||'')}</div>
+ <button class="btn p" ${okG?'':'disabled'} onclick="lerCampos();gravarAbast()">Gravar abastecimento</button>`;
+ return h}
+
+// pesquisa única: cliente, herdade, serviço, n.º da obra ou pessoa que lá trabalha
+function blocoObra(){const a=V.a,q=norm(V.qo||'');const os=obras();
+ if(!a.obraId&&!q&&!tipo(a.tipo).fatura){const m=a.maqId&&ondeEsta(a.maqId);if(m)a.obraId=m.id;else{const mi=os.find(o=>(o.equipa||[]).includes(E.opId));if(mi)a.obraId=mi.id}}
+ const sel=os.find(o=>o.id===a.obraId);
+ let l=[];if(q){l=os.map(o=>{const pessoas=(o.equipa||[]).map(OP).filter(Boolean);const hitP=pessoas.filter(p=>norm(p.nome+' '+(p.nomeCompleto||'')).includes(q));
+   const txt=norm([o.n,o.cliente,o.herdade,o.zona,o.servico].join(' '));return (txt.includes(q)||hitP.length)?{o,hitP}:null}).filter(Boolean)}
+ else if(FIX){l=os.filter(o=>o.centro).map(o=>({o,hitP:[],d:dist([FIX.lat,FIX.lon],o.centro)})).sort((x,y)=>x.d-y.d).slice(0,3)}
+ const card=(o,hitP,d)=>{const eq=(o.equipa||[]).map(OP).filter(Boolean);
+  return `<button class="obra ${a.obraId===o.id?'on':''}" onclick="lerCampos();V.a.obraId='${o.id}';V.qo='';desenhar()"><b>${esc(o.herdade)}</b> · ${esc(o.zona||'')}
+  <span class="paga ${o.paga==='cliente'?'cli':'ryx'}">gasóleo: ${o.paga==='cliente'?'cliente':'Ryrox'}</span>
+  <div class="q">${esc(o.n)} · ${esc(o.cliente)} · ${esc(o.servico)}${d!=null?` · ${d<1?Math.round(d*1000)+' m':fmt(d,1)+' km'}`:''}</div>
+  <div class="eq">${eq.map(p=>`<span class="${hitP.includes(p)?'hit':''}">${esc(p.nome)}</span>`).join('')}${(o.maquinas||[]).map(id=>{const m=MAQ.find(x=>x.id===id);return m?`<span>${esc(m.nome)}</span>`:''}).join('')}</div></button>`};
+ let h='';
+ if(sel&&!q)h+=card(sel,[]);
+ h+=`<input class="pesq" id="pesqObra" placeholder="Cliente, herdade, serviço ou colega…" value="${esc(V.qo||'')}" oninput="lerCampos();V.qo=this.value;desenhar();focar('#pesqObra')">`;
+ const res=l.filter(x=>!(sel&&!q&&x.o.id===sel.id));
+ if(q||res.length)h+=`<div style="display:flex;flex-direction:column;gap:8px">${!q?'<div class="sub" style="margin:0">Obras mais perto daqui:</div>':''}${res.map(x=>card(x.o,x.hitP,x.d)).join('')||'<div class="vazio">Nenhuma obra com esse nome. Tente o cliente, a herdade ou um colega.</div>'}</div>`;
+ return h}
+function focar(sel){const e=document.querySelector(sel);if(e){e.focus();const n=e.value.length;e.setSelectionRange(n,n)}}
+
+function gravarAbast(){const a=V.a,tp=tipo(a.tipo),er=m=>{V.erro=m;desenhar()};
+ if(!FIX)return er('Sem localização não se pode gravar. Ative o GPS.');
+ if(!a.foto)return er('Falta a fotografia.');
+ if(!(num(a.litros)>0))return er('Faltam os litros.');
+ if(tp.fatura){if(!(num(a.total)>0))return er('Falta o total da fatura.');if(!a.km)return er('Faltam os km da viatura.');if(!a.pag)return er('Diga como pagou.')}
+ if((tp.contador)&&!a.obraId)return er('Escolha a obra.');
+ const o=obras().find(x=>x.id===a.obraId),p=postoPerto();
+ E.n=(E.n||0)+1;
+ const r={id:'ab-'+Date.now(),n:E.n,quando:new Date().toISOString(),opId:E.opId,tipo:a.tipo,maqId:a.maqId,comb:a.comb,litros:num(a.litros),total:num(a.total),
+  horas:num(a.horas),km:num(a.km),doc:a.doc||'',nif:a.nif||'',local:a.local||(p?p.nome:''),pag:a.pag||null,obraId:a.obraId||null,
+  obraTxt:o?`${o.n} · ${o.herdade}`:'',paga:o?o.paga:null,gps:{...FIX},foto:a.foto,nota:a.nota||'',ocr:a.ocr&&a.ocr.achados||[],estado:navigator.onLine?'enviado':'por enviar'};
+ E.regs.unshift(r);V={ecra:'feito',r:r.id};gravar();scrollTo(0,0)}
+addEventListener('online',()=>{let m=0;E.regs.forEach(r=>{if(r.estado==='por enviar'){r.estado='enviado';m++}});if(m)V.aviso=m+' abastecimento(s) enviados agora que há rede.';gravar()});
+addEventListener('offline',()=>desenhar());
+
+/* ---------- listas ---------- */
+function linhaReg(r){const m=maqsDo(r.tipo).find(x=>x.id===r.maqId),d=new Date(r.quando);
+ return `<div class="reg" onclick="V.vis='${r.id}';desenhar()">${r.foto?`<img src="${r.foto}">`:IC[r.tipo]}<div class="t"><b>${tipo(r.tipo).nome}${m?' · '+esc(m.nome):''}</b>
+ <i>${d.toLocaleDateString('pt-PT')} ${d.toLocaleTimeString('pt-PT',{hour:'2-digit',minute:'2-digit'})} · ${COMB[r.comb].nome}</i>
+ <i>${r.obraTxt?esc(r.obraTxt):esc(r.local||'')}${r.pag?' · '+PAG[r.pag].nome:''}</i></div>
+ <div class="l">${fmt(r.litros)} L${r.total?`<br><small style="font:500 12px var(--f)">${eur(r.total)}</small>`:''}<br><span class="est ${r.estado==='enviado'?'env':'fila'}">${r.estado}</span></div></div>`}
+function ecraMeus(){const l=E.regs.filter(r=>r.opId===E.opId);const ah=l.filter(r=>r.pag==='dinheiro').reduce((s,r)=>s+(r.total||0),0);
+ return `<div class="tit">Os meus abastecimentos</div>${ah?`<div class="leit av">A Ryrox deve-lhe <b>${eur(ah)}</b> de combustível pago com dinheiro seu.</div>`:''}
+ ${l.map(linhaReg).join('')||'<div class="vazio">Ainda não registou nenhum abastecimento.</div>'}
+ ${rostos()[E.opId]?'':`<button class="btn s" onclick="V={cam:{modo:'guardar'}};desenhar()">Registar o meu rosto (para entrar sem escrever)</button>`}`}
+function ecraEscritorio(){const l=E.regs;const L=k=>l.filter(k).reduce((s,r)=>s+(r.litros||0),0);
+ const porObra={};l.filter(r=>r.obraId).forEach(r=>{const k=r.obraTxt;porObra[k]=porObra[k]||{l:0,paga:r.paga,n:0};porObra[k].l+=r.litros||0;porObra[k].n++});
+ const porPag={};l.filter(r=>r.pag).forEach(r=>{const k=r.pag;porPag[k]=porPag[k]||{t:0,n:0};porPag[k].t+=r.total||0;porPag[k].n++});
+ return `<div class="tit">Escritório · todos os abastecimentos</div><div class="sub">Neste teste só se veem os registos feitos neste telemóvel.</div>
+ <div class="kpi"><div><b>${fmt(L(()=>true))} L</b><span>abastecidos</span></div><div><b>${fmt(L(r=>r.paga==='cliente'))} L</b><span>a faturar ao cliente</span></div>
+ <div><b>${fmt(L(r=>r.tipo==='posto'))} L</b><span>descarregados no posto</span></div><div><b>${l.filter(r=>r.estado!=='enviado').length}</b><span>por enviar (sem rede)</span></div></div>
+ <div class="lbl">Por obra</div><table><tr><th>Obra</th><th>Paga</th><th class="n">Litros</th></tr>${Object.entries(porObra).map(([k,v])=>`<tr><td>${esc(k)}</td><td>${v.paga==='cliente'?'Cliente':'Ryrox'}</td><td class="n">${fmt(v.l)}</td></tr>`).join('')||'<tr><td colspan="3" class="vazio">—</td></tr>'}</table>
+ <div class="lbl">Faturas de viaturas por forma de pagamento</div><table><tr><th>Forma</th><th class="n">N.º</th><th class="n">Total</th></tr>${Object.entries(porPag).map(([k,v])=>`<tr><td>${PAG[k].nome}${k==='dinheiro'?' (a devolver)':''}</td><td class="n">${v.n}</td><td class="n">${eur(v.t)}</td></tr>`).join('')||'<tr><td colspan="3" class="vazio">—</td></tr>'}</table>
+ <div class="lbl">Todos</div>${l.map(r=>linhaReg(r).replace('<div class="t">',`<div class="t"><i>${esc((OP(r.opId)||{}).nome||'')}</i>`)).join('')||'<div class="vazio">Sem registos.</div>'}
+ <button class="mini" onclick="if(confirm('Apagar todos os registos de teste deste telemóvel?')){E.regs=[];E.n=0;gravar()}">Apagar registos de teste</button>`}
+function ecraVis(){const r=E.regs.find(x=>x.id===V.vis);if(!r)return'';const m=maqsDo(r.tipo).find(x=>x.id===r.maqId);
+ const linhas=[['N.º','#'+r.n],['Quem',(OP(r.opId)||{}).nomeCompleto||''],['O quê',tipo(r.tipo).nome+(m?' · '+m.nome:'')],['Combustível',COMB[r.comb].nome],['Litros',fmt(r.litros)+' L'],
+  r.total!=null&&['Total',eur(r.total)],r.horas!=null&&['Horas do contador',fmt(r.horas)],r.km!=null&&['Km',r.km.toLocaleString('pt-PT')],r.doc&&['Fatura / guia',r.doc],r.nif&&['NIF',r.nif],
+  r.local&&['Posto',r.local],r.pag&&['Pagamento',PAG[r.pag].nome],r.obraTxt&&['Obra',r.obraTxt],r.paga&&['Gasóleo pago por',r.paga==='cliente'?'Cliente':'Ryrox'],
+  ['Local (GPS)',`${r.gps.lat.toFixed(5)}, ${r.gps.lon.toFixed(5)} (± ${r.gps.prec} m)`],['Quando',new Date(r.quando).toLocaleString('pt-PT')],r.ocr.length&&['Lido da fotografia',r.ocr.join(', ')],r.nota&&['Nota',r.nota]].filter(Boolean);
+ return `<div class="tit">Abastecimento #${r.n}</div>${r.foto?`<label class="foto"><img src="${r.foto}"></label>`:''}
+ <div class="resumo">${linhas.map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join('')}</div>
+ <a class="btn s" style="text-decoration:none" target="_blank" href="https://www.google.com/maps?q=${r.gps.lat},${r.gps.lon}">Ver o local no mapa</a>
+ <button class="btn s" onclick="V={ecra:V.de||'meus'};desenhar()">Voltar</button>`}
+
+/* ---------- desenhar ---------- */
+const BI={abastecer:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 21V5a2 2 0 0 1 2-2h7a2 2 0 0 1 2 2v16"/><path d="M6 8h7"/><path d="M15 10h2a2 2 0 0 1 2 2v5a1.5 1.5 0 0 0 3 0V9l-3-3"/><path d="M2 21h15"/></svg>`,
+ meus:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>`,
+ esc:`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 3v18h18"/><path d="M7 15l4-4 3 3 5-6"/></svg>`};
+const MARCAS={grupo:'logo-grupo-neg',agro:'logo-agro-neg',crew:'logo-crew-neg',industria:'logo-industria-neg'};
+function desenhar(){const app=document.getElementById('app');
+ if(V.cam){app.className='';app.innerHTML=ecraCam();ligarCam();return}
+ if(!E.opId){app.className='';app.innerHTML=ecraLogin();return}
+ const op=OP(E.opId);if(!op){E.opId=null;return desenhar()}
+ app.className=op.marca;V.erro=V.ecra==='dados'?V.erro:V.erro;
+ const gr=op.marca==='grupo'||op.chefe;
+ let c='';
+ if(V.vis){c=ecraVis()}
+ else if(V.ecra==='qual')c=ecraQual();
+ else if(V.ecra==='dados')c=ecraDados();
+ else if(V.ecra==='meus')c=ecraMeus();
+ else if(V.ecra==='escritorio')c=ecraEscritorio();
+ else if(V.ecra==='feito'){const r=E.regs.find(x=>x.id===V.r);c=`<div class="feito"><div class="v"><svg width="46" height="46" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
+  <div class="tit">Abastecimento gravado</div><p class="sub" style="margin:8px 0 0">${r.estado==='enviado'?'Enviado para o escritório.':'Sem rede: fica guardado no telemóvel e segue sozinho quando houver rede.'}</p></div>${linhaReg(r)}
+  <button class="btn p" onclick="V={ecra:'inicio'};desenhar()">Novo abastecimento</button>`}
+ else c=`${gpsHtml()}<div class="tit">Onde vai pôr o combustível?</div><div class="grelha">${TIPOS.map(t=>`<button class="tile" onclick="novo('${t.id}')">${IC[t.id]}${t.nome}${t.sub?`<small>${t.sub}</small>`:''}</button>`).join('')}</div>`;
+ const net=navigator.onLine?'':`<div class="net">Sem rede · os registos ficam guardados e seguem quando houver rede</div>`;
+ const fila=E.regs.filter(r=>r.estado!=='enviado').length;
+ app.innerHTML=`<div class="top"><img src="img/${MARCAS[op.marca]||MARCAS.grupo}.png" alt=""><div class="nm"><small>REGISTO DE COMBUSTÍVEL</small>${esc(op.nome)}</div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>${net}
+ <div class="corpo">${V.aviso?`<div class="leit ok">${esc(V.aviso)}</div>`:''}${c}</div>
+ <div class="barra"><button class="${['inicio','qual','dados','feito'].includes(V.ecra)&&!V.vis?'on':''}" onclick="V={ecra:'inicio'};desenhar()">${BI.abastecer}Abastecer</button>
+ <button class="${V.ecra==='meus'?'on':''}" onclick="V={ecra:'meus'};desenhar()">${BI.meus}Os meus${fila?` (${fila})`:''}</button>
+ ${gr?`<button class="${V.ecra==='escritorio'?'on':''}" onclick="V={ecra:'escritorio'};desenhar()">${BI.esc}Escritório</button>`:''}</div>`;
+ if(V.vis){V.de=V.ecra}
+ V.aviso=null}
+ligarGPS();desenhar();
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js');
+</script></body></html>
