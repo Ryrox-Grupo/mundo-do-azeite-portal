@@ -1,0 +1,196 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Conta da azeitona · Mundo do Azeite</title>
+<style>
+:root {
+  --bg: #f4f7ef; --surface: #ffffff; --fg: #1d2416; --muted: #6b7562; --line: #d9e2cf;
+  --escuro: #121a0b; --verde: #7cd23a; --marca: #4f7a1f; --claro: #eef6e4; --erro: #c0283a; --ok: #2f7a1f;
+}
+* { box-sizing: border-box }
+html, body { margin: 0 }
+body { background: var(--bg); color: var(--fg); font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; font-size: 16px; line-height: 1.5 }
+.topo { background: var(--escuro); color: #fff; border-bottom: 4px solid var(--verde); padding: calc(env(safe-area-inset-top, 0px) + 16px) 0 16px }
+.wrap { max-width: 640px; margin: 0 auto; padding: 0 16px }
+.eyebrow { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--verde); font-weight: 700 }
+h1 { font-size: 23px; margin: 4px 0 2px; line-height: 1.2 }
+#quem { opacity: .9; font-size: 15px }
+main { padding: 16px 0 40px; display: grid; gap: 14px }
+.passo { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px }
+.passo h2 { font-size: 18px; margin: 0 0 10px; display: flex; gap: 10px; align-items: center }
+.n { width: 26px; height: 26px; border-radius: 50%; background: var(--marca); color: #fff; font-size: 13px; font-weight: 700; display: inline-grid; place-items: center; flex: none }
+.doc { width: 100%; height: auto; border: 1px solid var(--line); border-radius: 6px; display: block }
+.p { color: var(--muted); font-size: 14px; margin: 0 0 10px }
+.emb { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; align-items: center; padding: 10px 0; border-top: 1px solid var(--line) }
+.emb b { display: block }
+.emb small { color: var(--muted) }
+.qt { display: flex; align-items: center; gap: 6px }
+.qt button { width: 44px; height: 44px; border-radius: 10px; border: 1px solid var(--line); background: var(--claro); font-size: 22px; font-weight: 700; color: var(--marca); cursor: pointer }
+.qt input { width: 64px; height: 44px; text-align: center; font-size: 18px; border: 2px solid var(--marca); border-radius: 10px }
+.tot { display: flex; justify-content: space-between; padding: 10px 12px; border-radius: 8px; margin-top: 8px; font-weight: 700 }
+.tot.az { background: var(--escuro); color: #fff }
+.tot.din { background: #dcebc9 }
+.aviso { color: var(--erro); font-size: 14px; font-weight: 600; min-height: 1em; margin-top: 6px }
+input.iban { width: 100%; height: 48px; font-size: 17px; letter-spacing: .04em; border: 2px solid var(--marca); border-radius: 10px; padding: 0 12px; text-transform: uppercase }
+.check { display: flex; gap: 12px; align-items: flex-start; font-size: 15px; cursor: pointer }
+.check input { width: 24px; height: 24px; flex: none; accent-color: var(--marca); margin-top: 1px }
+.pad-box { position: relative; border: 2px dashed var(--line); border-radius: 10px; background: #fff; touch-action: none }
+.pad-box.ativo { border-color: var(--marca) }
+canvas { display: block; width: 100%; height: 190px; border-radius: 8px; touch-action: none }
+.linha { position: absolute; left: 16px; right: 16px; bottom: 44px; border-bottom: 1px solid #c7ced8; pointer-events: none }
+.dica { position: absolute; left: 0; right: 0; bottom: 16px; text-align: center; font-size: 12px; color: #8a94a3; pointer-events: none }
+.acoes { display: flex; gap: 10px; margin-top: 12px; flex-wrap: wrap }
+.acoes button { font: 600 16px system-ui, sans-serif; border-radius: 10px; padding: 14px 18px; border: 1px solid var(--line); background: var(--surface); cursor: pointer }
+.acoes button.primario { background: var(--marca); border-color: var(--marca); color: #fff; flex: 1; min-width: 200px }
+button:disabled { opacity: .45; cursor: not-allowed }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--verde); outline-offset: 2px }
+.estado { border-radius: 12px; padding: 16px }
+.estado.ok { background: #e5f4dc; color: var(--ok); border: 1px solid var(--ok) }
+.estado.erro { background: #fff; color: var(--erro); border: 1px solid var(--erro) }
+.estado strong { display: block; font-size: 17px; margin-bottom: 4px }
+.rodape { color: var(--muted); font-size: 12.5px; text-align: center }
+.carregar { text-align: center; color: var(--muted); padding: 40px 0 }
+</style>
+</head>
+<body>
+<header class="topo"><div class="wrap">
+  <div class="eyebrow">Ryrox Mundo do Azeite</div>
+  <h1>Conta da azeitona</h1>
+  <div id="quem"></div>
+</div></header>
+<main class="wrap" id="app"><p class="carregar">A carregar a sua conta…</p></main>
+
+<template id="tpl">
+  <section class="passo">
+    <h2><span class="n">1</span>Veja a sua conta</h2>
+    <img class="doc" id="doc" alt="Conta da azeitona">
+  </section>
+  <section class="passo">
+    <h2><span class="n">2</span>Quer parte em azeite?</h2>
+    <p class="p">Se não quiser azeite, deixe a 0 e recebe tudo em dinheiro. Azeite virgem extra, preço por unidade já com a embalagem.</p>
+    <div class="emb"><div><b>Garrafão de 5 litros</b><small id="p5"></small></div>
+      <div class="qt"><button type="button" data-d="-1" data-q="q5" aria-label="Menos um garrafão">−</button><input id="q5" inputmode="numeric" value="0" aria-label="Garrafões de 5 litros"><button type="button" data-d="1" data-q="q5" aria-label="Mais um garrafão">+</button></div></div>
+    <div class="emb"><div><b>Garrafa de 0,5 litro</b><small id="p05"></small></div>
+      <div class="qt"><button type="button" data-d="-1" data-q="q05" aria-label="Menos uma garrafa">−</button><input id="q05" inputmode="numeric" value="0" aria-label="Garrafas de 0,5 litro"><button type="button" data-d="1" data-q="q05" aria-label="Mais uma garrafa">+</button></div></div>
+    <div class="tot az"><span>Valor em azeite</span><span id="vaz">0,00 €</span></div>
+    <div class="tot din"><span>Fica para receber em dinheiro</span><span id="din"></span></div>
+    <div class="aviso" id="avisoAz" role="alert"></div>
+  </section>
+  <section class="passo">
+    <h2><span class="n">3</span>IBAN para o pagamento</h2>
+    <input class="iban" id="iban" placeholder="PT50 0000 0000 0000 0000 0000 0" autocomplete="off" aria-label="IBAN">
+    <div class="aviso" id="avisoIban" role="alert"></div>
+    <p class="p" style="margin-top:8px">Se passar fatura: <b>Alaranjado Célebre, Lda.</b> · NIF 517386097 · Rua da Barca, n.º 5A, 7090-300 Viana do Alentejo. Envie-a para ricardo.luz@ryrox.pt ou WhatsApp +351 933 020 482.</p>
+  </section>
+  <section class="passo">
+    <h2><span class="n">4</span>Aceitar e assinar</h2>
+    <label class="check"><input type="checkbox" id="confirmo"><span>Confirmo as entregas e o valor desta conta e aceito receber como escolhi acima.</span></label>
+    <div class="pad-box" id="padbox" style="margin-top:12px">
+      <canvas id="pad" aria-label="Assinar aqui"></canvas><div class="linha"></div><div class="dica" id="dica">Assine aqui com o dedo</div>
+    </div>
+    <div class="acoes">
+      <button type="button" id="limpar">Limpar</button>
+      <button type="button" class="primario" id="aceitar" disabled>Aceitar e assinar</button>
+    </div>
+  </section>
+  <div id="estado" role="status" aria-live="polite"></div>
+  <p class="rodape">A aceitação fica registada com a data e a hora. Dúvidas: ricardo.luz@ryrox.pt · WhatsApp +351 933 020 482</p>
+</template>
+
+<script>
+const URL_SB = "https://dxhpsgyysphzaeatafit.supabase.co";
+const KEY = "sb_publishable_bCbZeDaIvcuvT1gQ_jDV2A_7F8DarY4";
+const token = new URLSearchParams(location.search).get("t") || "";
+const app = document.getElementById("app");
+const eur = v => (Math.round(v * 100) / 100).toLocaleString("pt-PT", { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + " €";
+
+async function rpc(nome, corpo) {
+  const r = await fetch(URL_SB + "/rest/v1/rpc/" + nome, { method: "POST",
+    headers: { apikey: KEY, Authorization: "Bearer " + KEY, "Content-Type": "application/json" }, body: JSON.stringify(corpo) });
+  const txt = await r.text();
+  if (!r.ok) { let m = txt; try { m = JSON.parse(txt).message || txt } catch (e) {} throw new Error(m); }
+  return txt ? JSON.parse(txt) : null;
+}
+function caixa(cls, titulo, texto) {
+  const b = document.createElement("div"); b.className = "estado " + cls;
+  const s = document.createElement("strong"); s.textContent = titulo;
+  const p = document.createElement("div"); p.textContent = texto; b.append(s, p); return b;
+}
+function ibanOk(v) {
+  const s = v.replace(/\s/g, "").toUpperCase();
+  if (!/^[A-Z]{2}\d{2}[A-Z0-9]{11,30}$/.test(s)) return false;
+  if (s.startsWith("PT") && s.length !== 25) return false;
+  const r = (s.slice(4) + s.slice(0, 4)).replace(/[A-Z]/g, c => c.charCodeAt(0) - 55);
+  let m = 0; for (const ch of r) m = (m * 10 + +ch) % 97; return m === 1;
+}
+
+(async () => {
+  let d = null;
+  try { if (token.length >= 24) d = await rpc("conta_documento", { p_token: token }); } catch (e) {}
+  if (!d) { app.replaceChildren(caixa("erro", "Link inválido", "Este link não existe ou está incompleto. Peça um novo pelo WhatsApp +351 933 020 482.")); return; }
+  document.getElementById("quem").textContent = d.nome + " · campanha " + d.campanha;
+  if (d.aceite_em) {
+    const dt = new Date(d.aceite_em);
+    app.replaceChildren(caixa("ok", "Conta já aceite ✓", "Aceite a " + dt.toLocaleDateString("pt-PT") + " às " + dt.toLocaleTimeString("pt-PT", { hour: "2-digit", minute: "2-digit" }) +
+      ". Azeite: " + d.q5 + " garrafão(ões) de 5 L e " + d.q05 + " garrafa(s) de 0,5 L. Obrigado!"));
+    return;
+  }
+  app.replaceChildren(document.getElementById("tpl").content.cloneNode(true));
+  const $ = id => document.getElementById(id);
+  $("doc").src = d.pagina;
+  $("p5").textContent = eur(+d.un5) + " cada"; $("p05").textContent = eur(+d.un05) + " cada";
+  const R = +d.receber;
+  const q = id => { const n = parseInt($(id).value, 10); return isNaN(n) || n < 0 ? 0 : n; };
+  let tracos = 0;
+  function conta() {
+    const t = q("q5") * d.un5 + q("q05") * d.un05;
+    $("vaz").textContent = eur(t); $("din").textContent = eur(Math.max(R - t, 0));
+    $("avisoAz").textContent = t > R + 0.001 ? "O azeite escolhido passa o valor a receber em " + eur(t - R) + ". Tire algumas unidades." : "";
+    return t <= R + 0.001;
+  }
+  function atualizar() {
+    const ib = $("iban").value.trim();
+    $("avisoIban").textContent = ib && !ibanOk(ib) ? "Este IBAN não parece certo. Confira os algarismos." : "";
+    $("aceitar").disabled = !(conta() && ibanOk(ib) && $("confirmo").checked && tracos > 0);
+  }
+  document.querySelectorAll(".qt button").forEach(b => b.addEventListener("click", () => { const i = $(b.dataset.q); i.value = Math.max(0, q(b.dataset.q) + +b.dataset.d); atualizar(); }));
+  ["q5", "q05"].forEach(id => $(id).addEventListener("input", () => { $(id).value = $(id).value.replace(/\D/g, "").slice(0, 4); atualizar(); }));
+  $("iban").addEventListener("input", () => { const v = $("iban").value.toUpperCase().replace(/[^A-Z0-9]/g, "").slice(0, 34); $("iban").value = v.replace(/(.{4})/g, "$1 ").trim(); atualizar(); });
+  $("confirmo").addEventListener("change", atualizar);
+
+  const canvas = $("pad"), ctx = canvas.getContext("2d"), padbox = $("padbox"); let desenhar = false, ult = null;
+  function ajustar() { const r = canvas.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+    canvas.width = Math.round(r.width * dpr); canvas.height = Math.round(r.height * dpr); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    ctx.lineWidth = 2.4; ctx.lineCap = "round"; ctx.lineJoin = "round"; ctx.strokeStyle = "#10233f"; tracos = 0; atualizar(); }
+  ajustar(); window.addEventListener("resize", ajustar);
+  const pos = e => { const r = canvas.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; };
+  canvas.addEventListener("pointerdown", e => { e.preventDefault(); canvas.setPointerCapture(e.pointerId); desenhar = true; ult = pos(e); padbox.classList.add("ativo"); $("dica").hidden = true; });
+  canvas.addEventListener("pointermove", e => { if (!desenhar) return; e.preventDefault(); const p = pos(e); ctx.beginPath(); ctx.moveTo(ult.x, ult.y); ctx.lineTo(p.x, p.y); ctx.stroke(); ult = p; });
+  const fim = () => { if (desenhar) { desenhar = false; tracos++; padbox.classList.remove("ativo"); atualizar(); } };
+  ["pointerup", "pointercancel", "pointerleave"].forEach(ev => canvas.addEventListener(ev, fim));
+  $("limpar").addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); tracos = 0; $("dica").hidden = false; atualizar(); });
+  function png() {
+    const w = canvas.width, h = canvas.height, px = ctx.getImageData(0, 0, w, h).data; let x0 = w, y0 = h, x1 = 0, y1 = 0;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 0) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    const c = document.createElement("canvas"); c.width = Math.max(1, x1 - x0 + 8); c.height = Math.max(1, y1 - y0 + 8);
+    c.getContext("2d").drawImage(canvas, x0 - 4, y0 - 4, c.width, c.height, 0, 0, c.width, c.height); return c.toDataURL("image/png");
+  }
+  $("aceitar").addEventListener("click", async () => {
+    $("aceitar").disabled = true; $("estado").replaceChildren(caixa("ok", "A gravar…", "Um momento."));
+    try {
+      await rpc("conta_aceitar", { p_token: token, p_q5: q("q5"), p_q05: q("q05"), p_iban: $("iban").value, p_assinatura: png(), p_dispositivo: navigator.userAgent });
+      const t = q("q5") * d.un5 + q("q05") * d.un05;
+      app.replaceChildren(caixa("ok", "Conta aceite ✓ Obrigado!", "Azeite: " + q("q5") + " garrafão(ões) de 5 L e " + q("q05") + " garrafa(s) de 0,5 L (" + eur(t) + "). Em dinheiro: " + eur(R - t) + ". Avisamos quando o azeite estiver pronto e quando fizermos o pagamento."));
+      window.scrollTo(0, 0);
+    } catch (e) {
+      $("estado").replaceChildren(caixa("erro", "Não foi possível gravar", "Tente outra vez. Se continuar, avise pelo WhatsApp +351 933 020 482. (" + e.message + ")")); atualizar();
+    }
+  });
+  atualizar();
+})();
+</script>
+</body>
+</html>
