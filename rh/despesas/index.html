@@ -333,7 +333,7 @@ label.btn{display:block}
     </div>
   </section>
 </main>
-<footer>Versão 0.13 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.15 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -392,6 +392,11 @@ E.rev=E.rev||(()=>{const d=n=>new Date(Date.now()-n*864e5).toISOString().slice(0
   return [{id:'RV-1001',opId:'op-teste-agro1',em:d(3)+'T11:14:00',valor:18.40,com:'Loja de peças exemplo'},
           {id:'RV-1002',opId:'op-teste-agro1',em:d(2)+'T19:42:00',valor:23.90,com:'Supermercado exemplo'}]})();
 E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};E.codigos=E.codigos||{};
+// Sessão partilhada com o RYROX ONE e as outras plataformas: entrar numa entra em todas, sair de uma sai de todas.
+const SESSAO='ryrox-sessao';
+function lerSessao(){try{const s=JSON.parse(localStorage.getItem(SESSAO)||'null');if(s&&OP(s.opId)&&Date.now()-new Date(s.em)<12*36e5)return s}catch(e){}return null}
+E.opId=(lerSessao()||{}).opId||null;
+try{const o=JSON.parse(localStorage.getItem('ryrox-one-minuta')||'null');if(o)Object.entries(o.codigos||{}).forEach(([i,v])=>{if(!E.codigos[i])E.codigos[i]=v})}catch(e){}
 // O rosto registado no Registo de Ponto (mesmo telemóvel) também serve aqui.
 try{const P=JSON.parse(localStorage.getItem(CH_PONTO)||'null');if(P){Object.entries(P.rostosDesc||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostosDesc[k])E.rostosDesc[k]=v});Object.entries(P.rostos||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostos[k])E.rostos[k]=v});Object.entries(P.codigos||{}).forEach(([k,v])=>{if(!E.codigos[k])E.codigos[k]=v})}}catch(e){}
 let V={ecra:'inicio'};
@@ -402,7 +407,7 @@ const dd=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
 const eur=v=>(Math.round((+v||0)*100)/100).toLocaleString('pt-PT',{minimumFractionDigits:2,maximumFractionDigits:2})+' €';
 const num=(p,n)=>p+'-'+String(n).padStart(4,'0');
 function verFoto(src){const d=document.createElement('div');d.id='vf';d.innerHTML=`<img src="${src}">`;d.onclick=()=>d.remove();document.body.appendChild(d)}
-function gravar(){try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){console.warn('sem espaço para gravar',e)}desenhar()}
+function gravar(){const ss=lerSessao();if(E.opId){if(!ss||ss.opId!==E.opId)localStorage.setItem(SESSAO,JSON.stringify({opId:E.opId,nome:OP(E.opId).nome,via:E.via||'codigo',em:new Date().toISOString(),de:'Despesas'}))}else if(ss)localStorage.removeItem(SESSAO);try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){console.warn('sem espaço para gravar',e)}desenhar()}
 function desenhar(){telApp();if(!APP){escritorio();simRosto()}}
 const marcaAtual=()=>E.opId?(OP(E.opId).marca||'grupo'):'grupo';
 const nomeOp=id=>(OP(id)||{}).nome||'—';
@@ -420,10 +425,13 @@ function saldoRevolut_antigo(id){return E.mov.filter(m=>m.opId===id).reduce((s,m
 function aReceber(id){return E.despesas.filter(x=>x.opId===id&&x.pag==='proprio'&&['enviada','aprovada'].includes(x.estado)).reduce((s,x)=>s+x.valor,0)}
 function destTxt(x){const d=x.dest||{};if(d.tipo==='tec'){const t=TEC.find(t=>t.id===d.ref);return d.ref+(t?' · '+t.tit:'')}
   if(d.tipo==='obra'){const o=OBRAS.find(o=>o.id===d.ref);return d.ref+(o?' · '+o.tit:'')}
+  if(d.tipo==='livre')return 'Sem autorização ('+nomeOp(d.ref)+')';
   if(d.tipo==='ordem'){const o=x.ordem||{};return 'Ordem de serviço de '+nomeOp(d.ref)+(o.estado==='confirmada'?' (confirmada)':o.estado==='recusada'?' (recusada)':' (por confirmar)')}
   if(d.tipo==='aut'){const p=E.pedidos.find(p=>p.id===d.ref);return d.ref+(p&&p.por?' · autorizado por '+nomeOp(p.por):'')+(p&&p.centro?' → '+p.centro:'')}return 'Sem obra nem serviço'}
 function quemAutoriza(id){return chefeDe(id)||'op-ricardo'}
 const podeAutorizar=o=>o.chefe||o.admin;
+// A gerência (e quem o escritório marcar) não pede autorização a ninguém.
+function precisaAut(id){const o=OP(id);if(!o||o.admin)return false;return !(E.livres||[]).includes(id)}
 const autorizadores=()=>OPS.filter(o=>o.id!==E.opId&&(o.admin||(o.chefe&&o.marca==='grupo')||o.id===chefeDe(E.opId))).sort((a,b)=>(b.id===chefeDe(E.opId))-(a.id===chefeDe(E.opId)));
 const botaoPessoa=(o,on,go)=>`<button class="opc pess ${on?'on':''}" onclick="${go}"><span class="av">${esc(o.nome[0])}</span><span><b>${esc(o.nome)}</b><small>${esc(o.funcao||'')}${o.id===chefeDe(E.opId)?' · o seu chefe':''}</small></span></button>`;
 function ordensParaMim(){return E.despesas.filter(x=>x.ordem&&x.ordem.estado==='pedida'&&x.dest.ref===E.opId)}
@@ -454,7 +462,7 @@ function telApp(){
     <div class="ou">ou</div>
     <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button></div>`;return}
   const op=OP(E.opId),M=MARCAS[marcaAtual()];
-  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}" title="Voltar ao início" style="cursor:pointer" onclick="inicio()"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">DESPESAS</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
+  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}" title="Voltar ao início" style="cursor:pointer" onclick="inicio()"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">DESPESAS</small><small>${esc(op.nome)}</small></div><a class="sair" href="../one/${APP?'?app=1':''}" style="text-decoration:none" title="Todas as plataformas">▦ Plataformas</a><button class="sair" style="margin-left:6px" onclick="E.opId=null;V={ecra:'inicio'};gravar()">Sair</button></div>`;
   let c='';
   if(V.ecra==='inicio')c=ecraLista();
   else if(V.ecra==='nova')c=ecraNova();
@@ -511,6 +519,7 @@ const ICN={
   'Combustível':'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',
   'Alojamento':'<path d="M3 18V7M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="1.8"/>',
   viagem:'<path d="M3 17h18M5 17l1.5-6h11L19 17M7 11l1-4h8l1 4"/><circle cx="7.5" cy="19" r="1.5"/><circle cx="16.5" cy="19" r="1.5"/>',
+  livre:'<path d="M12 3l7 3v5c0 4.5-3 8-7 10-4-2-7-5.5-7-10V6z"/><path d="M9 12l2 2 4-4"/>',
   ordem:'<circle cx="12" cy="7" r="3.5"/><path d="M5 21v-2a5 5 0 0 1 5-5h4a5 5 0 0 1 5 5v2"/><path d="M15.5 11.5l1.5 1.5 3-3"/>',
   'Outras':'<circle cx="6" cy="12" r="1.3"/><circle cx="12" cy="12" r="1.3"/><circle cx="18" cy="12" r="1.3"/>',
   revolut:'<rect x="2.5" y="5" width="19" height="14" rx="2.5"/><path d="M2.5 10h19M6 15h4"/>',
@@ -527,7 +536,7 @@ function passos(n){return n.tipo==='geral'?['tipo','cat','dest','taloes','pag','
 const vnum=v=>parseFloat(String(v??'').replace(',','.'))||0;
 const totalItens=n=>(n.itens||[]).reduce((a,x)=>a+vnum(x.valor),0);
 function ir(d){nLer();tLer();const n=nv();n.p=Math.max(0,Math.min(passos(n).length-1,n.p+d));V.tentou=false;telApp()}
-function esc_(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref='';n.cat=''}if(k==='dt'){n.ref='';return telApp()}ir(1)}
+function esc_(k,v){const n=nv();n[k]=v;if(k==='tipo'){n.dt=null;n.ref='';n.cat=''}if(k==='dt'){n.ref='';if(v==='livre'){n.ref=E.opId;return ir(1)}return telApp()}ir(1)}
 function numeros(){const mk=marcaAtual(),g=nv().tipo!=='compra';return [...TEC.map(t=>({id:t.id,dt:'tec',t:t.tit})),...OBRAS.filter(o=>mk==='grupo'||o.marca===mk).map(o=>({id:o.id,dt:'obra',t:o.tit})),...(g?[]:meusCodigos().map(p=>({id:p.id,dt:'aut',t:p.motivo})))]}
 function porNumero(inp){const v=norm(inp.value).replace(/\s/g,'').toUpperCase(),n=nv(),m=document.getElementById('numMsg');if(!v){m.textContent='';return}
   const l=numeros(),x=l.find(o=>o.id===v)||(/^\d+$/.test(v)?l.filter(o=>o.id.replace(/\D/g,'').replace(/^0+/,'')===v.replace(/^0+/,'')):[]).find(()=>1);
@@ -542,7 +551,7 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
   let h=`<div class="passos">${P.map((_,i)=>`<i class="${i<=n.p?'on':''}"></i>`).join('')}</div>`,pe='';
   const voltar=n.p?`<button class="voltar" onclick="ir(-1)">‹ Voltar</button>`:`<button class="voltar" onclick="V={ecra:'inicio'};telApp()">‹ Cancelar</button>`;
   if(s==='tipo')h+=`<h2 class="perg">O que comprou?</h2><div class="tiles um">${tile('tipo','compra','Material para obra ou serviço','compra',n.tipo==='compra')}${tile('tipo','geral','Refeição, portagem, alojamento, outra','geral',n.tipo==='geral')}</div>`;
-  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="${n.tipo!=='compra'?'Obra ou Técnica':'Obra, Técnica ou código'}" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${(n.tipo!=='compra'?[['tec','Técnica'],['obra','Obra'],['ordem','Ordem de serviço']]:[['tec','Técnica'],['obra','Obra'],['aut','Código']]).map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
+  if(s==='dest'){h+=`<h2 class="perg">Qual é o número?</h2><input class="campo num-g" placeholder="${n.tipo!=='compra'?'Obra ou Técnica':'Obra, Técnica ou código'}" onkeydown="if(event.key==='Enter')porNumero(this)" onchange="porNumero(this)"><p class="erro" id="numMsg" style="text-align:center;margin-top:-4px"></p><div class="ou" style="margin:8px 0 12px">ou escolha</div><div class="tiles tres">${(!precisaAut(E.opId)?[['tec','Técnica'],['obra','Obra'],['livre','Sem autorização']]:n.tipo!=='compra'?[['tec','Técnica'],['obra','Obra'],['ordem','Ordem de serviço']]:[['tec','Técnica'],['obra','Obra'],['aut','Código']]).map(([v,t])=>tile('dt',v,t,v,n.dt===v)).join('')}</div>`;
     if(n.dt==='ordem')h+=`<p class="mudo" style="text-align:center;margin:2px 0 8px">Quem lhe deu a ordem? A despesa vai a essa pessoa para confirmar.</p>`+autorizadores().map(o=>botaoPessoa(o,n.ref===o.id,`esc_('ref','${o.id}')`)).join('');
     const op=(id,t,sub)=>`<button class="opc ${n.ref===id?'on':''}" onclick="esc_('ref','${id}')"><b>${esc(t)}</b><small>${esc(sub)}</small></button>`;
     if(n.dt==='tec')h+=TEC.map(t=>op(t.id,t.tit,t.id+(t.maq?' · '+t.maq:''))).join('');
@@ -729,8 +738,8 @@ function escritorio(){const el=document.getElementById('esc');if(!el)return;
       <td>${L[t.id]?`<span class="vb e-apr">${L[t.id]}</span>`:t.ok?`<span class="vb e-reemb">Justificada</span> <small class="mudo">${esc(t.ok)}</small>`:`<span class="vb e-rec">Sem despesa</span>`}</td>
       <td>${!L[t.id]&&!t.ok?`<button class="mini" onclick="justificar('${t.id}')">Justificar</button>`:''}</td></tr>`).join('')+'</table>';
     if(sr.length)h+=`<h4>Despesas marcadas como pagas com o Revolut que não aparecem no cartão</h4>`+sr.map(x=>`<div class="linha"><span>${x.id} · ${esc(nomeOp(x.opId))} · ${esc(x.forn||x.desc)}</span><b class="dif">${eur(x.valor)}</b></div>`).join('')}
-  if(VE.tab==='pessoas'){h+=`<p class="mudo">Com que empresas cada pessoa pode pedir faturas. A gerência vê sempre todas.</p><table><tr><th>Pessoa</th>${EMPRESAS.map(e=>`<th>${esc(e.nome.split(/[,-]/)[0].trim())}<br><small>${e.nif}</small></th>`).join('')}</tr>`+
-      OPS.map(o=>`<tr><td>${esc(o.nome)}<br><small class="mudo">${MARCAS[o.marca].nome}</small></td>${EMPRESAS.map(e=>{const on=empresasDe(o.id).includes(e.id);return `<td style="text-align:center">${o.admin?'✓':`<input type="checkbox" ${on?'checked':''} onchange="acesso('${o.id}','${e.id}',this.checked)">`}</td>`}).join('')}</tr>`).join('')+'</table>'}
+  if(VE.tab==='pessoas'){h+=`<p class="mudo">Com que empresas cada pessoa pode pedir faturas, e quem tem de pedir autorização (código ou ordem de serviço) antes de gastar. A gerência vê sempre todas e não pede autorização.</p><table><tr><th>Pessoa</th><th style="text-align:center">Pede autorização</th>${EMPRESAS.map(e=>`<th>${esc(e.nome.split(/[,-]/)[0].trim())}<br><small>${e.nif}</small></th>`).join('')}</tr>`+
+      OPS.map(o=>`<tr><td>${esc(o.nome)}<br><small class="mudo">${MARCAS[o.marca].nome}</small></td><td style="text-align:center">${o.admin?'<span class="vb e-apr">não</span>':`<input type="checkbox" ${precisaAut(o.id)?'checked':''} onchange="livre('${o.id}',!this.checked)">`}</td>${EMPRESAS.map(e=>{const on=empresasDe(o.id).includes(e.id);return `<td style="text-align:center">${o.admin?'✓':`<input type="checkbox" ${on?'checked':''} onchange="acesso('${o.id}','${e.id}',this.checked)">`}</td>`}).join('')}</tr>`).join('')+'</table>'}
   if(VE.tab==='contas'){h+=`<table><tr><th>Pessoa</th><th style="text-align:right">Cartão Revolut</th><th style="text-align:right">A receber</th><th>Carregar o cartão</th></tr>`+OPS.map(o=>`<tr><td>${esc(o.nome)}<br><small class="mudo">${MARCAS[o.marca].nome}</small></td><td style="text-align:right">${eur(saldoRevolut(o.id))}</td><td style="text-align:right">${eur(aReceber(o.id))}</td>
       <td><input class="campo-t" style="margin:0;width:90px;display:inline-block" id="cr_${o.id}" inputmode="decimal" placeholder="€"> <button class="mini" onclick="carregar('${o.id}')">Carregar</button></td></tr>`).join('')+'</table>';
     h+=`<p class="nota">O saldo do cartão = carregamentos menos as compras que o Revolut mostra. Na minuta o carregamento é só um registo. Na aplicação a sério, os movimentos vêm do Revolut Business (cartão de cada pessoa) e cruzam-se com as despesas lançadas.</p>`}
@@ -738,6 +747,7 @@ function escritorio(){const el=document.getElementById('esc');if(!el)return;
 function simCompra(){const v=parseFloat((document.getElementById('sv_v').value||'').replace(',','.'));if(!(v>0))return;
   E.rev.push({id:'RV-'+(1000+E.rev.length+1),opId:document.getElementById('sv_op').value,em:agora(),valor:Math.round(v*100)/100,com:document.getElementById('sv_c').value.trim()||'Comerciante'});gravar()}
 function justificar(id){const m=prompt('Porque é que esta compra não tem despesa?');if(!m)return;E.rev.find(t=>t.id===id).ok=m;gravar()}
+function livre(id,sim){const l=new Set(E.livres||[]);sim?l.add(id):l.delete(id);E.livres=[...l];gravar()}
 function acesso(op,emp,sim){E.empAcesso=E.empAcesso||{};const l=new Set(empresasDe(op));sim?l.add(emp):l.delete(emp);E.empAcesso[op]=[...l];gravar()}
 function decidir(id,e){const x=E.despesas.find(d=>d.id===id);x.estado=e;x.hist.push({acao:e,em:agora()});gravar()}
 function reembolsar(id){const x=E.despesas.find(d=>d.id===id);x.estado='reembolsada';E.mov.push({opId:x.opId,em:agora(),tipo:'reembolso',valor:x.valor,nota:'Reembolso de '+x.id});gravar()}
@@ -821,6 +831,7 @@ function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id
   V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V={ecra:'inicio'};gravar()},1100)}
 
 
+addEventListener('storage',e=>{if(e.key===SESSAO){E.opId=(lerSessao()||{}).opId||null;V={ecra:'inicio'};desenhar()}});
 setInterval(()=>{document.getElementById('relogio').textContent=agora().slice(11,16)},1000);
 document.getElementById('relogio').textContent=agora().slice(11,16);
 if(APP&&'serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
