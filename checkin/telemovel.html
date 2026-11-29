@@ -1,0 +1,27 @@
+<!doctype html>
+<html lang="pt"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RYROX Check-in / Check-out · telemóvel e back-office</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+html,body{height:100%}
+body{margin:0;font-family:"Barlow",sans-serif;background:#e9eef3;color:#13202f;display:flex;flex-direction:column}
+.cab{background:#fff;display:flex;align-items:center;gap:18px;padding:8px 20px;box-shadow:0 1px 0 #dbe3ea}
+.cab img{height:40px}.cab b{font-size:17px;font-weight:600}.cab b span{color:#008BD2}
+.cab .m{color:#5d6b7a;font-size:13.5px;margin-left:auto}
+.palco{flex:1;min-height:0;display:flex;gap:18px;padding:14px 18px}
+.col{display:flex;flex-direction:column;min-height:0}
+.col h2{font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#5d6b7a;margin:0 0 8px 4px}
+.col h2 b{color:#008BD2}
+.tel{width:390px;flex:1;max-height:844px;border:12px solid #111;border-radius:48px;overflow:hidden;box-shadow:0 20px 60px #0f1e3640;background:#fff}
+.bo{flex:1;min-width:0}
+.bo .ecra{flex:1;border-radius:12px;overflow:hidden;box-shadow:0 10px 40px #0f1e3630;background:#fff;border:1px solid #dbe3ea}
+iframe{width:100%;height:100%;border:0;display:block}
+@media (max-width:1000px){.palco{flex-direction:column}.tel{height:780px;flex:none;margin:auto}.bo .ecra{height:800px;flex:none}}
+</style></head><body>
+<div class="cab"><img src="logo-grupo.png" alt="RYROX Group"><b>RYROX <span>CHECK-IN · CHECK-OUT</span></b>
+<span class="m">Telemóvel: <b>Manuel / 6666</b> · Back-office: <b>Escritório / 0000</b> · Versão 0.5 · 29-11-2026 · minuta sem integrações</span></div>
+<div class="palco">
+  <div class="col"><h2><b>Telemóvel</b> · quem entrega e quem recebe</h2><div class="tel"><iframe src="mobile.html" title="Telemóvel"></iframe></div></div>
+  <div class="col bo"><h2><b>Back-office</b> · escritório</h2><div class="ecra"><iframe src="index.html" title="Back-office"></iframe></div></div>
+</div>
+</body></html>

@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="pt">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>RYROX Check-in / Check-out</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700;800&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="ryrox-ui.css">
+<script src="ryrox-ui.js"></script><script src="veiculos.js"></script><script src="regras-ponto.js"></script><script src="verificacao.js"></script>
+<style>
+/* Check-in / Check-out é um módulo do Grupo: só muda as cores da moldura comum */
+:root{--rx-menu:#0F1E36;--rx-menu2:#1b2f4f;--rx-ativo:#008BD2;--rx-ativo-txt:#fff;--rx-grupo:#8fb8d8;--rx-marca:#008BD2;--rx-claro:#e6f3fb;--rx-linha:#dbe3ea;--rx-sup2:#f5f8fb;--rx-texto:#13202f;--rx-mudo:#5d6b7a;--rx-perigo:#c0392b;--ok:#2e7d4f;--aviso:#b07a06;--perigo:#c0392b;--marca:#008BD2;--escuro:#0F1E36;--linha:#dbe3ea;--txt:#13202f;--mudo:#5d6b7a;--f:"Barlow","Segoe UI",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f-ui);background:var(--rx-sup2);color:var(--rx-texto)}
+button{font-family:var(--f-ui)}
+/* ---------- Login (igual ao Registo de Ponto) ---------- */
+.login{position:fixed;inset:0;z-index:3000;display:flex;align-items:center;justify-content:center;background:#fff;transition:background .25s;padding:24px}
+.login .caixa{width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:40px}.login-logo img{width:190px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 21px var(--f-tit);letter-spacing:.2em;color:#008bd2;margin-top:18px;padding-left:.2em}
+.login-nome::before,.login-nome::after{content:'';height:2px;width:34px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.campo-l{width:100%;padding:16px 18px;border:1px solid #c9d4c5;border-radius:14px;font:17px var(--f-ui);background:#fff;margin-bottom:12px;color:var(--rx-texto)}
+.campo-l:focus{outline:2px solid #008bd2;border-color:#008bd2}
+.login .erro{text-align:center;min-height:20px;color:var(--rx-perigo);font-size:14px}
+.login .teste{text-align:center;color:var(--rx-mudo);font-size:12.5px;margin-top:18px}
+.tema{position:absolute;top:14px;right:16px;border:1px solid #c9d4c5;background:#fff;color:#0f1e36;border-radius:16px;padding:6px 12px;font:600 12.5px var(--f-ui);cursor:pointer}
+.login.escuro{background:#0f1e36}.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login.escuro .login-nome{color:#3fb4ef}.login.escuro .login-nome::before,.login.escuro .login-nome::after{background:linear-gradient(90deg,transparent,#3fb4ef)}
+.login.escuro .campo-l{border-color:#fff}.login.escuro .teste{color:#9fb3c8}.login.escuro .erro{color:#ff8a7a}
+/* ---------- Conteúdo ---------- */
+main{padding:24px 28px 40px;max-width:1180px}
+.pg-t{font:700 30px var(--f-tit);margin:0 0 2px;letter-spacing:.01em}
+.pg-s{color:var(--rx-mudo);margin:0 0 18px;font-size:15px}
+.voltar{display:inline-flex;align-items:center;gap:6px;border:0;background:none;color:var(--rx-marca);font:600 14.5px var(--f-ui);cursor:pointer;padding:0;margin-bottom:10px}
+.cart{background:#fff;border:1px solid var(--rx-linha);border-radius:14px;padding:16px;margin-bottom:14px}
+.cart h3{margin:0 0 6px;font-size:17px}
+.mudo{color:var(--rx-mudo);font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-bottom:16px}
+.kpi{background:#fff;border:1px solid var(--rx-linha);border-radius:14px;padding:14px 16px;cursor:pointer}
+.kpi:hover{border-color:var(--rx-ativo)}
+.kpi small{display:block;color:var(--rx-mudo);font-size:13px}.kpi b{font:700 32px var(--f-tit);font-variant-numeric:tabular-nums}
+.kpi.mau b{color:var(--rx-perigo)}.kpi.av b{color:var(--aviso)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:12px}
+.cat{display:flex;flex-direction:column;align-items:stretch;gap:10px;background:#fff;border:1px solid var(--rx-linha);border-radius:14px;padding:16px;cursor:pointer;text-align:left;color:var(--rx-texto)}
+.cat:hover{border-color:var(--rx-ativo);background:var(--rx-claro)}
+.cat .ico{width:46px;height:46px;border-radius:12px;background:var(--rx-claro);color:var(--rx-menu);display:flex;align-items:center;justify-content:center}
+.cat .vb{height:84px;border-radius:12px;background:linear-gradient(180deg,#f2f8fc,#e3f0f9);display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;position:relative}.cat .vb::after{content:"";position:absolute;left:14%;right:14%;bottom:7px;height:3px;border-radius:2px;background:#0f1e3614}.cat .vb svg{position:relative;z-index:1}
+.cat b{font-size:16px;font-weight:600}.cat small{color:var(--rx-mudo);font-size:13px}
+.pesq-g{width:100%;padding:14px 18px;border:1px solid #c9d4c5;border-radius:24px;font:17px var(--f-ui);background:#fff;margin-bottom:6px}
+.pesq-g:focus{outline:2px solid var(--rx-ativo);border-color:var(--rx-ativo)}
+table{width:100%;border-collapse:collapse;font-size:14.5px}
+th{text-align:left;font:600 11.5px var(--f-ui);text-transform:uppercase;letter-spacing:.05em;color:var(--rx-mudo);border-bottom:2px solid var(--rx-linha);padding:8px 8px}
+td{border-bottom:1px solid var(--rx-linha);padding:11px 8px;vertical-align:middle}
+tr.cl{cursor:pointer}tr.cl:hover td{background:var(--rx-claro)}
+.mat{font-weight:700;letter-spacing:.02em}
+.est{display:inline-block;font-size:12px;font-weight:600;border-radius:10px;padding:3px 9px;white-space:nowrap}
+.e-ok{background:#e3f3e9;color:var(--ok)}.e-av{background:#fff4dc;color:#7a5a06}.e-mau{background:#fde2df;color:var(--rx-perigo)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:12px;padding:14px 18px;font:600 15.5px var(--f-ui);cursor:pointer}
+.btn.p{background:var(--rx-ativo);color:#fff}.btn.a{background:var(--rx-menu);color:#fff}.btn.s{background:#fff;border:1px solid var(--rx-linha);color:var(--rx-texto)}
+.btn:disabled{opacity:.4;cursor:not-allowed}.btn.larg{width:100%;margin-top:10px}
+.acoes2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.acoes2 .btn{flex-direction:column;padding:18px;text-align:center}.acoes2 .btn small{font-weight:400;opacity:.85;font-size:13px}
+.acoes2 .btn .icm{width:28px;height:28px}
+.ficha{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.dados td:first-child{color:var(--rx-mudo);width:45%}
+.sec{font:600 12px var(--f-ui);text-transform:uppercase;letter-spacing:.07em;color:var(--rx-mudo);margin:18px 2px 8px}
+.passos{display:flex;gap:6px;margin-bottom:14px}.passos div{flex:1}.passos i{display:block;height:5px;border-radius:3px;background:#d3dde6}.passos .on i{background:var(--rx-ativo)}
+.passos span{display:block;font-size:12px;color:var(--rx-mudo);margin-top:5px}.passos .on span{color:var(--rx-texto);font-weight:600}
+.vist{max-width:760px}
+.grid-f{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.ft{position:relative;border:2px dashed #b8c6d3;border-radius:12px;aspect-ratio:3/4;display:flex;flex-direction:column;align-items:center;justify-content:center;background:#fff;cursor:pointer;overflow:hidden;text-align:center;padding:8px;gap:3px}
+.ft:hover{border-color:var(--rx-ativo)}.ft.feito{border:2px solid var(--ok)}
+.ft img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.ft svg.sil{width:74%;color:#9db0c2}
+.ft b{font-size:14px;position:relative;z-index:1}.ft small{font-size:12px;color:var(--rx-mudo);position:relative;z-index:1}
+.ft.feito b,.ft.feito small{background:#0f1e36c0;color:#fff;border-radius:6px;padding:1px 6px}
+.ft .cam{position:absolute;bottom:8px;right:8px;z-index:1;color:var(--rx-ativo)}
+.ft .rej{position:absolute;inset:0;background:#c0392bec;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:12px;font-size:13px;z-index:2;gap:6px}
+.ck{background:#fff;border:1px solid var(--rx-linha);border-radius:12px;padding:12px 14px;margin-bottom:9px}
+.ck-n{font-weight:600;font-size:15px;margin-bottom:8px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--rx-linha);background:#fff;border-radius:9px;padding:10px 8px;font:600 14px var(--f-ui);cursor:pointer;color:var(--rx-texto)}
+.seg button.on{background:var(--rx-menu);color:#fff;border-color:var(--rx-menu)}.seg button.on.mau{background:var(--rx-perigo);border-color:var(--rx-perigo)}
+.gauge b{width:52px;text-align:right;font-variant-numeric:tabular-nums}
+.campo{width:100%;border:1px solid #c9d4c5;border-radius:10px;padding:11px 12px;font:15px var(--f-ui);background:#fff}
+.aviso{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:10px 12px;font-size:14px;margin:12px 0}
+.alerta{background:#fde2df;border:1px solid #f3b7af;border-radius:10px;padding:10px 12px;font-size:14px;margin:0 0 10px;cursor:pointer}
+.okb{background:#e3f3e9;border:1px solid #b9dcae;color:#1f5e3a;border-radius:10px;padding:12px;font-size:14.5px;margin:12px 0}
+.planta{position:relative;background:#fff;border:1px solid var(--rx-linha);border-radius:12px;padding:10px;cursor:crosshair;max-width:480px}
+.planta svg{width:100%;display:block}
+.pino{position:absolute;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--rx-perigo);color:#fff;font:700 13px/26px var(--f-ui);text-align:center;box-shadow:0 0 0 3px #fff}
+.dano{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--rx-linha);padding-top:10px;margin-top:10px}
+.dano .n{flex:none;width:24px;height:24px;border-radius:50%;background:var(--rx-perigo);color:#fff;font:700 12px/24px var(--f-ui);text-align:center}
+.dano label{display:inline-flex;align-items:center;gap:5px;font-size:13.5px;color:var(--rx-marca);cursor:pointer;white-space:nowrap;font-weight:600}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cmp div{position:relative;aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:#cfd8e0}
+.cmp img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cmp small{position:absolute;left:8px;top:8px;background:#0f1e36c0;color:#fff;border-radius:6px;padding:2px 8px;font-size:12px;z-index:2}
+.circ{position:absolute;border:3px solid var(--rx-perigo);border-radius:50%;z-index:2;box-shadow:0 0 0 2px #fff8}
+.dif{display:flex;gap:10px;padding:10px 0;border-top:1px solid var(--rx-linha);font-size:14.5px}
+.dif .est{flex:none;height:fit-content}
+.cmp-l{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+.assin{border:1px solid var(--rx-linha);border-radius:10px;background:#fff;height:130px;width:100%;touch-action:none;cursor:crosshair}
+.utz{display:flex;align-items:center;gap:8px;font-size:13.5px;color:var(--rx-mudo)}
+.utz b{color:var(--rx-texto)}
+.utz button{border:1px solid var(--rx-linha);background:#fff;border-radius:8px;padding:6px 10px;font:500 13px var(--f-ui);cursor:pointer;color:var(--rx-texto)}
+.rodape{font-size:12px;color:var(--rx-mudo);border-top:1px solid var(--rx-linha);margin-top:28px;padding-top:10px}
+.minuta{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:5px 10px;font-size:12.5px}
+@media (max-width:900px){.ficha,.cmp-l{grid-template-columns:1fr}}
+@media (max-width:700px){main{padding:16px 14px 30px}.pg-t{font-size:25px}.grid-f{grid-template-columns:1fr 1fr}.acoes2{grid-template-columns:1fr}.utz span,.minuta{display:none}.cats{grid-template-columns:1fr 1fr}.cat{padding:12px}
+ .tb-m thead{display:none}.tb-m tr{display:grid;grid-template-columns:1fr auto;gap:2px 8px;padding:10px 4px;border-bottom:1px solid var(--rx-linha)}.tb-m td{border:0;padding:0}.tb-m td.esc-m{display:none}}
+.ck-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:14px 2px 6px}
+.ck{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ck-n{font-weight:600;font-size:14.5px;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--linha);background:#fff;border-radius:9px;padding:9px 8px;font:600 13px var(--f);cursor:pointer;color:var(--txt)}
+.seg button.on{background:var(--marca);border-color:var(--marca);color:#fff}.seg button.on.mau{background:var(--perigo);border-color:var(--perigo)}
+.gauge{padding:4px 2px 0}
+.gauge input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0%,#d68910 25%,#3d9a2b 55%,#3d9a2b 100%);outline:none;margin:10px 0 4px}
+.gauge input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--escuro);box-shadow:0 2px 6px #0004;cursor:grab}
+.gauge.vazio input[type=range]{filter:grayscale(1) opacity(.45)}.gauge.vazio input[type=range]::-webkit-slider-thumb{border-color:#999}
+.gauge.oleo input[type=range]{background:linear-gradient(90deg,#c0392b 0%,#c0392b 17%,#d68910 17%,#d68910 50%,#3d9a2b 50%,#3d9a2b 100%)}
+.gauge .marcas{display:flex;justify-content:space-between;font:600 12px var(--f);color:var(--mudo);padding:0 4px}
+.gauge .val{text-align:center;font:600 15px var(--f);margin-top:6px;color:var(--txt)}.gauge.vazio .val{color:var(--perigo);font-weight:500;font-size:13.5px}
+.foto-obr{display:block;margin-top:8px;border:2px dashed var(--perigo);color:var(--perigo);border-radius:10px;padding:10px;text-align:center;font:600 13.5px var(--f);cursor:pointer}
+.ck-foto{display:flex;gap:10px;align-items:center;margin-top:8px}.ck-foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+
+.pt{display:flex;gap:10px;align-items:center;border:1px solid var(--rx-linha);border-radius:10px;padding:10px;margin-bottom:6px;font-size:14px;cursor:pointer}.pt.on{background:#e3f3e9;border-color:#b9dfc6}.pt input{width:18px;height:18px}
+.extras .ex{display:flex;gap:8px;align-items:center;margin-bottom:8px}.extras img{width:58px;height:76px;object-fit:cover;border-radius:8px}
+.add{display:inline-flex;gap:6px;align-items:center}
+</style>
+</head>
+<body>
+
+<!-- ===== Login ===== -->
+<div class="login" id="login">
+  <button class="tema" onclick="tema()">Escuro</button>
+  <div class="caixa">
+    <div class="login-logo"><img id="lgLogo" src="logo-grupo-vertical.png" alt="RYROX Group"><div class="login-nome">CHECK-IN · CHECK-OUT</div></div>
+    <input class="campo-l" id="lgU" placeholder="Utilizador" autocomplete="username">
+    <input class="campo-l" id="lgC" placeholder="Código" inputmode="numeric" maxlength="4" type="password" autocomplete="current-password" onkeydown="if(event.key==='Enter')entrar()">
+    <div class="erro" id="lgE"></div>
+    <button class="btn p larg" onclick="entrar()">Entrar</button>
+    <div class="teste">Minuta · contas de teste: Manuel / 6666 · David / 2222 · Udine / 1111 · Escritório / 0000</div>
+  </div>
+</div>
+
+<!-- ===== Programa ===== -->
+<header class="cab">
+  <img src="logo-grupo.png" alt="RYROX Group">
+  <div class="tit"><b>RYROX <span>CHECK-IN · CHECK-OUT</span></b><small>Passagem de equipamentos entre pessoas</small></div>
+  <input class="pesq" id="pesq" placeholder="Procurar matrícula, marca, pessoa…">
+  <div class="hdr-acoes"><div class="atalhos" id="atalhos"></div><a class="minuta" href="telemovel.html" style="text-decoration:none">Ver no telemóvel</a><div class="utz"><span>Entrou como</span><b id="quem"></b><button onclick="sair()">Sair</button></div></div>
+</header>
+<div class="barra"><nav id="nav">
+  <button data-ic="painel" class="mv" data-p="painel" data-fixo>Painel</button>
+  <h6>Operação</h6>
+  <button data-ic="camara" class="mv" data-p="nova">Novo registo</button>
+  <button data-ic="validacao" class="mv" data-p="comparacoes">Comparações</button>
+  <button data-ic="alertas" class="mv" data-p="alertas">Alertas <b class="bol">3</b></button>
+  <h6>Equipamentos</h6>
+  <button data-ic="atrelado" data-p="cat:atrelado">Atrelados</button>
+  <button data-ic="camiao" data-p="cat:camiao">Camiões</button>
+  <button data-ic="carrinha" data-p="cat:carrinha">Carrinhas</button>
+  <button data-ic="carro" data-p="cat:ligeiro">Ligeiros</button>
+  <button data-ic="alfaia" data-p="cat:maquina">Máquinas e alfaias</button>
+  <button data-ic="maquinas" data-p="cat:trator">Tratores</button>
+  <button data-ic="manutencao" data-p="cat:cliente">Viaturas de clientes</button>
+  <h6>Controlo</h6>
+  <button data-ic="historico" data-p="historico">Histórico</button>
+  <h6>Configuração</h6>
+  <button data-ic="tabelas" data-p="lv">Lista de verificação</button>
+</nav></div>
+<main id="main"></main>
+
+<script>
+// Ícones que faltavam na moldura comum (na versão a sério entram em _alicerce/ryrox-ui, para todos os programas)
+Object.assign(RyroxUI.IC,{
+ camara:'M4 8h3l2-3h6l2 3h3v11H4zM12 17a4 4 0 1 0 0-8 4 4 0 0 0 0 8',
+ carro:'M5 16v3M19 16v3M3 16v-4l2-5h14l2 5v4zM3 12h18M7 14h.01M17 14h.01',
+ carrinha:'M3 17V6h11l5 4 2 2v5zM14 6v6h7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+ camiao:'M2 6h12v11H2zM14 10h4l3 3v4h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+ atrelado:'M3 7h14v9H3zM17 13h4M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4M13 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4',
+ alfaia:'M3 15h18M5 15V9h14v6M7 15l-1 5M12 15v5M17 15l1 5M9 9V5h6v4',
+ sol:'M12 16a4 4 0 1 0 0-8 4 4 0 0 0 0 8M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4',
+ voltar:'M15 6l-6 6 6 6'
+});
+const ic=(k,t)=>RyroxUI.ic(k,t);
+
+// ---------- dados de exemplo ----------
+const CONTAS={manuel:['Manuel Silva','6666','Agro'],david:['David','2222','Indústria'],udine:['Udine','1111','Crew'],'escritório':['Escritório','0000','Grupo'],escritorio:['Escritório','0000','Grupo']};
+const CATS=[
+ {k:'trator',n:'Tratores',ic:'maquinas',d:'Agro'},
+ {k:'carrinha',n:'Carrinhas',ic:'carrinha',d:'Frota'},
+ {k:'camiao',n:'Camiões',ic:'camiao',d:'Frota · Transportes'},
+ {k:'ligeiro',n:'Ligeiros',ic:'carro',d:'Frota'},
+ {k:'atrelado',n:'Atrelados',ic:'atrelado',d:'Frota'},
+ {k:'maquina',n:'Máquinas e alfaias',ic:'alfaia',d:'Agro · Rental'},
+ {k:'cliente',n:'Viaturas de clientes',ic:'manutencao',d:'Oficina · Indústria'},
+];
+const EQ=[
+ {id:1,cat:'trator',mat:'14-TC-83',m:'John Deere 5090GF',com:'Manuel Silva',est:'ok',horas:3120},
+ {id:2,cat:'trator',mat:'AH-58-QZ',m:'John Deere 5100GF',com:'Udine',est:'av',horas:2210},
+ {id:3,cat:'trator',mat:'92-UV-17',m:'New Holland T4.100F',com:'Oficina',est:'ok',horas:5410},
+ {id:4,cat:'carrinha',mat:'AX-12-LM',m:'Renault Master',com:'David',est:'ok',km:184300},
+ {id:5,cat:'carrinha',mat:'BG-77-RT',m:'Ford Transit Custom',com:'Jacinto',est:'mau',km:96200},
+ {id:6,cat:'camiao',mat:'31-XQ-05',m:'Mercedes Atego 1224',com:'Parque',est:'ok',km:402100},
+ {id:7,cat:'ligeiro',mat:'AQ-90-FD',m:'Toyota Hilux',com:'Rosa',est:'ok',km:61200},
+ {id:8,cat:'atrelado',mat:'L-184522',m:'Atrelado basculante 3500 kg',com:'Parque',est:'ok'},
+ {id:9,cat:'maquina',mat:'ATOM-02',m:'Atomizador 2000 L',com:'Manuel Silva',est:'ok'},
+ {id:10,cat:'cliente',mat:'AN-33-KB',m:'Mitsubishi Canter',cli:'Herdade X',com:'Na oficina',est:'av',km:228900},
+];
+const HIST=[
+ {eq:2,t:'Check-in',quem:'Udine',de:'Manuel Silva',q:'28-11 07:42',r:'sem',txt:'Recebido sem o check-out do colega'},
+ {eq:5,t:'Comparação',quem:'Jacinto',de:'David',q:'28-11 08:10',r:'mau',txt:'Risco novo na porta lateral direita'},
+ {eq:1,t:'Comparação',quem:'Manuel Silva',de:'David',q:'27-11 18:25',r:'mau',txt:'3 diferenças · amolgadela, pirilampo, combustível'},
+ {eq:10,t:'Check-in cliente',quem:'Escritório',de:'Herdade X',q:'27-11 09:30',r:'av',txt:'Cliente ainda não assinou'},
+ {eq:4,t:'Comparação',quem:'David',de:'Jacinto',q:'26-11 17:50',r:'ok',txt:'Sem diferenças'},
+ {eq:7,t:'Comparação',quem:'Rosa',de:'Ricardo',q:'26-11 09:05',r:'ok',txt:'Sem diferenças'},
+];
+const R=REGRAS;
+const angDe=c=>R.fotosBase(c);
+const temMotor=c=>!R.semMotor(c);
+const fotosDe=S=>[...R.fotosBase(S.eq.cat),...(S.alfaia==='sim'?R.fotosAcoplada():[])];
+const CAT=k=>CATS.find(c=>c.k===k), EQP=id=>EQ.find(e=>e.id===id);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const $=id=>document.getElementById(id);
+let U=null,V={p:'painel'},S=null;
+const estTag=e=>`<span class="est ${e==='ok'?'e-ok':e==='av'?'e-av':'e-mau'}">${e==='ok'?'Sem problemas':e==='av'?'Por fechar':'Com danos'}</span>`;
+
+// ---------- login ----------
+function tema(){const l=$('login'),e=l.classList.toggle('escuro');l.querySelector('.tema').textContent=e?'Claro':'Escuro';$('lgLogo').src=e?'logo-grupo-vertical-neg.png':'logo-grupo-vertical.png'}
+function entrar(){const u=$('lgU').value.trim().toLowerCase(),c=$('lgC').value.trim(),a=CONTAS[u];
+ if(!a||a[1]!==c){$('lgE').textContent='Utilizador ou código errado.';return}
+ U={nome:a[0],area:a[2]};$('quem').textContent=U.nome;$('login').style.display='none';ir({p:'painel'})}
+function sair(){U=null;$('lgU').value='';$('lgC').value='';$('lgE').textContent='';$('login').style.display='flex'}
+
+// ---------- navegação ----------
+const nav=$('nav');
+RyroxUI.menu(nav,{chave:'checkin-checkout',alfabetica:true});
+RyroxUI.atalhos($('atalhos'),nav,['[data-p="nova"]','[data-p="comparacoes"]','[data-p="alertas"]']);
+nav.addEventListener('click',ev=>{const b=ev.target.closest('[data-p]');if(!b)return;const p=b.dataset.p;
+ if(p.startsWith('cat:'))ir({p:'lista',cat:p.slice(4),q:''});else ir({p})});
+RyroxUI.pesquisa($('pesq'),q=>{q=q.toLowerCase().replace(/[-\s]/g,'');return EQ.filter(x=>(x.mat+x.m+x.com+(x.cli||'')).toLowerCase().replace(/[-\s]/g,'').includes(q)).map(x=>({grupo:CAT(x.cat).n,t:x.mat+' · '+x.m,s:x.com,ir:()=>ir({p:'equip',id:x.id})}))});
+function ir(v){V=v;const ativo=v.p==='lista'?'cat:'+v.cat:(v.p==='equip'||v.p==='vist'||v.p==='cmp')?'nova':v.p;
+ nav.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',b.dataset.p===ativo));desenhar();scrollTo(0,0)}
+function desenhar(){const f={painel:pgPainel,nova:pgNova,lista:pgLista,equip:pgEquip,vist:pgVist,cmp:pgCmp,comparacoes:pgComparacoes,alertas:pgAlertas,historico:pgComparacoes,lv:pgLV}[V.p]||pgPainel;
+ $('main').innerHTML=f()+`<div class="rodape">Versão 0.5 · 29-11-2026 · minuta descartável, sem integrações: as fotografias ficam só neste ecrã e a comparação é de exemplo.</div>`;
+ if(V.p==='vist'&&S&&S.passo===3)assinatura()}
+const voltar=(txt,js)=>`<button class="voltar" onclick="${js}">${ic('voltar',16)}${txt}</button>`;
+
+// ---------- páginas ----------
+function pgPainel(){const n=t=>HIST.filter(h=>h.r===t).length;
+ return `<h1 class="pg-t">Painel</h1><p class="pg-s">Passagens de equipamentos entre pessoas, de todos os departamentos.</p>
+ <div class="kpis"><div class="kpi" onclick="ir({p:'comparacoes'})"><small>Passagens esta semana</small><b>${HIST.length}</b></div>
+ <div class="kpi mau" onclick="ir({p:'alertas'})"><small>Com diferenças</small><b>${n('mau')}</b></div>
+ <div class="kpi mau" onclick="ir({p:'alertas'})"><small>Recebidos sem check-out</small><b>${n('sem')}</b></div>
+ <div class="kpi av" onclick="ir({p:'alertas'})"><small>Clientes por assinar</small><b>${n('av')}</b></div></div>
+ <div class="cart"><h3>Fazer check-in ou check-out</h3><div class="mudo" style="margin-bottom:12px">Escolha a categoria do equipamento.</div>${cats()}</div>
+ <div class="cart"><h3>Últimas passagens</h3>${tabHist(HIST.slice(0,5))}</div>`}
+function cats(){return `<div class="cats">${CATS.map(c=>`<button class="cat" onclick="ir({p:'lista',cat:'${c.k}',q:''})"><span class="vb">${veic(c.k,104)}</span><span><b>${c.n}</b><br><small>${c.d} · ${EQ.filter(e=>e.cat===c.k).length} equipamentos</small></span></button>`).join('')}</div>`}
+function tabHist(l){return `<table class="tb-m"><thead><tr><th>Equipamento</th><th>O quê</th><th class="esc-m">Passou de → para</th><th class="esc-m">Quando</th><th>Resultado</th></tr></thead><tbody>${l.map(h=>{const x=EQP(h.eq);
+ return `<tr class="cl" onclick="${h.t==='Comparação'?`ir({p:'cmp',id:${x.id}})`:`ir({p:'equip',id:${x.id}})`}"><td><span class="mat">${x.mat}</span><br><span class="mudo">${esc(x.m)}</span></td><td>${h.t}<br><span class="mudo">${esc(h.txt)}</span></td><td class="esc-m">${esc(h.de)} → ${esc(h.quem)}</td><td class="esc-m">${h.q}</td><td><span class="est ${h.r==='ok'?'e-ok':h.r==='av'?'e-av':'e-mau'}">${h.r==='ok'?'Bate certo':h.r==='av'?'Por assinar':h.r==='sem'?'Sem check-out':'Diferenças'}</span></td></tr>`}).join('')}</tbody></table>`}
+function pgNova(){return `<h1 class="pg-t">Novo check-in / check-out</h1><p class="pg-s">Escolha a categoria e depois o equipamento.</p>${cats()}`}
+function pgLista(){const c=CAT(V.cat),q=(V.q||'').toLowerCase().replace(/[-\s]/g,'');
+ const l=EQ.filter(x=>x.cat===V.cat&&(!q||(x.mat+x.m+x.com+(x.cli||'')).toLowerCase().replace(/[-\s]/g,'').includes(q)));
+ return `${voltar('Categorias',"ir({p:'nova'})")}<h1 class="pg-t">${c.n}</h1><p class="pg-s">${c.d}. Escreva parte da matrícula, a marca ou o número.</p>
+ <input class="pesq-g" id="pq" placeholder="${V.cat==='trator'?'Ex.: 83 ou TC83':'Matrícula, marca ou n.º'}" value="${esc(V.q)}" oninput="V.q=this.value;desenhar();const p=$('pq');p.focus();p.setSelectionRange(p.value.length,p.value.length)">
+ <div class="cart" style="padding:6px 12px">${l.length?`<table class="tb-m"><thead><tr><th>Matrícula</th><th class="esc-m">Equipamento</th><th class="esc-m">Está com</th><th>Estado</th></tr></thead><tbody>${l.map(x=>`<tr class="cl" onclick="ir({p:'equip',id:${x.id}})"><td><span class="mat">${x.mat}</span><br><span class="mudo">${esc(x.m)}${x.cli?' · '+esc(x.cli):''}</span></td><td class="esc-m">${esc(x.m)}</td><td class="esc-m">${esc(x.com)}</td><td>${estTag(x.est)}</td></tr>`).join('')}</tbody></table>`:'<div class="mudo" style="padding:12px 0">Nada encontrado.</div>'}</div>
+ ${V.cat==='cliente'?`<button class="btn a" onclick="ir({p:'equip',id:10})">${ic('camara',18)} Nova viatura de cliente</button>`:''}`}
+function pgEquip(){const x=EQP(V.id),cli=x.cat==='cliente';
+ return `${voltar(CAT(x.cat).n,`ir({p:'lista',cat:'${x.cat}',q:''})`)}<h1 class="pg-t">${x.mat}</h1><p class="pg-s">${esc(x.m)}${x.cli?' · cliente: '+esc(x.cli):''}</p>
+ <div class="ficha"><div class="cart"><h3>Situação</h3><table class="dados"><tr><td>Está com</td><td><b>${esc(x.com)}</b></td></tr>
+ ${x.horas?`<tr><td>Horas de motor</td><td>${x.horas.toLocaleString('pt-PT')} h</td></tr>`:''}${x.km?`<tr><td>Quilómetros</td><td>${x.km.toLocaleString('pt-PT')} km</td></tr>`:''}
+ <tr><td>Último registo</td><td>Check-out · 27-11 às 18:10</td></tr><tr><td>Estado</td><td>${estTag(x.est)}</td></tr></table></div>
+ <div><div class="acoes2"><button class="btn a" onclick="novaVist('checkout')">${ic('externo')}${cli?'Saída da oficina':'Entregar (check-out)'}<small>${cli?'devolver ao cliente':'vou deixar este equipamento'}</small></button>
+ <button class="btn p" onclick="novaVist('checkin')">${ic('rececao')}${cli?'Entrada na oficina':'Receber (check-in)'}<small>${cli?'fotografar à frente do cliente':'vou ficar com este equipamento'}</small></button></div>
+ <button class="btn s larg" onclick="ir({p:'cmp',id:${x.id}})">${ic('validacao',18)} Ver a última comparação</button></div></div>`}
+function novaVist(tipo){const x=EQP(V.id);S={tipo,eq:x,passo:0,foto:0,fotos:{},rej:{},extra:[],alfaia:null,alfaiaNome:'',r:{},fv:{},lub:{},danosResp:null,danos:[]};ir({p:'vist',id:x.id})}
+
+// ---------- silhuetas e verificação da luz ----------
+function silh(k){
+ const car='<path d="M10 70 L22 48 Q28 40 40 40 L78 40 Q90 40 96 50 L106 62 L118 66 Q124 68 124 76 L124 88 L10 88 Z" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="32" cy="90" r="11" fill="#fff" stroke="currentColor" stroke-width="3"/><circle cx="100" cy="90" r="11" fill="#fff" stroke="currentColor" stroke-width="3"/>';
+ const rot={frente:'skewY(-8)',traseira:'skewY(8)',latEsq:'',latDir:'scale(-1,1) translate(-134,0)'}[k]||'';
+ if(k==='painel')return '<svg class="sil" viewBox="0 0 134 110"><rect x="12" y="20" width="110" height="70" rx="12" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="45" cy="55" r="20" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="90" cy="55" r="20" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+ if(k==='cabine'||k==='interior')return '<svg class="sil" viewBox="0 0 134 110"><path d="M40 95 L40 50 Q40 30 60 30 L74 30 Q94 30 94 50 L94 95" fill="none" stroke="currentColor" stroke-width="3"/><rect x="30" y="80" width="74" height="15" rx="4" fill="none" stroke="currentColor" stroke-width="3"/></svg>';
+ return `<svg class="sil" viewBox="0 0 134 110"><g transform="${rot}">${car}</g></svg>`}
+function analisarLuz(img){const c=document.createElement('canvas'),w=c.width=90,h=c.height=120,x=c.getContext('2d');x.drawImage(img,0,0,w,h);const d=x.getImageData(0,0,w,h).data;
+ let tot=0,quei=0,esc=0,cen=0,nc=0,bor=0,nb=0;
+ for(let y=0;y<h;y++)for(let i=0;i<w;i++){const p=(y*w+i)*4,l=.299*d[p]+.587*d[p+1]+.114*d[p+2];tot+=l;if(l>245)quei++;if(l<25)esc++;const dentro=i>w*.25&&i<w*.75&&y>h*.25&&y<h*.75;if(dentro){cen+=l;nc++}else{bor+=l;nb++}}
+ const n=w*h,m=tot/n,mc=cen/nc,mb=bor/nb;
+ if(quei/n>.12)return {ok:false,txt:'Luz direta do sol. Mude de posição para ficar com o sol nas costas.'};
+ if(mb>160&&mc<mb*.6)return {ok:false,txt:'Contraluz: o equipamento fica escuro. Ponha-se do outro lado, com o sol nas costas.'};
+ if(m<40||esc/n>.5)return {ok:false,txt:'Demasiado escura. Procure mais luz ou ligue o flash.'};
+ return {ok:true}}
+function comprimir(f,cb){const r=new FileReader();r.onload=()=>{const i=new Image();i.onload=()=>{const luz=analisarLuz(i),c=document.createElement('canvas'),W=600,H=800;c.width=W;c.height=H;
+ const r0=i.width/i.height,r1=W/H;let sw=i.width,sh=i.height,sx=0,sy=0;if(r0>r1){sw=i.height*r1;sx=(i.width-sw)/2}else{sh=i.width/r1;sy=(i.height-sh)/2}
+ c.getContext('2d').drawImage(i,sx,sy,sw,sh,0,0,W,H);cb(c.toDataURL('image/jpeg',.7),luz)};i.src=r.result};r.readAsDataURL(f)}
+
+// ---------- vistoria em 4 passos ----------
+const PASSOS=['Fotografias','Verificação','Danos','Assinatura'];
+function pgVist(){const x=S.eq,ci=S.tipo==='checkin',cli=x.cat==='cliente';
+ let h=`${voltar(S.passo?PASSOS[S.passo-1]:x.mat,S.passo?'S.passo--;desenhar()':`ir({p:'equip',id:${x.id}})`)}<div class="vist"><h1 class="pg-t">${cli?(ci?'Entrada na oficina':'Saída da oficina'):(ci?'Receber (check-in)':'Entregar (check-out)')}</h1><p class="pg-s">${x.mat} · ${esc(x.m)}</p>
+ <div class="passos">${PASSOS.map((p,i)=>`<div class="${i<=S.passo?'on':''}"><i></i><span>${i+1}. ${p}</span></div>`).join('')}</div>`;
+ if(S.passo===0){const A=fotosDe(S),f=A.filter(([k])=>!S.fotos[k]).map(a=>a[1].toLowerCase());if(R.temAcoplada(x.cat)){if(!S.alfaia)f.push('máquina acoplada (sim ou não)');else if(S.alfaia==='sim'&&!S.alfaiaNome.trim())f.push('nome da máquina')}
+  h+=`<div class="aviso" style="margin-top:0">${ic('sol',18)} Equipamento inteiro dentro do quadro, a 3 ou 4 metros, <b>sempre com o sol nas costas</b>. As fotografias contra o sol são recusadas.</div>
+  <div class="grid-f">${A.map(([k,n,d])=>`<label class="ft ${S.fotos[k]?'feito':''}">${S.fotos[k]?`<img src="${S.fotos[k]}">`:silh(k.replace('alf_',''))}<b>${n}</b><small>${d||''}</small>${S.fotos[k]?'':`<span class="cam">${ic('camara',20)}</span>`}${S.rej[k]?`<div class="rej">${ic('sol',26)}${S.rej[k]}<u>Tirar outra</u></div>`:''}<input type="file" accept="image/*" capture="environment" hidden onchange="foto(this,'${k}')"></label>`).join('')}</div>
+  ${R.temAcoplada(x.cat)?`<div class="ck" style="margin-top:12px"><div class="ck-n">Tem alguma máquina ou alfaia acoplada?</div><div class="seg">${[['nao','Não'],['sim','Sim']].map(([v,t])=>`<button class="${S.alfaia===v?'on':''}" onclick="S.alfaia='${v}';reV()">${t}</button>`).join('')}</div>${S.alfaia==='sim'?`<input class="campo" style="margin-top:8px" placeholder="Que máquina? (ex.: atomizador 2000 L)" value="${esc(S.alfaiaNome)}" onchange="S.alfaiaNome=this.value;reV()">`:''}</div>`:''}
+  <div class="ck"><div class="ck-n">Mais fotografias (opcional)</div><div class="extras">${S.extra.map((e,i)=>`<div class="ex"><img src="${e.foto}"><input class="campo" placeholder="O que mostra (opcional)" value="${esc(e.nota)}" onchange="S.extra[${i}].nota=this.value"><button class="mini" onclick="S.extra.splice(${i},1);reV()">Tirar</button></div>`).join('')}</div><label class="mini add">${ic('camara',16)} Juntar fotografia<input type="file" accept="image/*" capture="environment" hidden onchange="fotoExtra(this)"></label></div>
+  ${f.length?`<div class="aviso">Falta: ${f.join(' · ')}</div>`:''}
+  <button class="btn p larg" ${f.length?'disabled':''} onclick="S.passo=1;desenhar()">Seguinte</button>
+  <button class="btn s larg" onclick="demoFotos()">Preencher com fotografias de exemplo (só na minuta)</button>`}
+ else if(S.passo===1){const mot=temMotor(x.cat),fv=faltasVerif();
+  h+=`<div class="mudo" style="margin:0 2px 8px">A mesma verificação do Registo de Ponto${x.cat==='trator'?' (completa, porque há troca de trator)':''}. O que estiver mal pede fotografia e vai para a técnica.</div>`;
+  if(mot)h+=`<div class="ck"><div class="ck-n">${x.cat==='trator'?'Horas de motor (contador)':'Quilómetros'}</div><input class="campo" inputmode="numeric" placeholder="último: ${(x.horas||x.km||'').toLocaleString('pt-PT')}" value="${esc(S.r.cont||'')}" onchange="S.r.cont=this.value;reV()"></div>`;
+  R.lista(x.cat).forEach(s=>{h+=`<div class="ck-sec">${s.sec}</div>`+(s.lub?lubHtml():s.itens.map(itemHtml).join(''))});
+  h+=`${fv.length?`<div class="aviso">Falta: ${fv.slice(0,4).join(' · ')}${fv.length>4?' · e mais '+(fv.length-4):''}</div>`:''}<button class="btn p larg" ${fv.length?'disabled':''} onclick="S.passo=2;desenhar()">Seguinte</button>`}
+ else if(S.passo===2){
+  h+=`<div class="ck"><div class="ck-n">Há algum dano, risco, amolgadela ou peça em falta?</div><div class="seg"><button class="${S.danosResp==='nao'?'on':''}" onclick="S.danosResp='nao';S.danos=[];desenhar()">Não há</button><button class="${S.danosResp==='sim'?'on mau':''}" onclick="S.danosResp='sim';desenhar()">Há danos</button></div></div>`;
+  if(S.danosResp==='sim'){h+=`<div class="mudo" style="margin:8px 2px">Toque no desenho onde está o dano. Cada dano precisa de descrição e fotografia.</div>
+   <div class="planta" onclick="marcar(event)">${planta()}${S.danos.map((d,i)=>`<span class="pino" style="left:${d.x}%;top:${d.y}%">${i+1}</span>`).join('')}</div>
+   ${S.danos.map((d,i)=>`<div class="dano"><span class="n">${i+1}</span><div style="flex:1"><input class="campo" placeholder="Ex.: risco na porta esquerda" value="${esc(d.desc)}" onchange="S.danos[${i}].desc=this.value;desenhar()">${d.foto?`<img src="${d.foto}" style="width:80px;border-radius:8px;margin-top:6px">`:''}</div><label>${ic('camara',17)}${d.foto?'Trocar':'Fotografia'}<input type="file" accept="image/*" capture="environment" hidden onchange="fotoDano(this,${i})"></label></div>`).join('')}`}
+  h+=`<div class="ck" style="margin-top:12px"><div class="ck-n">Observações</div><textarea class="campo" rows="2" placeholder="Opcional" onchange="S.obs=this.value">${esc(S.obs)}</textarea></div>`;
+  const falta=!S.danosResp||(S.danosResp==='sim'&&(!S.danos.length||S.danos.some(d=>!d.desc.trim()||!d.foto)));
+  h+=`${falta&&S.danosResp==='sim'?'<div class="aviso">Cada dano precisa de descrição e fotografia.</div>':''}<button class="btn p larg" ${falta?'disabled':''} onclick="S.passo=3;desenhar()">Seguinte</button>`}
+ else{h+=`<div class="cart"><h3>${ci?'Quem recebe':'Quem entrega'}: ${esc(U.nome)}</h3><div class="mudo">${new Date().toLocaleString('pt-PT')} · localização registada (GPS)</div>
+  <div class="ck-n" style="margin-top:12px">Assine aqui</div><canvas class="assin" id="as"></canvas></div>
+  ${cli?`<div class="cart"><h3>Cliente</h3><div class="mudo" style="margin-bottom:8px">O cliente recebe um link no WhatsApp com as fotografias e assina no telemóvel dele, como nas fichas SST.</div><input class="campo" placeholder="Telemóvel do cliente"></div>`
+  :`<div class="cart"><div class="mudo">${ci?'O check-out de quem entregou (David, 27-11 às 18:10) é comparado com este check-in assim que concluir.':'Quem receber o equipamento faz o check-in, e o sistema compara os dois.'}</div></div>`}
+  <button class="btn p larg" onclick="concluir()">${ci?'Concluir o check-in':'Concluir a entrega'}</button>`}
+ return h+'</div>'}
+function planta(){return `<svg viewBox="0 0 300 150"><text x="150" y="12" text-anchor="middle" font-size="10" fill="#5d6b7a" font-family="Barlow">frente</text>
+ <rect x="95" y="20" width="110" height="115" rx="18" fill="#f5f8fb" stroke="#0F1E36" stroke-width="2"/><rect x="110" y="45" width="80" height="40" rx="6" fill="none" stroke="#0F1E36" stroke-width="1.5"/>
+ <rect x="80" y="28" width="15" height="30" rx="4" fill="#0F1E36"/><rect x="205" y="28" width="15" height="30" rx="4" fill="#0F1E36"/><rect x="75" y="92" width="20" height="40" rx="5" fill="#0F1E36"/><rect x="205" y="92" width="20" height="40" rx="5" fill="#0F1E36"/>
+ <text x="40" y="80" text-anchor="middle" font-size="10" fill="#5d6b7a" font-family="Barlow">esquerda</text><text x="260" y="80" text-anchor="middle" font-size="10" fill="#5d6b7a" font-family="Barlow">direita</text><text x="150" y="148" text-anchor="middle" font-size="10" fill="#5d6b7a" font-family="Barlow">traseira</text></svg>`}
+function marcar(ev){if(ev.target.closest('.pino'))return;const r=ev.currentTarget.getBoundingClientRect();S.danos.push({x:(ev.clientX-r.left)/r.width*100,y:(ev.clientY-r.top)/r.height*100,desc:'',foto:null});desenhar()}
+function foto(inp,k){if(!inp.files[0])return;comprimir(inp.files[0],(u,luz)=>{if(!luz.ok){S.rej[k]=luz.txt;delete S.fotos[k]}else{delete S.rej[k];S.fotos[k]=u}desenhar()})}
+function fotoDano(inp,i){if(!inp.files[0])return;comprimir(inp.files[0],u=>{S.danos[i].foto=u;desenhar()})}
+function fotoExemplo(txt){const c=document.createElement('canvas');c.width=300;c.height=400;const x=c.getContext('2d');const g=x.createLinearGradient(0,0,0,400);g.addColorStop(0,'#bcd3e4');g.addColorStop(.55,'#e8eef2');g.addColorStop(.56,'#a8b48c');g.addColorStop(1,'#8c9a6e');x.fillStyle=g;x.fillRect(0,0,300,400);
+ x.fillStyle='#2f7d3a';x.beginPath();x.roundRect(55,170,190,95,14);x.fill();x.fillStyle='#223';x.beginPath();x.arc(95,270,30,0,7);x.arc(215,275,24,0,7);x.fill();x.fillStyle='#fff';x.font='600 16px Barlow';x.fillText(txt,16,30);return c.toDataURL('image/jpeg',.7)}
+function reV(){const y=document.scrollingElement.scrollTop;desenhar();document.scrollingElement.scrollTop=y}
+function fotoExtra(inp){if(!inp.files[0])return;comprimir(inp.files[0],(u,luz)=>{if(!luz.ok){alert(luz.txt);return}S.extra.push({foto:u,nota:''});reV()})}
+function demoFotos(){if(R.temAcoplada(S.eq.cat)&&!S.alfaia)S.alfaia='nao';fotosDe(S).forEach(([k,n])=>{S.fotos[k]=fotoExemplo(n);delete S.rej[k]});desenhar()}
+function assinatura(){const c=$('as');if(!c)return;c.width=c.clientWidth;c.height=130;const x=c.getContext('2d');x.lineWidth=2.2;x.lineCap='round';x.strokeStyle='#0F1E36';let d=false;
+ c.onpointerdown=e=>{d=true;x.beginPath();x.moveTo(e.offsetX,e.offsetY)};c.onpointermove=e=>{if(d){x.lineTo(e.offsetX,e.offsetY);x.stroke()}};c.onpointerup=()=>d=false}
+function concluir(){if(S.tipo==='checkin'&&S.eq.cat!=='cliente')ir({p:'cmp',id:S.eq.id});
+ else $('main').innerHTML=`<div class="vist"><div class="okb"><b>${S.tipo==='checkin'?'Check-in registado':'Entrega registada'}.</b><br>${S.eq.mat} · ${fotosDe(S).length+S.extra.length+S.danos.filter(d=>d.foto).length} fotografias${S.danos.length?' · '+S.danos.length+' danos':''}.</div><button class="btn p" onclick="ir({p:'painel'})">Voltar ao painel</button></div>`}
+
+// ---------- comparação (jogo das diferenças) ----------
+function pgCmp(){const x=EQP(V.id),meu=S&&S.eq.id===x.id?S:null;
+ const antes=fotoExemplo('Check-out · 27-11 18:10'),depois=k=>meu&&meu.fotos[k]?meu.fotos[k]:fotoExemplo('Check-in · agora');
+ const par=(k,n,circ)=>`<div class="sec">${n}</div><div class="cmp"><div><img src="${antes}"><small>Entregou · David</small></div><div><img src="${depois(k)}"><small>Recebeu · ${esc(U.nome)}</small>${circ?`<span class="circ" style="${circ}"></span>`:''}</div></div>`;
+ const combD=meu&&meu.r&&meu.r.comb!=null?meu.r.comb:35;
+ return `${voltar(x.mat,`ir({p:'equip',id:${x.id}})`)}<h1 class="pg-t">Comparação · ${x.mat}</h1><p class="pg-s">Check-out de David (27-11 18:10) com o check-in de ${esc(U.nome)}</p>
+ <div class="alerta" style="cursor:default"><b>3 diferenças encontradas.</b> O escritório e as duas pessoas foram avisados.</div>
+ <div class="cmp-l"><div><div class="cart"><h3>O que o Claude viu</h3>
+ <div class="dif"><span class="est e-mau">Novo</span><div><b>Amolgadela no guarda-lamas traseiro esquerdo</b><br><span class="mudo">Não aparece no check-out. Confiança alta.</span></div></div>
+ <div class="dif"><span class="est e-mau">Falta</span><div><b>Pirilampo do tejadilho</b><br><span class="mudo">Visível no check-out, ausente no check-in.</span></div></div>
+ <div class="dif"><span class="est e-av">Níveis</span><div><b>Combustível 80 % → ${combD} %</b><br><span class="mudo">O JDLink regista 6,5 h de trabalho entre os dois: consumo normal.</span></div></div>
+ <div class="dif"><span class="est e-ok">Igual</span><div>Frente, lateral direita, painel e cabine sem diferenças.</div></div></div>
+ <div class="cart"><h3>Quem responde</h3><div class="mudo">A amolgadela fica no período em que o equipamento esteve com David (27-11, das 07:40 às 18:10), a não ser que se prove o contrário.</div>
+ <div class="seg" style="margin-top:10px"><button>Confirmar dano</button><button>Já existia</button><button>Enviar à técnica</button></div></div></div>
+ <div>${par('latEsq','Lateral esquerda','left:18%;top:58%;width:34%;height:22%')}${par('frente','Frente',null)}</div></div>`}
+function pgComparacoes(){return `<h1 class="pg-t">${V.p==='historico'?'Histórico':'Comparações'}</h1><p class="pg-s">Cada passagem: o check-out de quem entregou ao lado do check-in de quem recebeu.</p><div class="cart">${tabHist(HIST)}</div>`}
+function pgAlertas(){const l=HIST.filter(h=>h.r!=='ok');return `<h1 class="pg-t">Alertas</h1><p class="pg-s">O que precisa de alguém do escritório.</p>${l.map(h=>{const x=EQP(h.eq);return `<div class="${h.r==='av'?'aviso':'alerta'}" onclick="ir({p:'${h.t==='Comparação'?'cmp':'equip'}',id:${x.id}})" style="cursor:pointer"><b>${x.mat}</b> · ${esc(h.txt)} <span class="mudo">· ${esc(h.de)} → ${esc(h.quem)} · ${h.q}</span></div>`}).join('')}`}
+function pgLV(){const C=[['trator','Tratores'],['carrinha','Carrinhas'],['ligeiro','Ligeiros'],['camiao','Camiões'],['atrelado','Atrelados'],['maquina','Máquinas e alfaias'],['cliente','Viaturas de clientes']];
+ const itens=[];C.forEach(([c])=>R.lista(c).forEach(s=>{if(s.lub){if(!itens.find(i=>i.k==='lub'))itens.push({k:'lub',n:'Lubrificação (pontos e horas)',sec:'Lubrificação'})}else s.itens.forEach(it=>{if(!itens.find(i=>i.k===it.k))itens.push({...it,sec:s.sec.replace(/ \(.*/,'')})})}));
+ const tem=(c,k)=>R.lista(c).some(s=>k==='lub'?s.lub:(s.itens||[]).some(i=>i.k===k));
+ const linha=(n,f)=>`<tr><td><b>${n}</b></td>${C.map(([c])=>`<td>${f(c)}</td>`).join('')}</tr>`;
+ return `<h1 class="pg-t">Lista de verificação</h1><p class="pg-s">Lida de <b>regras-ponto.js</b>, a mesma peça do Registo de Ponto: o que se muda lá muda aqui.</p>
+ <div class="cart" style="overflow-x:auto"><table><thead><tr><th>Fotografias</th>${C.map(([,n])=>`<th>${n}</th>`).join('')}</tr></thead><tbody>
+ ${linha('4 ângulos a 45°',()=>'✓')}${linha('Interior (painel e cabine)',c=>R.semMotor(c)?'—':'✓')}${linha('Máquina acoplada (4 ângulos)',c=>R.temAcoplada(c)?'se tiver':'—')}${linha('Danos com fotografia',()=>'✓')}${linha('Mais fotografias',()=>'opcional')}
+ <tr><th colspan="${C.length+1}">Verificação</th></tr>${linha('Horas / quilómetros',c=>c==='trator'?'horas':R.semMotor(c)?'—':'km')}
+ ${itens.map(it=>linha(it.n,c=>tem(c,it.k)?'✓':'—')).join('')}</tbody></table></div>
+ <p class="mudo">Lubrificação dos tratores: semanal, a cada 40 h de motor (${R.PLUB.join(', ').toLowerCase()}). Na entrega (check-out) faz-se toda. Máquinas: plano do serviço no Smart Farm (ex.: atomizador cada 10 h). O que estiver mal pede sempre fotografia e vai para a técnica.</p>`}
+</script>
+</body>
+</html>
