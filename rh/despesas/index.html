@@ -298,6 +298,7 @@ label.btn{display:block}
 .tal-c{flex:1;min-width:0}.tal-c .campo{padding:10px 12px;font-size:15px;margin:6px 0 0}.tal-c .lendo,.tal-c .ok-v,.tal-c .aviso-a{font-size:12px;margin:6px 0 0;padding:4px 8px}
 .tal-v{display:flex;align-items:baseline;gap:4px}.tal-v input{width:120px;border:0;border-bottom:2px solid var(--marca);font:700 28px var(--ft);padding:0 2px;outline:none;background:none}.tal-v span{font:700 22px var(--ft);color:var(--mudo)}.tal-v em{font-style:normal;background:var(--claro);color:var(--escuro);border-radius:6px;padding:0 6px;font-size:11px;margin-left:6px}
 .tal-x{border:0;background:none;color:var(--mudo);font-size:18px;cursor:pointer;padding:2px 6px}
+.tile.on2{background:var(--marca);border-color:var(--marca);color:#fff}.tile.on2 svg{color:#fff}.tiles label.tile{cursor:pointer}.tiles label.tile svg{width:40px;height:40px}
 .pedc{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
 .pedc summary{list-style:none;cursor:pointer}.pedc summary::-webkit-details-marker{display:none}
 .pedc summary b{display:block;margin-top:5px;font-size:15px}.pedc summary small{display:block;color:var(--mudo);font-size:13px;margin-top:2px}.pedc summary small b{display:inline;margin:0;font-size:13px;color:var(--txt)}
@@ -330,7 +331,7 @@ label.btn{display:block}
     </div>
   </section>
 </main>
-<footer>Versão 0.11 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
+<footer>Versão 0.12 · 29-11-2026 · minuta para discussão, não é a aplicação final.</footer>
 
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
@@ -512,6 +513,7 @@ const ICN={
   credito:'<path d="M3 9l9-5 9 5M5 9v9M10 9v9M14 9v9M19 9v9M3 20h18"/>',
   proprio:'<path d="M19 7V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-3"/><path d="M21 9h-5a3 3 0 0 0 0 6h5z"/>',
   foto:'<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>'};
+const ICONE_PDF=`<svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#c0392b" stroke-width="1.7" stroke-linejoin="round"><path d="M14 3H6.5A1.5 1.5 0 0 0 5 4.5v15A1.5 1.5 0 0 0 6.5 21h11a1.5 1.5 0 0 0 1.5-1.5V8z"/><path d="M14 3v5h5"/><rect x="2.5" y="11.5" width="14" height="6.5" rx="1.2" fill="#c0392b" stroke="none"/><text x="9.5" y="16.6" text-anchor="middle" font-family="Barlow,Arial" font-weight="700" font-size="5.2" fill="#fff" stroke="none">PDF</text></svg>`;
 const CATS2=[['Alimentação','Alimentação'],['Representação','Representação'],['Portagens','Portagens'],['Alojamento','Alojamento'],['Outras','Outras']]; // o combustível fica no módulo dos combustíveis
 const PAG2=[['revolut','Cartão Revolut'],['credito','A crédito'],['proprio','Do meu bolso']];
 function nv(){return V.n=V.n||{emp:empresasDe(E.opId).length===1?empresasDe(E.opId)[0]:'',lido:{},nif:'',doc:'',iva:'',nifCli:null,p:0,tipo:null,dt:null,ref:'',cat:'',maq:'',desc:'',foto:null,valor:'',forn:'',data:agora().slice(0,10),pag:null,com:''}}
@@ -549,8 +551,8 @@ function ecraNova(){const n=nv(),P=passos(n),s=P[n.p],mk=marcaAtual(),cods=meusC
         <div class="tal-c"><div class="tal-v"><input id="t_v${i}" inputmode="decimal" placeholder="0,00" value="${esc(x.valor)}"><span>€</span>${L.valor?'<em>lido</em>':''}</div>
         <input class="campo" id="t_f${i}" placeholder="Fornecedor / loja" value="${esc(x.forn)}">${estadoLeitura(x).replace('pode escrever já','')}</div>
         <button class="tal-x" title="Tirar" onclick="tirarItem(${i})">✕</button></div>`}).join('')+
-      `<div class="sim"><label class="btn p" style="text-align:center">📷 ${I.length?'Mais um talão':'Fotografar talão'}<input type="file" accept="image/*" capture="environment" hidden onchange="ficheiro(this.files[0],novoItem)"></label>
-       <label class="btn s" style="text-align:center">PDF ou fotografia<input type="file" accept="application/pdf,image/*" hidden onchange="ficheiro(this.files[0],novoItem)"></label></div><p class="erro" id="fErr" style="text-align:center"></p>
+      `<div class="tiles"><label class="tile on2">${SV_(ICN.foto)}<span>${I.length?'Fotografar mais um':'Fotografar'}</span><input type="file" accept="image/*" capture="environment" hidden onchange="ficheiro(this.files[0],novoItem)"></label>
+       <label class="tile">${ICONE_PDF}<span>PDF ou imagem</span><input type="file" accept="application/pdf,image/*" hidden onchange="ficheiro(this.files[0],novoItem)"></label></div><p class="erro" id="fErr" style="text-align:center"></p>
       ${I.length>1?`<div class="tot-l"><span>Total de ${I.length} talões</span><b>${eur(totalItens(n))}</b></div>`:''}
       ${n.tipo==='compra'?`<label class="cmp2" style="margin-top:12px">O que comprou</label><input class="campo" id="n_desc" value="${esc(n.desc)}" placeholder="ex.: 2 filtros de óleo">`:''}
       ${n.cat==='Representação'?`<input class="campo" id="n_com" placeholder="Com quem" value="${esc(n.com)}">`:''}
