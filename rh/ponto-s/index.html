@@ -1,0 +1,1190 @@
+<!doctype html>
+<html lang="pt-PT">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>RYROX Registo de Ponto</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f1e36">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<link rel="icon" href="icons/icon-192.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="RYROX Ponto">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600;700&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+
+:root{--verde:#3d9a2b;--escuro:#123620;--claro:#e6f3e1;--marca:var(--verde);--marca-esc:var(--escuro);--linha:#d9e1d6;--sup:#f6f8f5;--txt:#17231a;--mudo:#5f6f63;--perigo:#c0392b;--aviso:#d68910;--azul:#1f6fb2;
+--f:"Barlow","Segoe UI",Arial,sans-serif;--ft:"Barlow Condensed","Arial Narrow",sans-serif}
+*{box-sizing:border-box}
+body{margin:0;font-family:var(--f);color:var(--txt);background:#eef2ec}
+header.topo{background:#fff;display:flex;align-items:center;gap:18px;padding:12px 24px;box-shadow:0 1px 0 var(--linha)}
+header.topo b{font:700 22px var(--ft);letter-spacing:.02em}header.topo b span{color:var(--verde)}
+header.topo small{color:var(--mudo)}
+.minuta{margin-left:auto;background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:8px;padding:6px 10px;font-size:13px}
+main{display:grid;grid-template-columns:420px 1fr;gap:24px;padding:20px 24px;align-items:start}
+@media(max-width:1000px){main{grid-template-columns:1fr}}
+.rot{font:600 13px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--mudo);margin:0 0 8px}
+/* ---- telemóvel ---- */
+.tel{width:400px;height:820px;background:#111;border-radius:44px;padding:12px;box-shadow:0 20px 50px #0f141040;position:sticky;top:16px}
+.ecra{background:var(--sup);width:100%;height:100%;border-radius:34px;overflow:hidden;display:flex;flex-direction:column;position:relative}
+.est{display:flex;justify-content:space-between;align-items:center;padding:12px 22px 6px;font-size:13px;font-weight:600;background:#fff}
+.rede{border:0;border-radius:12px;padding:3px 9px;font:600 12px var(--f);cursor:pointer}
+.rede.on{background:var(--claro);color:var(--escuro)}.rede.off{background:#fde2df;color:var(--perigo)}
+.ecra.agro{--marca:#3d9a2b;--marca-esc:#123620;--claro:#e6f3e1}.ecra.crew{--marca:#e87722;--marca-esc:#3a2410;--claro:#fdeedd}.ecra.industria{--marca:#1f4e8c;--marca-esc:#0f1e36;--claro:#e3ebf6}.ecra.grupo{--marca:#008bd2;--marca-esc:#0f1e36;--claro:#e0f1fa}
+.app-top img{height:30px;display:block}
+.login{display:flex;flex-direction:column;justify-content:center;padding:24px 28px 60px}
+.login-logo{text-align:center;margin-bottom:44px}.login-logo img{width:180px}
+.login-nome{display:flex;align-items:center;gap:12px;justify-content:center;font:600 21px var(--ft);letter-spacing:.2em;color:#008bd2;margin-top:18px;padding-left:.2em}.login-nome::before,.login-nome::after{content:'';height:2px;width:34px;background:linear-gradient(90deg,transparent,#008bd2)}.login-nome::after{transform:scaleX(-1)}
+.campo{width:100%;padding:16px 18px;border:1px solid #c9d4c5;border-radius:14px;font:17px var(--f);background:#fff;margin-bottom:12px}
+.campo:focus{outline:2px solid #008bd2;border-color:#008bd2}
+.login .erro{text-align:center;min-height:18px}
+.login{position:relative;transition:background .25s}
+.tema{position:absolute;top:12px;right:14px;border:1px solid #c9d4c5;background:#fff;color:#0f1e36;border-radius:16px;padding:5px 11px;font:600 12.5px var(--f);cursor:pointer}
+.login.escuro{background:#0f1e36}
+.ecra:has(.login.escuro) .est{background:#0f1e36;color:#fff}
+.login.escuro .tema{background:transparent;color:#fff;border-color:#ffffff40}
+.login.escuro .login-nome{color:#3fb4ef}.login.escuro .login-nome::before,.login.escuro .login-nome::after{background:linear-gradient(90deg,transparent,#3fb4ef)}
+.login.escuro .campo{background:#fff;border-color:#fff;color:#0f1e36}.login.escuro .campo::placeholder{color:#6b7a90}
+.login.escuro .campo:focus{outline-color:#3fb4ef;border-color:#3fb4ef}
+.login.escuro .erro{color:#ff8a7a}
+.app-top{background:var(--marca-esc);color:#fff;padding:10px 18px;display:flex;align-items:center;gap:10px}
+.app-top b{font:600 18px var(--ft);letter-spacing:.03em}.app-top small{opacity:.75;font-size:12px}
+.app-top .sair{margin-left:auto;background:none;border:1px solid #ffffff40;color:#fff;border-radius:8px;padding:4px 8px;font:12px var(--f);cursor:pointer}
+.corpo{flex:1;overflow-y:auto;padding:14px}
+.nav-b{display:flex;border-top:1px solid var(--linha);background:#fff;padding-bottom:env(safe-area-inset-bottom,0px)}
+.nav-b button{flex:1;border:0;background:none;padding:7px 2px 6px;font:600 11px var(--f);color:var(--mudo);display:flex;flex-direction:column;align-items:center;gap:2px;position:relative;cursor:pointer}
+.nav-b button.on{color:var(--marca)}.nav-b button.on svg{stroke:var(--marca)}
+.nav-b .bol{position:absolute;top:2px;left:calc(50% + 6px);background:var(--perigo);color:#fff;border-radius:9px;font-size:10px;line-height:16px;min-width:16px;padding:0 4px}
+.vb{font-weight:700;font-size:11.5px;border-radius:8px;padding:2px 7px;white-space:nowrap;display:inline-block}
+.vb-auto,.vb-ok{background:var(--claro);color:var(--escuro)}.vb-chefe{background:#fff4dc;color:#7a5a06}.vb-admin{background:#e3ebf6;color:#0f1e36}
+.vb-rec{background:#fde2df;color:var(--perigo)}.vb-espera,.vb-aberta{background:#eef0ee;color:var(--mudo)}
+.pic{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.pic summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}.pic summary::-webkit-details-marker{display:none}
+.pic .rg{font-size:13px;margin:3px 0}.pic .hist{font-size:12.5px;color:var(--mudo);border-left:3px solid var(--linha);padding-left:8px;margin-top:6px}
+.nota-v{width:100%;box-sizing:border-box;border:1px solid var(--linha);border-radius:8px;padding:7px;font:14px var(--f);margin:6px 0}
+.dia-t{font:600 12px var(--f);letter-spacing:.08em;color:var(--mudo);text-transform:uppercase;margin:12px 0 6px}
+.conv{display:flex;gap:10px;align-items:center;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px;cursor:pointer;font:14px var(--f)}
+.conv .av{width:36px;height:36px;border-radius:50%;background:var(--marca);color:#fff;display:flex;align-items:center;justify-content:center;font:700 14px var(--f);flex:none}
+.conv .ul{margin-left:auto;background:var(--perigo);color:#fff;border-radius:9px;font-size:11px;padding:0 6px}
+.msgs{display:flex;flex-direction:column;gap:6px;padding-bottom:6px}
+.msg{max-width:82%;padding:7px 10px;border-radius:12px;background:#fff;border:1px solid var(--linha);font-size:14px;align-self:flex-start;white-space:pre-wrap}
+.msg.eu{align-self:flex-end;background:var(--claro);border-color:transparent}.msg.sis{align-self:center;background:#eef0ee;border:0;font-size:12.5px;color:var(--mudo);text-align:center}
+.msg small{display:block;color:var(--mudo);font-size:11px;margin-bottom:2px}.msg .ref{display:block;font-size:12px;border-left:3px solid var(--marca);padding-left:6px;margin-bottom:4px;color:var(--mudo)}
+.chat-in{display:flex;gap:6px;padding:8px 10px;border-top:1px solid var(--linha);background:#fff}
+.chat-in input{flex:1;border:1px solid var(--linha);border-radius:18px;padding:9px 12px;font:15px var(--f)}
+.chat-in button{border:0;background:var(--marca);color:#fff;border-radius:18px;padding:0 14px;font:600 14px var(--f);cursor:pointer}
+.fila{background:#fff4dc;color:#7a5a06;font-size:12.5px;padding:7px 14px;border-bottom:1px solid #f0d28a}
+.cart{background:#fff;border:1px solid var(--linha);border-radius:14px;padding:14px;margin-bottom:12px}
+.cart h3{margin:0 0 6px;font:600 18px var(--ft)}
+.mudo{color:var(--mudo);font-size:13.5px}
+.btn{display:block;width:100%;border:0;border-radius:12px;padding:15px;font:600 17px var(--f);cursor:pointer;margin-top:10px}
+.btn.p{background:var(--marca);color:#fff}.btn.s{background:#fff;border:1px solid var(--linha);color:var(--txt)}
+.btn.v{background:var(--perigo);color:#fff}.btn.a{background:var(--aviso);color:#fff}
+.btn:disabled{opacity:.45;cursor:default}
+.grande{font:700 44px var(--ft);margin:4px 0}
+.alerta{background:#fde2df;border:1px solid #f3b7af;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.alerta b{color:var(--perigo)}
+.ok{background:var(--claro);border:1px solid #bfe0b5;border-radius:12px;padding:10px 12px;margin-bottom:12px;font-size:14px}
+.pesq{width:100%;padding:12px 14px;border:1px solid #c9d4c5;border-radius:22px;font:15px var(--f);background:#fff}
+.obra{display:block;width:100%;text-align:left;background:#fff;border:1px solid var(--linha);border-radius:12px;padding:11px 12px;margin-top:8px;cursor:pointer;font:15px var(--f)}
+.obra:hover{background:var(--claro)}.obra.sel{border:2px solid var(--marca);background:var(--claro)}
+.obra b{display:block}.obra small{color:var(--mudo)}
+.chip{display:inline-block;font-size:11.5px;font-weight:700;border-radius:10px;padding:2px 8px;margin-right:4px;text-transform:uppercase;letter-spacing:.04em}
+.chip.gps{background:#dbeafa;color:var(--azul)}.chip.ult{background:#efe6fb;color:#6b3fa0}.chip.hab{background:var(--claro);color:var(--escuro)}
+.passos{display:flex;gap:6px;margin-bottom:12px}.passos i{flex:1;height:5px;border-radius:3px;background:var(--linha)}.passos i.on{background:var(--marca)}
+.sim{display:flex;gap:8px}.sim button{flex:1}
+label.cmp{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}
+input.num{width:100%;padding:12px;border:1px solid #c9d4c5;border-radius:10px;font:600 20px var(--f)}
+.tabs{display:flex;gap:4px;margin:8px 0}.tabs button{flex:1;border:1px solid var(--linha);background:var(--sup);border-radius:8px;padding:7px 4px;font:600 13px var(--f);cursor:pointer}
+.tabs button.on{background:var(--marca);color:#fff;border-color:var(--marca)}
+.mchip{font-size:11px;font-weight:700;border-radius:8px;padding:2px 7px;color:#fff}.m-agro{background:#3d9a2b}.m-crew{background:#e87722}.m-industria{background:#1f4e8c}.m-grupo{background:#0f1e36}
+.filtros{display:flex;gap:6px;margin-bottom:12px}.filtros button{border:1px solid var(--linha);background:var(--sup);border-radius:16px;padding:5px 12px;font:600 13px var(--f);cursor:pointer}.filtros button.on{background:var(--escuro);color:#fff}
+.erro{color:var(--perigo);font-size:13.5px;margin-top:8px}
+ul.rec{margin:6px 0 0;padding-left:18px;font-size:14px}ul.rec li{margin:3px 0}
+.foto{max-width:100%;border-radius:10px;margin-top:8px;border:1px solid var(--linha)}
+.linha{display:flex;justify-content:space-between;font-size:14px;padding:5px 0;border-bottom:1px dashed var(--linha)}
+.linha:last-child{border:0}
+.sim-gps{background:#fff;border:1px dashed #9db;border-radius:10px;padding:8px;margin-bottom:10px;font-size:12.5px}
+.sim-gps select{font:13px var(--f);padding:4px;border-radius:6px;width:100%;margin-top:4px}
+/* ---- escritório ---- */
+.esc{background:#fff;border:1px solid var(--linha);border-radius:16px;overflow:hidden}
+.esc-top{background:var(--escuro);color:#fff;padding:12px 18px;display:flex;gap:12px;align-items:center}
+.esc-top b{font:600 20px var(--ft)}.esc-top small{opacity:.75}
+.esc-corpo{padding:16px 18px}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:16px}
+.kpi{background:var(--sup);border:1px solid var(--linha);border-radius:12px;padding:10px 12px}
+.kpi b{display:block;font:700 28px var(--ft)}.kpi span{font-size:13px;color:var(--mudo)}
+.kpi.mau b{color:var(--perigo)}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;font-weight:600;color:var(--mudo);font-size:12px;text-transform:uppercase;letter-spacing:.04em;border-bottom:2px solid var(--linha);padding:7px 6px}
+td{border-bottom:1px solid var(--linha);padding:8px 6px;vertical-align:top}
+.est-g{font-weight:700;font-size:12px;border-radius:8px;padding:2px 7px;white-space:nowrap}
+.g-falta{background:#fde2df;color:var(--perigo)}.g-env{background:#fff4dc;color:#7a5a06}.g-ass{background:var(--claro);color:var(--escuro)}
+.dif{color:var(--perigo);font-weight:700}.bate{color:var(--verde);font-weight:700}
+.mini{border:1px solid var(--linha);background:#fff;border-radius:7px;padding:4px 8px;font:600 12px var(--f);cursor:pointer;margin-top:4px}
+.mini:hover{background:var(--claro)}
+h4{font:600 17px var(--ft);margin:18px 0 8px}
+.nota{font-size:13px;color:var(--mudo);margin-top:14px;border-top:1px solid var(--linha);padding-top:10px}
+.vazio{color:var(--mudo);font-size:14px;padding:10px 0}
+.thumb{width:44px;height:44px;object-fit:cover;border-radius:6px;border:1px solid var(--linha);cursor:pointer}
+.novo{background:none;border:0;color:#008bd2;font:600 14px var(--f);margin-top:16px;cursor:pointer;text-decoration:underline}
+.login.escuro .novo{color:#3fb4ef}
+.login.reg{justify-content:flex-start;padding:16px 20px 30px}
+.reg-tit{font:600 20px var(--ft);color:#0f1e36;margin:6px 0 4px}.login.escuro .reg-tit{color:#fff}
+.reg-txt{font-size:13.5px;color:var(--mudo);margin:0 0 8px}
+.login.escuro .reg-txt,.login.escuro .reg-l,.login.escuro .reg-ok{color:#c9d6ea}
+.reg-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:#008bd2;margin:12px 0 6px}
+.login.escuro .reg-sec{color:#3fb4ef}
+.reg-l{font-size:12.5px;color:var(--mudo);margin:0 0 4px 4px}
+.reg .campo{padding:12px 14px;font-size:15px;margin-bottom:8px}
+.reg-ok{display:flex;gap:8px;font-size:13px;margin:12px 0 4px;align-items:flex-start}
+.prov{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:8px 10px;font-size:13px;margin-bottom:10px}
+.ok-v{background:var(--claro);border:1px solid #b9dcae;color:var(--escuro);border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.aviso-a{background:#fff4dc;border:1px solid #f0d28a;color:#7a5a06;border-radius:10px;padding:9px 11px;font-size:13.5px;margin:10px 0}
+.sim-fora{width:400px;margin-top:14px;background:#fff;border:1px dashed #9db;border-radius:12px;padding:10px 12px;font-size:13px}
+.sim-fora select{width:100%;margin-top:6px;font:14px var(--f);padding:6px;border-radius:8px}
+.loc{font-size:12px;line-height:1.5}
+.dados{font-size:13px;background:#fff;border-radius:8px;padding:8px;margin:6px 0;line-height:1.55}
+details summary{cursor:pointer;font-weight:600;margin-top:6px}
+.guia-c{border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:10px;display:flex;gap:12px;align-items:flex-start}
+.guia-c .thumb{width:60px;height:60px}
+#vf{position:fixed;inset:0;background:#000c;display:flex;align-items:center;justify-content:center;z-index:9}#vf img{max-width:92vw;max-height:92vh;border-radius:8px}
+.ck-sec{font:600 12.5px var(--f);text-transform:uppercase;letter-spacing:.08em;color:var(--marca);margin:14px 2px 6px}
+.ck{background:#fff;border:1px solid var(--linha);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+.ck-n{font-weight:600;font-size:14.5px;margin-bottom:7px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{flex:1 1 auto;border:1px solid var(--linha);background:#fff;border-radius:9px;padding:9px 8px;font:600 13px var(--f);cursor:pointer;color:var(--txt)}
+.seg button.on{background:var(--marca);border-color:var(--marca);color:#fff}.seg button.on.mau{background:var(--perigo);border-color:var(--perigo)}
+.gauge{padding:4px 2px 0}
+.gauge input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:14px;border-radius:8px;background:linear-gradient(90deg,#c0392b 0%,#d68910 25%,#3d9a2b 55%,#3d9a2b 100%);outline:none;margin:10px 0 4px}
+.gauge input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:30px;height:30px;border-radius:50%;background:#fff;border:3px solid var(--escuro);box-shadow:0 2px 6px #0004;cursor:grab}
+.gauge.vazio input[type=range]{filter:grayscale(1) opacity(.45)}.gauge.vazio input[type=range]::-webkit-slider-thumb{border-color:#999}
+.gauge.oleo input[type=range]{background:linear-gradient(90deg,#c0392b 0%,#c0392b 17%,#d68910 17%,#d68910 50%,#3d9a2b 50%,#3d9a2b 100%)}
+.gauge .marcas{display:flex;justify-content:space-between;font:600 12px var(--f);color:var(--mudo);padding:0 4px}
+.gauge .val{text-align:center;font:600 15px var(--f);margin-top:6px;color:var(--txt)}.gauge.vazio .val{color:var(--perigo);font-weight:500;font-size:13.5px}
+.foto-obr{display:block;margin-top:8px;border:2px dashed var(--perigo);color:var(--perigo);border-radius:10px;padding:10px;text-align:center;font:600 13.5px var(--f);cursor:pointer}
+.ck-foto{display:flex;gap:10px;align-items:center;margin-top:8px}.ck-foto img{width:64px;height:64px;object-fit:cover;border-radius:8px;cursor:pointer}
+.vis{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:1px solid var(--linha);background:#fff;border-radius:10px;padding:9px 10px;margin-bottom:6px;font:14px var(--f);cursor:pointer;color:var(--txt)}
+.vis span{width:22px;height:22px;border:2px solid var(--linha);border-radius:6px;display:inline-flex;align-items:center;justify-content:center;font-weight:700;color:#fff;flex:none}
+.vis.on span{background:var(--marca);border-color:var(--marca)}
+.campo-t{width:100%;border:1px solid #c9d4c5;border-radius:10px;padding:9px 11px;font:14px var(--f);margin-top:6px;background:#fff}
+.tec{display:flex;gap:12px;border:1px solid #f3b7af;background:#fff7f6;border-radius:12px;padding:10px;margin-bottom:8px}.tec img{width:70px;height:70px;object-fit:cover;border-radius:8px;cursor:pointer}
+.cam{position:relative;border-radius:22px;overflow:hidden;background:#0f1e36;aspect-ratio:3/4;margin-top:6px}
+.cam video{width:100%;height:100%;object-fit:cover;transform:scaleX(-1);display:block}
+.cam .pts{position:absolute;inset:0;width:100%;height:100%;transform:scaleX(-1);pointer-events:none}
+.cam.lendo .scan{display:block}.cam .scan{display:none}
+.cam .prog{position:absolute;left:18%;right:18%;bottom:7%;height:6px;border-radius:3px;background:#ffffff30;overflow:hidden}.cam .prog i{display:block;height:100%;background:#3fb4ef;transition:width .3s}
+.cam .oval{position:absolute;left:17%;right:17%;top:11%;bottom:17%;border:3px solid #3fb4ef;border-radius:50%;box-shadow:0 0 0 999px #0f1e36a8}
+.cam.login .oval{animation:pulsar 1.2s ease-in-out infinite}
+@keyframes pulsar{50%{border-color:#fff;transform:scale(1.03)}}
+.cam .semcam{position:absolute;inset:auto 0 22px;text-align:center;color:#fff;font-size:13px}
+.cam-t{text-align:center;font:600 18px var(--ft);margin:14px 0 2px}
+.btn.rosto{background:#fff;border:1px solid #c9d4c5;color:#0f1e36}
+.login.escuro .btn.rosto{background:transparent;border-color:#ffffff60;color:#fff}
+.fotos-reg{display:flex;gap:8px;margin:4px 0 6px}
+.ft{flex:1;border:2px dashed #c9d4c5;border-radius:12px;padding:10px 6px;text-align:center;font:600 13px var(--f);cursor:pointer;color:#0f1e36;background:#fff;min-height:96px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px}
+.ft.feito{border-style:solid;border-color:var(--verde)}.ft img{width:64px;height:64px;object-fit:cover;border-radius:8px}
+.ft small{font-weight:400;color:var(--mudo)}
+.login.escuro .ft{background:#fff}
+.duo{display:flex;gap:8px}.duo .campo{min-width:0}
+.ou{display:flex;align-items:center;gap:12px;margin:22px 0 14px;color:#8a97ab;font-size:13px}.ou::before,.ou::after{content:'';flex:1;height:1px;background:#c9d4c5}
+.login.escuro .ou{color:#8fa3c0}.login.escuro .ou::before,.login.escuro .ou::after{background:#ffffff30}
+.face-btn{display:flex;flex-direction:column;align-items:center;gap:10px;background:none;border:0;cursor:pointer;margin:0 auto;font:600 15px var(--f);color:#0f1e36}
+.login.escuro .face-btn{color:#fff}
+.face-ic{position:relative;width:78px;height:78px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#008bd214;border:2px solid #008bd2;color:#008bd2}
+.login.escuro .face-ic{background:#3fb4ef1a;border-color:#3fb4ef;color:#3fb4ef}
+.face-ic::after{content:'';position:absolute;inset:-8px;border-radius:50%;border:2px solid currentColor;opacity:0;animation:onda 2.4s ease-out infinite}
+@keyframes onda{0%{transform:scale(.85);opacity:.55}100%{transform:scale(1.25);opacity:0}}
+.face-btn:hover .face-ic{background:#008bd2;color:#fff}.login.escuro .face-btn:hover .face-ic{background:#3fb4ef;color:#0f1e36}
+.face-btn small{font-weight:400;font-size:12.5px;color:#8a97ab;margin-top:-6px}.login.escuro .face-btn small{color:#8fa3c0}
+.cam-ecra{background:#0f1e36;color:#fff;display:flex;flex-direction:column;padding:18px 18px 22px}
+.ecra:has(.cam-ecra) .est{background:#0f1e36;color:#fff}
+.cam-ecra .cam-tit{text-align:center;font:600 13px var(--f);letter-spacing:.2em;color:#3fb4ef;margin:4px 0 14px}
+.cam-ecra .cam{border-radius:28px;background:#16294a;margin:0}
+.cam .moldura{position:absolute;left:14%;right:14%;top:12%;bottom:14%}
+.cam .moldura i{position:absolute;width:38px;height:38px;border:4px solid #3fb4ef;transition:border-color .3s}
+.cam .moldura i:nth-child(1){top:0;left:0;border-right:0;border-bottom:0;border-top-left-radius:18px}
+.cam .moldura i:nth-child(2){top:0;right:0;border-left:0;border-bottom:0;border-top-right-radius:18px}
+.cam .moldura i:nth-child(3){bottom:0;left:0;border-right:0;border-top:0;border-bottom-left-radius:18px}
+.cam .moldura i:nth-child(4){bottom:0;right:0;border-left:0;border-top:0;border-bottom-right-radius:18px}
+.cam .scan{position:absolute;left:4%;right:4%;height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#3fb4ef,transparent);box-shadow:0 0 14px #3fb4ef;animation:scan 1.6s ease-in-out infinite alternate}
+@keyframes scan{from{top:4%}to{top:94%}}
+.cam .sombra{position:absolute;inset:0;background:radial-gradient(ellipse 36% 40% at 50% 47%,transparent 98%,#0f1e3680 100%)}
+.cam .vazia{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#3fb4ef40}
+.cam.ok .moldura i{border-color:#3fb4ef00}.cam.ok .scan{display:none}
+.cam .certo{position:absolute;inset:0;display:none;align-items:center;justify-content:center;background:#0f1e36b0}
+.cam.ok .certo{display:flex}.certo span{width:92px;height:92px;border-radius:50%;background:#3d9a2b;display:flex;align-items:center;justify-content:center;animation:pop .35s ease-out}
+@keyframes pop{from{transform:scale(.4);opacity:0}}
+.cam-ecra .cam-t{color:#fff;margin:18px 0 2px}.cam-ecra .cam-s{text-align:center;color:#8fa3c0;font-size:13.5px;margin:0 0 10px}
+.cam-ecra .btn.s{background:transparent;border-color:#ffffff40;color:#fff}
+.cam-ecra .semcam{color:#8fa3c0}
+.ic-face{display:inline-flex;vertical-align:middle}
+html.app,html.app body{height:100%;background:#0f1e36}
+html.app header.topo,html.app footer,html.app main>section:nth-child(2),html.app .rot,html.app .sim-fora{display:none!important}
+html.app main{display:block;padding:0;height:100%}
+html.app main>section{height:100%}
+html.app .tel{width:100%;height:100%;border-radius:0;padding:0;box-shadow:none;background:none;position:static}
+html.app .ecra{border-radius:0;height:100dvh}
+html.app .est{padding-top:calc(env(safe-area-inset-top,0px) + 8px)}
+html.app #btRede{pointer-events:none}
+.grid-f{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px}
+.ft2{border:2px dashed #c9d4c5;border-radius:12px;padding:8px;text-align:center;cursor:pointer;background:#fff;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:112px;justify-content:center}
+.ft2 b{font-size:13.5px}.ft2 small{font-size:11.5px;color:var(--mudo)}.ft2 .cam-ic{font-size:24px}
+.ft2.feito{border-style:solid;border-color:var(--verde)}.ft2 img{width:100%;height:72px;object-fit:cover;border-radius:8px}
+footer{padding:6px 24px 20px;color:var(--mudo);font-size:12.5px}
+
+/* ---- Ponto S ---- */
+.passo{font:700 12px var(--f);letter-spacing:.12em;text-transform:uppercase;color:var(--mudo,#667);margin:16px 0 6px}
+.passo i{font-style:normal;display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:#0f1e36;color:#fff;font-size:11px;margin-right:6px}
+.svs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.svs button{padding:12px 8px;border:1.5px solid #d4d9e2;border-radius:10px;background:#fff;font:600 14px var(--f);cursor:pointer;color:#0f1e36}
+.svs button.on{border-color:#3d9a2b;background:#eef8ea;color:#1f5c12}
+.svs button.int{grid-column:1/-1;border-style:dashed}
+.svs button.int.on{border-style:solid;border-color:#0f1e36;background:#e8eef8}
+.tr-lista{max-height:190px;overflow:auto;border:1px solid #e1e5ec;border-radius:10px}
+.tr-lista button{display:block;width:100%;text-align:left;padding:9px 10px;border:0;border-bottom:1px solid #eef0f4;background:#fff;font:500 14px var(--f);cursor:pointer}
+.tr-lista button.on{background:#eef8ea;font-weight:700}
+.tr-lista button small{color:#778;font-weight:400}
+.ck-l{margin:8px 0 2px;font:600 13px var(--f)}
+.mau{color:#b3261e;font-weight:700}
+.bom{color:#2f7d1f}
+.hist .linha span{font-size:13px}
+td.c-mau{background:#fdecea}
+.voz{margin:6px 0}
+.btn .ico{display:inline-flex;vertical-align:-5px;margin-right:8px}
+.pausa{text-align:center;border-radius:16px;padding:22px 14px;margin:0 0 12px;color:#fff}
+.pausa.alm{background:linear-gradient(160deg,#e08a1e,#b8650a)}
+.pausa.man{background:linear-gradient(160deg,#1f5f9e,#0f1e36)}
+.pausa .ico-g{width:74px;height:74px;border-radius:50%;background:rgba(255,255,255,.18);display:grid;place-items:center;margin:0 auto 8px}
+.pausa .tit{font:700 20px var(--f2,var(--f));letter-spacing:.06em;text-transform:uppercase}
+.pausa .cron{font:700 54px/1.1 'Barlow Condensed',var(--f);font-variant-numeric:tabular-nums;margin:6px 0 2px;letter-spacing:.02em}
+.pausa .sub{opacity:.85;font-size:14px}
+.pausa .ponto-v{display:inline-block;width:9px;height:9px;border-radius:50%;background:#fff;margin-right:6px;animation:pulsa 1s infinite}
+.trab{background:#0f1e36;color:#fff;border-radius:14px;padding:12px;margin:10px 0 0;text-align:center}
+.trab small{opacity:.8;font-size:12px}
+.trab .cron-t{font:700 40px/1.1 'Barlow Condensed',var(--f);font-variant-numeric:tabular-nums;margin:2px 0}
+.trab .btn.v{margin:10px 0 0}
+.meu-dia{display:block;width:100%;margin:8px 0 0;background:none;border:1px solid rgba(255,255,255,.35);color:#fff;border-radius:10px;padding:9px;font:600 14px var(--f);cursor:pointer}
+.tot3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:4px 0 10px}
+.tot3 div{background:#f2f4f8;border-radius:10px;padding:8px 4px;text-align:center}
+.tot3 b{display:block;font:700 20px 'Barlow Condensed',var(--f)}.tot3 small{font-size:11px;color:#667}
+.barra{position:relative;height:26px;border-radius:7px;background:#0f1e36;overflow:hidden;margin:4px 0 2px}
+.barra i{position:absolute;top:0;bottom:0}
+.barra-h{display:flex;justify-content:space-between;font-size:11px;color:#667}
+.leg{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:11px;color:#445;margin:6px 0 4px}.leg span::before{content:'';display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px;background:var(--c)}
+.rg{border:1px solid #e1e5ec;border-left:6px solid var(--c);border-radius:12px;padding:10px 12px;margin:0 0 10px;background:#fff}
+.rg.sel{border-color:#b3261e;border-left-color:#b3261e;box-shadow:0 0 0 2px #fdecea}
+.rg-top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.rg-n{font:700 16px var(--f);color:#0f1e36}
+.rg-h{display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin:8px 0 6px}
+.rg-h div{background:#f2f4f8;border-radius:8px;padding:6px;text-align:center}
+.rg-h small{display:block;font-size:11px;color:#667;text-transform:uppercase;letter-spacing:.06em}
+.rg-h b{font:700 22px 'Barlow Condensed',var(--f);color:#0f1e36}
+.rg-v{font:700 18px var(--f);color:#0f1e36;margin:6px 0}
+.st{font:700 12px var(--f);padding:3px 9px;border-radius:10px;white-space:nowrap}
+.st.ok{background:#eef8ea;color:#1f5c12}.st.esp{background:#fff4d6;color:#7a5a06}.st.rec{background:#fdecea;color:#b3261e}
+.rg-bt{display:block;margin:8px 0 0 auto;padding:7px 14px;border:0;border-radius:20px;background:#c62828;color:#fff;font:700 13px var(--f);cursor:pointer;box-shadow:0 2px 6px rgba(198,40,40,.35)}
+.rg-bt:active{transform:scale(.97)}
+.rg-bt.dir{background:#1f5f9e;box-shadow:0 2px 6px rgba(31,95,158,.35)}
+.rg-n{display:flex;align-items:center;gap:8px}
+.rg-ic{width:34px;height:34px;border-radius:50%;background:var(--c);color:#fff;display:grid;place-items:center;flex:none}
+.rg-f{margin-top:8px;padding-top:8px;border-top:1px solid #f0d0cd}
+.duas{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px}.duas .campo{width:100%;min-width:0;box-sizing:border-box;padding-left:8px;padding-right:6px;font-size:14px}.duas label{font-size:12px;color:#667;font-weight:600}
+.sec-t{font:700 12px var(--f);letter-spacing:.12em;text-transform:uppercase;color:#667;margin:14px 0 8px}
+.voltar{display:flex;align-items:center;gap:10px;width:100%;padding:13px 16px;border:0;border-radius:14px;background:#e3e9f3;color:#0f1e36;font:700 17px var(--f);cursor:pointer;margin:0 0 12px}
+.voltar b{font-size:24px;line-height:0;margin-top:-2px}
+.tile{border:0;cursor:pointer;font:inherit;background:#f2f4f8;border-radius:10px;padding:8px 4px;text-align:center;color:#0f1e36}.tile.on{outline:3px solid #0f1e36;outline-offset:1px}
+.tb-adm{width:100%;border-collapse:collapse;font-size:13px}
+.tb-adm th{text-align:left;font:700 11px var(--f);letter-spacing:.06em;text-transform:uppercase;color:#667;padding:6px 4px;border-bottom:2px solid #e1e5ec;white-space:nowrap}
+.tb-adm td{padding:8px 4px;border-bottom:1px solid #eef0f4;vertical-align:top}
+.tb-adm tr.ab{cursor:pointer}.tb-adm tr.ab:active{background:#f2f4f8}
+.est-p{display:inline-block;font:700 11px var(--f);color:#fff;border-radius:9px;padding:2px 7px;white-space:nowrap}
+.btn.fim{background:#fff;color:#0f1e36;border:2px solid #0f1e36;font-size:17px;padding:16px}
+.trinco{font-size:13px;color:#667;text-align:center;margin:8px 0 0}
+.reg-c{display:block;width:100%;text-align:left;background:#fff;border:1px solid #e1e5ec;border-radius:12px;padding:10px 12px;margin:0 0 8px;cursor:pointer;font:500 14px var(--f);color:#0f1e36}
+.reg-c b{font-size:15px}.reg-c small{color:#667}
+.tag{display:inline-block;font:700 11px var(--f);padding:2px 7px;border-radius:9px;margin:4px 4px 0 0;background:#eef0f4;color:#445}
+.tag.am{background:#fff4d6;color:#7a5a06}.tag.vm{background:#fdecea;color:#b3261e}.tag.vd{background:#eef8ea;color:#1f5c12}
+.ped{border:1px solid #e1e5ec;border-radius:12px;padding:10px 12px;margin:0 0 8px;background:#fff}
+.ped .de{font-size:13px;color:#667}
+.apito{background:#b3261e;color:#fff;border-radius:12px;padding:12px;margin:0 0 10px;animation:pulsa 1.2s infinite}
+.apito b{display:block;font-size:15px;margin-bottom:4px}
+.apito .mini{background:#fff;color:#b3261e;border:0;margin:6px 6px 0 0;font-weight:700}
+.mic{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;margin:4px 0;padding:8px 12px;border:1.5px solid #d4d9e2;border-radius:30px;background:#fff;color:#0f1e36;font:700 15px var(--f);cursor:pointer}
+.mic .mc{width:38px;height:38px;border-radius:50%;background:#0f1e36;display:grid;place-items:center;flex:none}
+.mic.on{border-color:#c62828;color:#c62828}.mic.on .mc{background:#c62828;box-shadow:0 0 0 0 rgba(198,40,40,.5);animation:onda 1.4s infinite}
+@keyframes onda{0%{box-shadow:0 0 0 0 rgba(198,40,40,.5)}100%{box-shadow:0 0 0 14px rgba(198,40,40,0)}}
+
+@keyframes pulsa{50%{opacity:.7}}
+.vz-int{font-style:italic;color:#778;font-size:13px;min-height:0}
+.vz-ok{color:#2f7d1f;font-weight:700;font-size:13px;margin:4px 0}
+.vz-msg{color:#b3261e;font-size:13px}
+</style>
+</head>
+<body>
+<header class="topo">
+  <img src="img/logo-grupo.png" alt="Ryrox Grupo" style="height:46px"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>REGISTO DE PONTO S</span></b><br><small>Versão simplificada: só o ponto, a verificação rápida do trator e o serviço do dia</small></div>
+  <div class="minuta">Ensaio no browser. Os dados ficam só neste browser. Entre com o nome e o código de um tratorista (4 últimos números do NIF), ou registe o rosto e depois use «Entrar com o rosto» (por baixo do telemóvel escolhe quem está à frente da câmara). O GPS simula-se por baixo do telemóvel; o botão «Com rede / Sem rede» simula trabalhar sem rede.
+    <button class="mini" onclick="if(confirm('Apagar todos os registos de teste?')){localStorage.removeItem(CH);location.reload()}">Recomeçar</button></div>
+</header>
+<main>
+  <section>
+    <p class="rot">Telemóvel do trabalhador (Android / iPhone)</p>
+    <div class="tel"><div class="ecra agro" id="ecra">
+      <div class="est"><span id="relogio">--:--</span><button id="btRede" class="rede on" onclick="trocarRede()">● Com rede</button></div>
+      <div id="app" style="flex:1;display:flex;flex-direction:column;min-height:0"></div>
+    </div></div>
+    <div class="sim-fora" id="simGps"></div>
+  </section>
+  <section>
+    <p class="rot">Escritório (o que chega das picagens)</p>
+    <div class="esc">
+      <div class="esc-top"><b>Picagens de ponto · Ponto S</b><small id="escSync"></small></div>
+      <div class="esc-corpo" id="esc"></div>
+    </div>
+  </section>
+</main>
+<footer>Registo de Ponto S · Versão 0.1 · 01-12-2026 · ensaio para pôr no terreno; o Registo de Ponto completo (v0.18) continua à parte, sem alterações.</footer>
+
+<script>
+const APP=true||matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
+if(APP)document.documentElement.classList.add('app');
+const D = {"servicos": [{"codigo": "SRV-ATOM", "nome": "Tratamento com atomizador", "descricao": "Tratamento fitossanitário com atomizador rebocável, linha a linha, abrindo só o lado com árvores.", "alfaia": "Atomizador rebocável 3000 L", "trator": "Trator com TDF 540 (5095M / 5105M)", "epi": ["Luvas", "Máscara", "Óculos", "Fato", "Botas", "Cabine fechada"], "preparacao": ["Trator desligado e chave tirada", "Engate: lança sem fissuras, cavilha e freio, pé levantado", "Cardan encaixado, proteção inteira, correntes presas", "Cabos e mangueiras presos e longe do cardan", "Cubos sem massa a sair, sem barulho, sem aquecer", "Porcas das rodas apertadas e rodas sem folga", "Pneus: pressão e estado", "Óleo da bomba e da caixa da turbina", "Filtros de aspiração e de água limpos", "Grelha da turbina sem folhas", "Bicos ATR ou pastilha, limpos e bem montados", "Teste de pressão com água: 8 bar em débito reduzido, 25 a 30 bar no regulador, todos os bicos a deitar", "Ler a ficha de segurança de cada produto antes de preparar a calda"], "proibido": ["Desligar a TDF em andamento", "Mudar a turbina a rodar", "Ir junto do cardan a rodar", "Desentupir bicos com a boca", "Tratar com vento forte", "Deixar calda no depósito", "Comer, beber ou fumar durante o trabalho"], "limpeza": ["Na parcela tratada, longe de poços e ribeiras", "Pulverizar até acabar a calda", "Lava-circuitos: água limpa no depósito e pulverizar até sair limpa", "Limpar filtros, lavar bicos com escova macia, tirar folhas da grelha", "Massa no cardan e nos cubos", "Embalagens: 3 lavagens, furar, Valorfito", "Avarias: avisar o responsável"], "velMin": "", "velMax": "", "tdf": "480 a 540 rpm", "utilizacao": ["Ligar a TDF: ralenti, engatar, subir a 480–540 rpm, abrir bicos, arrancar", "Turbina em 1.ª com árvore pequena e em 2.ª com copa cheia (só se muda parado)", "Abrir só o lado com árvores; na última linha fechar o lado de fora; nas viragens fechar os dois", "Vigiar pressão e rotação sempre iguais e olhar para os bicos", "Vento forte: parar"], "debito": "Conforme a receita (L/ha)"}, {"codigo": "SRV-DEST", "nome": "Destroçamento", "descricao": "", "alfaia": "Destroçador", "trator": "", "epi": ["Botas", "Luvas", "Proteção auditiva", "Óculos"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}, {"codigo": "SRV-HERB", "nome": "Herbicida com barra", "descricao": "", "alfaia": "Barra de herbicida", "trator": "", "epi": ["Luvas", "Máscara", "Óculos", "Fato", "Botas", "Cabine fechada"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}, {"codigo": "SRV-PODA", "nome": "Poda mecânica", "descricao": "", "alfaia": "Máquina de poda", "trator": "", "epi": ["Botas", "Luvas", "Proteção auditiva", "Óculos"], "preparacao": [], "proibido": [], "limpeza": [], "velMin": "", "velMax": "", "tdf": "", "utilizacao": [], "debito": ""}], "maquinas": [{"id": "jd-2090068", "codigo": "28RT", "modelo": "John Deere 6195M", "matricula": "BJ-33-LI"}, {"id": "jd-2369279", "codigo": "CA64TN", "modelo": "John Deere 5105ML", "matricula": "CA-64-TN"}, {"id": "jd-2580211", "codigo": "CA65TN", "modelo": "John Deere 5095M", "matricula": "CA-65-TN"}, {"id": "jd-2656260", "codigo": "CA66TN", "modelo": "John Deere 5095M", "matricula": "CA-66-TN"}, {"id": "jd-2684321", "codigo": "CB43BX", "modelo": "John Deere 5105M", "matricula": "CB-43-BX"}, {"id": "jd-2684323", "codigo": "CB42BX", "modelo": "John Deere 5105M", "matricula": "CB-42-BX"}, {"id": "jd-2702387", "codigo": "CB41BX", "modelo": "John Deere 5105M", "matricula": "CB-41-BX"}, {"id": "jd-2705006", "codigo": "CA67TN", "modelo": "John Deere 5095M", "matricula": "CA-67-TN"}, {"id": "jd-2717915", "codigo": "CA69TN", "modelo": "John Deere 5095M", "matricula": "CA-69-TN"}, {"id": "jd-2720574", "codigo": "CB46BX", "modelo": "John Deere 5105M", "matricula": "CB-46-BX"}, {"id": "jd-2721493", "codigo": "CA68TN", "modelo": "John Deere 5095M", "matricula": "CA-68-TN"}, {"id": "jd-2721494", "codigo": "CB47BX", "modelo": "John Deere 5105M", "matricula": "CB-47-BX"}, {"id": "jd-2723519", "codigo": "CB45BX", "modelo": "John Deere 5105M", "matricula": "CB-45-BX"}, {"id": "jd-2724532", "codigo": "CA70TN", "modelo": "John Deere 5095M", "matricula": "CA-70-TN"}, {"id": "jd-2736747", "codigo": "CB48BX", "modelo": "John Deere 5105M", "matricula": "CB-48-BX"}, {"id": "jd-2737620", "codigo": "CB44BX", "modelo": "John Deere 5105M", "matricula": "CB-44-BX"}, {"id": "jd-2737631", "codigo": "CA71TN", "modelo": "John Deere 5095M", "matricula": "CA-71-TN"}, {"id": "jd-2747369", "codigo": "CA72TN", "modelo": "John Deere 5095M", "matricula": "CA-72-TN"}, {"id": "jd-2747370", "codigo": "CB49BX", "modelo": "John Deere 5105M", "matricula": "CB-49-BX"}, {"id": "jd-2776677", "codigo": "CA62TN", "modelo": "John Deere 5105ML", "matricula": "CA-62-TN"}, {"id": "jd-2780322", "codigo": "CA63TN", "modelo": "John Deere 5105ML", "matricula": "CA-63-TN"}, {"id": "jd-2781632", "codigo": "CA61TN", "modelo": "John Deere 5105ML", "matricula": "CA-61-TN"}, {"id": "jd-2802913", "codigo": "CB50BX", "modelo": "John Deere 5105M", "matricula": "CB-50-BX"}, {"id": "jd-2809037", "codigo": "CB51BX", "modelo": "John Deere 5105M", "matricula": "CB-51-BX"}, {"id": "jd-3000465", "codigo": "CB52BX", "modelo": "John Deere 5105M", "matricula": "CB-52-BX"}, {"id": "jd-3964092", "codigo": "117TR", "modelo": "John Deere 6145R", "matricula": ""}], "operadores": [{"id": "op-ricardo", "nome": "Ricardo", "nomeCompleto": "Ricardo Luz", "cod": "", "primeiroCodigo": true, "empresa": "ryrox", "marca": "grupo", "funcao": "Gerente"}, {"id": "op-rosa", "nome": "Rosa", "nomeCompleto": "Rosa", "cod": "", "primeiroCodigo": true, "empresa": "ryrox", "marca": "grupo", "funcao": "Gerência"}, {"id": "op-demo-t1", "nome": "Tratorista A", "nomeCompleto": "Tratorista A (demo)", "cod": "1001", "empresa": "alaranjado", "marca": "agro", "funcao": "Tratorista"}, {"id": "op-demo-t2", "nome": "Tratorista B", "nomeCompleto": "Tratorista B (demo)", "cod": "1002", "empresa": "alaranjado", "marca": "agro", "funcao": "Tratorista"}, {"id": "op-demo-t3", "nome": "Tratorista C", "nomeCompleto": "Tratorista C (demo)", "cod": "1003", "empresa": "arrasto", "marca": "agro", "funcao": "Tratorista"}, {"id": "op-demo-u0", "nome": "Chefe Udine", "nomeCompleto": "Chefe Udine (demo)", "cod": "2000", "empresa": "opusculos", "marca": "crew", "funcao": "Chefe de equipa", "chefeEq": true}, {"id": "op-demo-u1", "nome": "Trabalhador U1", "nomeCompleto": "Trabalhador U1 (demo)", "cod": "2001", "empresa": "opusculos", "marca": "crew"}, {"id": "op-demo-u2", "nome": "Trabalhador U2", "nomeCompleto": "Trabalhador U2 (demo)", "cod": "2002", "empresa": "opusculos", "marca": "crew"}, {"id": "op-demo-u3", "nome": "Trabalhador U3", "nomeCompleto": "Trabalhador U3 (demo)", "cod": "2003", "empresa": "opusculos", "marca": "crew"}, {"id": "op-demo-u4", "nome": "Trabalhador U4", "nomeCompleto": "Trabalhador U4 (demo)", "cod": "2004", "empresa": "opusculos", "marca": "crew"}, {"id": "op-demo-a1", "nome": "Prestador Algarvio", "nomeCompleto": "Prestador Algarvio (demo)", "cod": "3000", "empresa": "algarvio", "marca": "agro", "funcao": "Prestador"}], "herdade": {"id": "vale-de-moura", "nome": "Herdade Vale de Moura", "centro": [38.504076, -7.841494], "clienteId": "m-amendoas"}, "zonas": [{"id": null, "nome": "Ilha Barragem", "numero": null}, {"id": null, "nome": "Ilha", "numero": null}, {"id": null, "nome": "Cima do Paineis Junto à Barragem", "numero": null}, {"id": null, "nome": "Cima do Paineis", "numero": null}, {"id": null, "nome": "Paineis Fotovoltaicos", "numero": null}, {"id": null, "nome": "Casão", "numero": null}, {"id": null, "nome": "Casa Velha", "numero": null}, {"id": null, "nome": "Monte", "numero": null}, {"id": null, "nome": "Baixo Eucaliptos", "numero": null}, {"id": null, "nome": "Varzea", "numero": null}]};
+const CH = 'ryrox-ponto-s-demo';
+const SERVICOS=['Herbicida','Tratamento','Destroça de erva','Destroça de rama','Poda','Outros'];
+const INTERNO='Trabalhos internos';
+const LOCAIS=[{id:'vm',nome:D.herdade.nome,centro:D.herdade.centro},{id:'oficina',nome:'Oficina Ryrox · Viana do Alentejo',centro:[38.335,-8.002]}];
+const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png'},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png'},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png'},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png'}};
+// Tratores de parceiros que trabalham connosco (não estão na frota da Ryrox no Smart Farm)
+const PARCEIROS=[{id:'parc-CH99BU',codigo:'CH99BU',modelo:'John Deere',matricula:'CH-99-BU',dono:'Prestador (parceiro)'}];
+const MAQS=()=>[...D.maquinas,...PARCEIROS.filter(p=>!D.maquinas.some(m=>chave(m.codigo)===chave(p.codigo))),...(E.maqNovas||[])];
+const MQ=id=>MAQS().find(m=>m.id===id);
+const chave=x=>String(x||'').toUpperCase().replace(/[^A-Z0-9]/g,'');
+// procura um trator igual: mesma matrícula ou mesmo código (sem traços nem espaços)
+function igual(mat,cod,fora){const k=[chave(mat),chave(cod)].filter(Boolean);if(!k.length)return null;
+  return MAQS().find(m=>m.id!==fora&&k.some(x=>x===chave(m.matricula)||x===chave(m.codigo)))||null}
+const OP=id=>D.operadores.find(o=>o.id===id);
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const agora=()=>{const d=new Date();return new Date(d-d.getTimezoneOffset()*6e4).toISOString().slice(0,19)};
+const hh=s=>s?s.slice(11,16):'—';
+const dd=s=>s?s.slice(8,10)+'/'+s.slice(5,7):'';
+const fh=h=>h==null?'—':Math.floor(h)+'h'+String(Math.round((h%1)*60)).padStart(2,'0');
+function horasTrab(t){if(!t.entrada||!t.saida)return null;let m=(new Date(t.saida)-new Date(t.entrada))/6e4;if(t.almocoIni&&t.almocoFim)m-=(new Date(t.almocoFim)-new Date(t.almocoIni))/6e4;return m/60}
+function dist(a,b){const R=6371,r=x=>x*Math.PI/180,dl=r(b[0]-a[0]),dn=r(b[1]-a[1]);const q=Math.sin(dl/2)**2+Math.cos(r(a[0]))*Math.cos(r(b[0]))*Math.sin(dn/2)**2;return 2*R*Math.asin(Math.sqrt(q))}
+
+// ---------- estado ----------
+let E=JSON.parse(localStorage.getItem(CH)||'null')||{opId:null,tema:'claro',rede:true,fila:[],turnos:[],rostos:{},rostosDesc:{},gps:'vm',simRosto:null};
+let V={ecra:'inicio'};
+function gravar(){try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){console.warn('sem espaço para gravar',e)}desenhar()}
+const aberto=(id=E.opId)=>E.turnos.find(t=>t.operadorId===id&&!t.saida);
+const meus=()=>E.turnos.filter(t=>t.operadorId===E.opId).sort((a,b)=>b.entrada.localeCompare(a.entrada));
+const marcaAtual=()=>E.opId&&OP(E.opId).marca||'agro';
+
+// ---------- GPS (obrigatório) ----------
+let FIX=null,GPSERR=null;
+const gpsOk=()=>APP?!!FIX:E.gps!=='off';
+function posAgora(){if(APP)return FIX?{...FIX}:null;if(!gpsOk())return null;const c=E.gps==='longe'?[38.70,-7.60]:LOCAIS.find(l=>l.id===E.gps).centro,j=()=>(Math.random()-.5)*0.004;
+  return {lat:+(c[0]+j()).toFixed(5),lon:+(c[1]+j()).toFixed(5),prec:Math.round(5+Math.random()*10)}}
+function nomeLocal(p){if(!p)return '<span class="mau">sem localização</span>';const l=LOCAIS.map(l=>[l,dist([p.lat,p.lon],l.centro)]).sort((a,b)=>a[1]-b[1])[0];
+  return l&&l[1]<4?esc(l[0].nome):`${p.lat}, ${p.lon} <small>(a ${Math.round(l[1])} km de ${esc(l[0].nome)})</small>`}
+function avisoGps(){if(APP&&!FIX&&GPSERR==null)return `<div class="aviso-a">📍 A ligar a localização… Quando o telemóvel perguntar, carregue em <b>«Permitir»</b>.</div>`;
+  const bt=`<button class="btn p" onclick="pedirGps()">📍 Ligar a localização</button>`;
+  if(GPSERR===1)return `<div class="alerta"><b>A localização foi recusada</b><br>Sem ela não se pode picar. Carregue no botão e escolha «Permitir».<br><small>Se não perguntar: <b>Android</b> · cadeado ao lado do endereço › Autorizações › Localização › Permitir. <b>iPhone</b> · Definições › Privacidade › Serviços de localização › ligado, e no Safari «Ao usar a app».</small></div>`+bt;
+  return `<div class="alerta"><b>Sem localização</b><br>O GPS do telemóvel está desligado ou sem sinal. Carregue no botão para o ligar.</div>`+bt}
+// pede a localização logo ao abrir: o telemóvel mostra sozinho o pedido (Android e iPhone); o trabalhador só tem de aceitar
+function pedirGps(){if(!APP){E.gps=E.gps==='off'?'vm':E.gps;return gravar()}
+  if(!navigator.geolocation){GPSERR=2;return telApp()}GPSERR=null;telApp();
+  const ok=p=>{const novo=!FIX;FIX={lat:+p.coords.latitude.toFixed(5),lon:+p.coords.longitude.toFixed(5),prec:Math.round(p.coords.accuracy)};GPSERR=null;if(novo&&!V.cam)telApp()};
+  const er=e=>{GPSERR=e.code;if(!V.cam)telApp()};
+  navigator.geolocation.getCurrentPosition(ok,er,{enableHighAccuracy:true,timeout:20000,maximumAge:0});
+  if(window._gw==null)window._gw=navigator.geolocation.watchPosition(ok,er,{enableHighAccuracy:true,maximumAge:30000,timeout:30000})}
+function marcar(t,ev){t.eventos.push({tipo:ev,hora:agora(),offline:!E.rede,pos:posAgora()});
+  if(E.rede)t.sync=true;else{t.sync=false;if(!E.fila.includes(t.id))E.fila.push(t.id)}}
+function trocarRede(){E.rede=!E.rede;if(E.rede)sincronizar();gravar()}
+function sincronizar(){E.fila.forEach(id=>{const t=E.turnos.find(x=>x.id===id);if(t)t.sync=true});E.fila=[]}
+
+// ---------- entrar (nome + código) ----------
+const norm=x=>(x||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase().replace(/\s+/g,' ').trim();
+function login(){const n=norm(document.getElementById('lNome').value),c=document.getElementById('lCod').value.trim();
+  E.codigos=E.codigos||{};
+  D.operadores.filter(o=>o.primeiroCodigo).forEach(o=>{o.cod=E.codigos[o.id]||'';
+    if(!o.cod&&/^\d{4}$/.test(c)&&[norm(o.nome),norm(o.nomeCompleto)].includes(n)){E.codigos[o.id]=c;o.cod=c}});
+  const pal=n.split(' ').filter(Boolean);
+  const o=D.operadores.find(o=>o.cod&&o.cod===c&&pal.length&&pal.every(p=>norm(o.nome+' '+(o.nomeCompleto||'')).split(' ').includes(p)));
+  if(!o){document.getElementById('lErro').textContent='Nome ou código errado. Confirme os 4 últimos números do seu NIF.';return}
+  E.opId=o.id;E.via='codigo';V={ecra:'inicio'};gravar()}
+
+// ---------- empresas: Ryrox e Alaranjado; prestadores de serviços ----------
+const EMPRESAS={ryrox:{n:'Ryrox',g:'int'},alaranjado:{n:'Alaranjado Célebre',g:'int'},opusculos:{n:'Opúsculos e Epítomes (Udine)',g:'prest',pessoas:true},algarvio:{n:'Prestador Algarvio',g:'prest'},arrasto:{n:'Arrasto Ideal',g:'prest'}};
+const GRUPOS={int:'Ryrox e Alaranjado',prest:'Prestadores de serviços'};
+const EQ_ARRASTO=[];
+const EQ_UDINE=[];
+if(!D.operadores.some(o=>o.id==='op-luis-algarvio'))D.operadores.push({id:'op-luis-algarvio',nome:'Prestador Algarvio',nomeCompleto:'Prestador Algarvio',marca:'agro',empresa:'algarvio',cod:''});
+(E.opsNovos||[]).forEach(o=>{if(!D.operadores.some(x=>x.id===o.id))D.operadores.push(o)});
+D.operadores.forEach(o=>{const n=norm(o.nome);if(!o.empresa)o.empresa=/^trabalhador crew/.test(n)?'teste':(o.nome==='Udine'||EQ_UDINE.some(x=>norm(x)===n))?'opusculos':EQ_ARRASTO.some(x=>norm(x)===n)?'arrasto':o.marca==='agro'?'alaranjado':'ryrox';if(o.nome==='Udine'||n==='md minaz uddin')o.chefeEq=true});
+const empDe=id=>(OP(id)||{}).empresa;
+const eChefeEq=()=>!!(OP(E.opId)||{}).chefeEq;
+const ePrest=()=>(EMPRESAS[empDe(E.opId)]||{}).g==='prest';
+const daEmpresa=emp=>D.operadores.filter(o=>o.empresa===emp);
+const PROPS=LOCAIS, RAIO_KM=3, MESMO_SITIO_KM=1;
+function contPend(){const c={};(E.pedidos||[]).filter(p=>p.estado==='pendente').forEach(p=>{const h=p.delegado||p.resp||respPedidos();c[h]=(c[h]||0)+1});return c}
+// escolher uma pessoa: primeiro a empresa (Ryrox e Alaranjado ou prestadores), depois o nome
+function selPessoa(k,acao,excluir){const emp=(V.sp||{})[k]||'',cont=contPend();
+  return `<div class="duas"><select class="campo" onchange="(V.sp=V.sp||{})['${k}']=this.value;telApp()"><option value="">Empresa…</option>${Object.entries(GRUPOS).map(([g,gn])=>`<optgroup label="${gn}">${Object.entries(EMPRESAS).filter(([,e])=>e.g===g).map(([ek,e])=>`<option value="${ek}" ${emp===ek?'selected':''}>${esc(e.n)}</option>`).join('')}</optgroup>`).join('')}</select>
+  <select class="campo" ${emp?'':'disabled'} onchange="if(this.value){${acao}}"><option value="">${emp?'Pessoa…':'Escolha a empresa'}</option>${emp?daEmpresa(emp).filter(o=>o.id!==excluir).map(o=>`<option value="${o.id}">${esc(o.nome)}${cont[o.id]?' · '+cont[o.id]+' por aprovar':''}</option>`).join(''):''}</select></div>`}
+
+// ---------- ponto da equipa (empresas de pessoas, ex.: Udine) ----------
+function novaEq(){return {servico:null,prop:'',outra:'',cliente:'',sel:{}}}
+function propSel(q){return PROPS.find(x=>x.id===q.prop)}
+function dentroProp(q){const pr=propSel(q),p=posAgora();if(!pr||!p)return null;return dist([p.lat,p.lon],pr.centro)}
+function faltaEq(){const q=V.q,f=[],sel=Object.entries(q.sel);
+  if(!q.servico)f.push('o serviço');if(!q.prop)f.push('a herdade');if(q.prop==='outra'&&!q.outra.trim())f.push('o nome da herdade');if(!q.cliente.trim())f.push('o cliente');
+  if(!sel.length)f.push('quem está no ponto');if(sel.some(([,m])=>!m))f.push('dizer se cada um está com ou sem máquina');
+  if(!gpsOk())f.push('a localização');else{const d=dentroProp(q);if(d!=null&&d>RAIO_KM)f.push('estar dentro da herdade');}return f}
+function ecraEntEq(){const q=V.q,eq=daEmpresa(empDe(E.opId)),d=dentroProp(q),pr=propSel(q),n=Object.keys(q.sel).length,f=faltaEq();
+  return `<div class="cart"><h3>Ponto da equipa · ${agora().slice(11,16)}</h3>
+  <div class="passo"><i>1</i>Serviço</div><div class="svs">${SERVICOS.map(sv=>`<button class="${q.servico===sv?'on':''}" onclick="V.q.servico='${sv}';telApp()">${sv}</button>`).join('')}</div>
+  <div class="passo"><i>2</i>Onde estão</div>
+  <select class="campo" onchange="V.q.prop=this.value;telApp()"><option value="">Herdade…</option>${PROPS.map(x=>`<option value="${x.id}" ${q.prop===x.id?'selected':''}>${esc(x.nome)}</option>`).join('')}<option value="outra" ${q.prop==='outra'?'selected':''}>Outra herdade (escrever)</option></select>
+  ${q.prop==='outra'?`<input class="campo" placeholder="Nome da herdade" value="${esc(q.outra)}" oninput="V.q.outra=this.value">`:''}
+  <input class="campo" placeholder="Cliente" value="${esc(q.cliente)}" oninput="V.q.cliente=this.value">
+  ${!gpsOk()?avisoGps():d==null?(q.prop==='outra'?'<div class="aviso-a">📍 Herdade nova: o local fica registado e é confirmado no escritório.</div>':''):d<=RAIO_KM?`<div class="ok" style="color:#2f7d1f;font-weight:700">📍 Dentro da ${esc(pr.nome)} ✓</div>`:`<div class="alerta"><b>Está fora da herdade</b> (a ${d.toFixed(1)} km). O ponto da equipa só se pica dentro da propriedade.</div>`}
+  <div class="passo"><i>3</i>Quem está no ponto · ${n}</div>
+  <button class="mini" onclick="${n===eq.length?'V.q.sel={}':`V.q.sel=Object.fromEntries(${JSON.stringify(eq.map(o=>o.id)).replace(/"/g,"'")}.map(i=>[i,V.q.sel[i]||'']))`};telApp()">${n===eq.length?'Tirar todos':'Selecionar todos'}</button>
+  ${eq.map(o=>{const m=q.sel[o.id],on=o.id in q.sel;return `<div class="rg" style="--c:${on?'#3d9a2b':'#d4d9e2'};padding:8px 10px;margin:6px 0"><div class="rg-top"><button style="border:0;background:none;font:700 15px var(--f);cursor:pointer;text-align:left;flex:1;color:#0f1e36" onclick="${on?`delete V.q.sel['${o.id}']`:`V.q.sel['${o.id}']=''`};telApp()">${on?'☑':'☐'} ${esc(o.nome)}</button></div>
+    ${on?`<div class="seg" style="margin-top:6px">${[['com','🔧 Com máquina'],['sem','✋ Sem máquina']].map(([k,t])=>`<button class="${m===k?'on':''}" onclick="V.q.sel['${o.id}']='${k}';telApp()">${t}</button>`).join('')}</div>`:''}</div>`}).join('')}
+  <button class="mini" onclick="V={ecra:'novoTrab',nt:{nome:'',apelido:'',nif:'',tel:''},volta:'entEq',q:V.q};telApp()">+ Falta alguém? Pedir autorização para juntar</button>
+  <div class="erro">${f.length?'Falta: '+f.join(', ')+'.':''}</div>
+  <button class="btn p" ${f.length?'disabled':''} onclick="entrarEq()">Picar ENTRADA da equipa (${n})</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function entrarEq(){if(faltaEq().length)return telApp();const q=V.q,pr=propSel(q),h=agora();somPronto();pedirNotif();
+  const t={id:'S-'+Date.now(),operadorId:E.opId,entrada:h,saida:null,almocoIni:null,almocoFim:null,maquinaId:null,verif:null,servico:q.servico,interno:false,desc:'',
+    local:(pr?pr.nome:q.outra.trim())+' · '+q.cliente.trim(),prop:q.prop,propNome:pr?pr.nome:q.outra.trim(),cliente:q.cliente.trim(),guia:null,fez:'',via:E.via,eventos:[],
+    equipa:Object.entries(q.sel).map(([op,m])=>({op,maq:m==='com',estado:'ativo'}))};
+  E.turnos.push(t);marcar(t,'entrada_equipa');V={ecra:'inicio'};gravar()}
+function equipaHtml(t){const at=t.equipa.filter(m=>m.estado==='ativo');
+  return `<div class="cart"><h3>Equipa no ponto · ${at.length}</h3><p class="mudo" style="margin:0 0 6px">${t.equipa.filter(m=>m.maq&&m.estado==='ativo').length} com máquina · ${t.equipa.filter(m=>!m.maq&&m.estado==='ativo').length} sem máquina</p>`+
+   t.equipa.map(m=>`<div class="linha" style="align-items:center"><span>${esc((OP(m.op)||{}).nome||m.op)}<br><small>${m.maq?'🔧 com máquina':'✋ sem máquina'}${m.estado==='transferido'?` · <b>pica sozinho</b> (${dd(E.links[m.link].de+'T')}–${dd(E.links[m.link].ate+'T')})`:''}</small></span>
+    ${m.estado==='ativo'?`<button class="mini" style="margin:0" onclick="V={ecra:'transf',op:'${m.op}',de:agora().slice(0,10),ate:agora().slice(0,10)};telApp()">Transferir</button>`:''}</div>`).join('')+`</div>`}
+// transferir: a pessoa está noutro sítio; recebe um link para picar sozinha entre duas datas
+function ecraTransf(){const o=OP(V.op);if(V.lk){const L=E.links[V.lk],url=location.origin+location.pathname+'?lk='+V.lk,msg=`RYROX Registo de Ponto\nOlá ${o.nome}, pique o seu ponto neste link de ${dd(L.de+'T')} a ${dd(L.ate+'T')}:\n${url}`;
+  return `<div class="cart"><h3>Link criado para ${esc(o.nome)}</h3><p class="mudo">Pode picar sozinho de <b>${dd(L.de+'T')}</b> a <b>${dd(L.ate+'T')}</b>. As picagens vão para conferência.</p>
+   <input class="campo" readonly value="${esc(url)}" onclick="this.select()">
+   <a class="btn p" style="display:block;text-align:center;text-decoration:none" target="_blank" href="https://wa.me/?text=${encodeURIComponent(msg)}">Enviar pelo WhatsApp</a>
+   ${APP?'':`<a class="btn s" style="display:block;text-align:center;text-decoration:none" target="_blank" href="${esc(url)}">Abrir o link (teste)</a>`}
+   <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar ao ponto</button></div>`}
+  return `<div class="cart"><h3>Transferir · ${esc(o.nome)}</h3><p class="mudo">Esta pessoa não está aqui. Sai do ponto da equipa agora e passa a picar sozinha, com um link, entre estas datas.</p>
+   <div class="duas"><div><label style="font-size:12px;color:#667;font-weight:600">De</label><input class="campo" type="date" value="${V.de}" onchange="V.de=this.value"></div><div><label style="font-size:12px;color:#667;font-weight:600">Até</label><input class="campo" type="date" value="${V.ate}" onchange="V.ate=this.value"></div></div>
+   <div class="erro" id="tErro"></div><button class="btn p" onclick="transferir()">Criar o link</button><button class="btn s" onclick="V={ecra:'inicio'};telApp()">Cancelar</button></div>`}
+function transferir(){if(!V.de||!V.ate||V.ate<V.de)return document.getElementById('tErro').textContent='Escolha as datas (o fim não pode ser antes do início).';
+  const t=aberto(),m=t.equipa.find(x=>x.op===V.op),tk=Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4);
+  E.links=E.links||{};E.links[tk]={op:V.op,de:V.de,ate:V.ate,turno:t.id,servico:t.servico,local:t.local,por:E.opId,em:agora()};
+  m.estado='transferido';m.saida=agora();m.link=tk;marcar(t,'transferido_'+V.op);V.lk=tk;gravar()}
+// página do link: picar sozinho, sem entrar com nome e código
+function ecraLink(tk){const L=(E.links||{})[tk],o=L&&OP(L.op);if(!L||!o)return `<div class="corpo"><div class="alerta"><b>Link inválido</b><br>Peça um link novo a quem o enviou.</div></div>`;
+  const hoje=agora().slice(0,10),ok=hoje>=L.de&&hoje<=L.ate,t=aberto(L.op);
+  return `<div class="app-top"><img src="img/logo-grupo-neg.png" alt="Ryrox"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">REGISTO DE PONTO</small><small>${esc(o.nome)}</small></div></div>
+  <div class="corpo"><div class="cart"><h3>${esc(o.nome)}</h3><div class="mudo">${esc(EMPRESAS[o.empresa]?.n||'')} · ${esc(L.servico)}<br>Link válido de ${dd(L.de+'T')} a ${dd(L.ate+'T')}</div></div>
+  ${!ok?`<div class="alerta"><b>Este link não serve hoje</b><br>Só pode picar de ${dd(L.de+'T')} a ${dd(L.ate+'T')}.</div>`:!gpsOk()?avisoGps():
+   t?`<div class="trab"><small>A trabalhar desde as ${hh(t.entrada)}</small><div class="cron-t" id="cronT" data-ini="${t.entrada}" data-menos="0">${cronTrab(t.entrada,0)}</div><button class="btn v" onclick="linkSair('${tk}')">Picar SAÍDA</button></div>`
+    :`<div class="cart" style="text-align:center"><p class="mudo">Fora de serviço</p><div class="grande">${agora().slice(11,16)}</div><input class="campo" id="lkLocal" placeholder="Onde está? (herdade, cliente)"><button class="btn p" onclick="linkEntrar('${tk}')">Picar ENTRADA</button></div>`}
+  <p class="mudo" style="text-align:center">📍 A localização é registada sozinha ao picar.</p></div>`}
+function linkEntrar(tk){if(!gpsOk())return telApp();const L=E.links[tk],l=(document.getElementById('lkLocal')||{}).value||'';
+  const t={id:'S-'+Date.now(),operadorId:L.op,entrada:agora(),saida:null,almocoIni:null,almocoFim:null,maquinaId:null,verif:null,servico:L.servico,interno:false,desc:'',local:l.trim()||L.local,guia:null,fez:'',via:'link',link:tk,eventos:[]};
+  E.turnos.push(t);marcar(t,'entrada');gravar()}
+function linkSair(tk){if(!gpsOk())return telApp();const L=E.links[tk],t=aberto(L.op);t.saida=agora();marcar(t,'saida');pedirConferencia(t,L.por);gravar()}
+function pedirConferencia(t,de){E.pedidos=E.pedidos||[];E.pedidos.push({id:'P-'+Date.now()+Math.random().toString(36).slice(2,5),tipo:'equipa',turnoId:t.id,de:de||t.operadorId,campo:'equipa',em:agora(),estado:'pendente',resp:respPedidos(),delegado:null})}
+function pedEqHtml(p){const t=E.turnos.find(x=>x.id===p.turnoId)||{},o=OP(p.de)||{},dg=p.delegado&&OP(p.delegado),dc=p.decididoPor&&OP(p.decididoPor),e0=(t.eventos||[]).find(e=>/^entrada/.test(e.tipo)),pr=PROPS.find(x=>x.id===t.prop);
+  const dd0=pr&&e0&&e0.pos?dist([e0.pos.lat,e0.pos.lon],pr.centro):null,h=horasTrab(t);
+  return `<div class="ped" style="border-left:5px solid #0f6e3a"><span class="tag ${p.estado==='pendente'?'am':p.estado==='aprovado'?'vd':'vm'}">${p.estado==='aprovado'?'conferido':p.estado}</span> <b>${t.equipa?'Ponto da equipa':'Ponto por link'} · conferir</b>
+   <div class="de">${esc(EMPRESAS[empDe(t.operadorId)]?.n||'')} · ${esc(t.equipa?o.nome:(OP(t.operadorId)||{}).nome||'')} · dia ${t.entrada?dd(t.entrada):''} · ${hh(t.entrada)}–${hh(t.saida)} (${fh(h)})</div>
+   <div>${esc(t.servico||'')} · 📌 ${esc(t.local||'—')}</div>${dd0!=null?`<div class="de">${dd0<=RAIO_KM?'📍 picou dentro da herdade ✓':'<span class="mau">📍 picou a '+dd0.toFixed(1)+' km da herdade</span>'}</div>`:''}
+   ${t.equipa?`<div style="margin-top:4px">${t.equipa.map(m=>`<div class="de">• ${esc((OP(m.op)||{}).nome||m.op)} · ${m.maq?'🔧 com máquina':'✋ sem máquina'} · ${m.estado==='transferido'?'até '+hh(m.saida)+' (transferido)':hh(t.entrada)+'–'+hh(t.saida)}</div>`).join('')}</div>`:''}
+   <div class="de">${dg?'Delegado a <b>'+esc(dg.nome)+'</b>'+(p.delegadoPor?' por '+esc((OP(p.delegadoPor)||{}).nome||'')+' · '+dd(p.delegadoEm)+' '+hh(p.delegadoEm):''):'Com '+esc((OP(p.resp||respPedidos())||{}).nome||'a validação')}${dc?' · decidido por '+esc(dc.nome)+(p.nota?': '+esc(p.nota):''):''}</div></div>`}
+// trabalhador novo de uma empresa: pede-se autorização para o juntar
+function ecraNovoTrab(){const n=V.nt;const f=(k,ph,x='')=>`<input class="campo" placeholder="${ph}" value="${esc(n[k])}" oninput="V.nt.${k}=this.value" ${x}>`;
+  return `<div class="cart"><h3>Juntar um trabalhador</h3><p class="mudo">${esc(EMPRESAS[empDe(E.opId)]?.n||'')}. O pedido vai para autorização; depois de autorizado, a pessoa aparece na sua lista.</p>
+  ${f('nome','Nome *')}${f('apelido','Apelido *')}${f('nif','NIF (se souber)','inputmode="numeric" maxlength="9"')}${f('tel','Telemóvel (se souber)','inputmode="tel"')}
+  <div class="erro" id="ntErro"></div><button class="btn p" onclick="pedirNovoTrab()">Enviar pedido de autorização</button><button class="btn s" onclick="V=V.volta==='entEq'?{ecra:'entEq',q:V.q}:{ecra:'inicio'};telApp()">Voltar</button></div>`}
+function pedirNovoTrab(){const n=V.nt,er=m=>{document.getElementById('ntErro').textContent=m};if(!n.nome.trim()||!n.apelido.trim())return er('Escreva o nome e o apelido.');
+  if(n.nif&&!/^\d{9}$/.test(n.nif))return er('O NIF tem 9 números.');
+  E.pedidos=E.pedidos||[];E.pedidos.push({id:'P-'+Date.now(),tipo:'novoTrab',turnoId:null,de:E.opId,campo:'novoTrab',empresa:empDe(E.opId),nome:n.nome.trim(),apelido:n.apelido.trim(),nif:n.nif,tel:n.tel,em:agora(),estado:'pendente',resp:respPedidos(),delegado:null});
+  V=V.volta==='entEq'?{ecra:'entEq',q:V.q,ntOk:1}:{ecra:'inicio',ntOk:1};gravar()}
+function pedNtHtml(p){const o=OP(p.de)||{},dg=p.delegado&&OP(p.delegado),dc=p.decididoPor&&OP(p.decididoPor),nv=p.novoId&&OP(p.novoId);
+  return `<div class="ped" style="border-left:5px solid #7a5a06"><span class="tag ${p.estado==='pendente'?'am':p.estado==='aprovado'?'vd':'vm'}">${p.estado==='aprovado'?'autorizado':p.estado}</span> <b>Juntar trabalhador · ${esc(EMPRESAS[p.empresa]?.n||'')}</b>
+   <div>${esc(p.nome+' '+p.apelido)}${p.nif?' · NIF '+esc(p.nif):''}${p.tel?' · '+esc(p.tel):''}</div><div class="de">Pedido por ${esc(o.nome||'')} · ${dd(p.em)} ${hh(p.em)}</div>
+   ${nv?`<div class="de">Código para entrar: <b>${esc(nv.cod)}</b></div>`:''}
+   <div class="de">${dg?'Delegado a <b>'+esc(dg.nome)+'</b>'+(p.delegadoPor?' por '+esc((OP(p.delegadoPor)||{}).nome||'')+' · '+dd(p.delegadoEm)+' '+hh(p.delegadoEm):''):'Com '+esc((OP(p.resp||respPedidos())||{}).nome||'a validação')}${dc?' · decidido por '+esc(dc.nome)+(p.nota?': '+esc(p.nota):''):''}</div></div>`}
+
+function comprimir(fl,cb,max){if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),k=(max||700)/Math.max(im.width,im.height);c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.7))};im.src=r.result};r.readAsDataURL(fl)}
+const FACE=(n=40)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8V5.5A2.5 2.5 0 0 1 5.5 3H8M16 3h2.5A2.5 2.5 0 0 1 21 5.5V8M21 16v2.5a2.5 2.5 0 0 1-2.5 2.5H16M8 21H5.5A2.5 2.5 0 0 1 3 18.5V16"/><path d="M9 9.2v1.2M15 9.2v1.2M12.2 9.2v3.6h-1"/><path d="M9 15.4c1.7 1.4 4.3 1.4 6 0"/></svg>`;
+function ecraCam(){const lg=V.cam.modo==='login',ok=V.cam.ok;
+  return `<div class="corpo cam-ecra"><div class="cam-tit">${lg?'REGISTO DE PONTO':'FOTOGRAFIA DO ROSTO'}</div>
+  <div class="cam ${ok?'ok':(lg||APP?'lendo':'')}" id="camBox"><div class="vazia">${FACE(150)}</div><video id="vid" autoplay playsinline muted></video><canvas class="pts" id="camPts"></canvas><div class="sombra"></div>
+    <div class="moldura"><i></i><i></i><i></i><i></i></div><div class="scan"></div>${!lg&&APP?'<div class="prog"><i id="camProg" style="width:0"></i></div>':''}
+    <div class="certo"><span><svg width="50" height="50" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></div>
+    <div class="semcam" id="semcam" hidden>Sem câmara neste aparelho (na minuta continua na mesma)</div></div>
+  <p class="cam-t">${ok?'Olá, '+esc(ok)+'!':lg?'Olhe para o telemóvel':'Ponha a cara dentro da moldura'}</p>
+  <p class="cam-s" id="camMsg">${ok?'A abrir o seu ponto…':lg?'A reconhecer o seu rosto…':'Com boa luz, sem óculos escuros nem boné.'}</p>
+  ${lg||APP?'':`<button class="btn p" onclick="disparar()">Tirar fotografia</button>`+(APP?'':`<label class="btn s" style="text-align:center">Escolher uma fotografia<input type="file" accept="image/*" capture="user" hidden onchange="comprimir(this.files[0],camFeita)"></label>`)}
+  ${ok?'':'<button class="btn s" onclick="fecharCam()">Cancelar</button>'}</div>`}
+function ligarCam(){if(V.cam.ok)return;const v=document.getElementById('vid'),lg=V.cam.modo==='login';
+  const seguir=()=>{if(APP){if(!V.cam.t){V.cam.t=1;lg?reconhecerReal():lerRosto()}return}if(lg&&!V.cam.t)V.cam.t=setTimeout(reconhecer,1800)};
+  if(window._st){v.srcObject=window._st;return seguir()}
+  if(!(navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)){document.getElementById('semcam').hidden=false;return seguir()}
+  navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}).then(st=>{window._st=st;const w=document.getElementById('vid');if(w)w.srcObject=st;if(!V.cam)pararCam();seguir()})
+    .catch(()=>{const e=document.getElementById('semcam');if(e)e.hidden=false;seguir()})}
+function pararCam(){if(window._st){window._st.getTracks().forEach(x=>x.stop());window._st=null}}
+function fecharCam(){if(V.cam&&V.cam.t>1)clearTimeout(V.cam.t);pararCam();V.cam=null;telApp()}
+function disparar(){if(APP)return dispararReal();const v=document.getElementById('vid');if(!window._st||!v.videoWidth){document.getElementById('semcam').hidden=false;return}
+  const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);camFeita(c.toDataURL('image/jpeg',.75))}
+function camFeita(u,desc){const d=V.cam&&V.cam.destino;pararCam();V.cam=null;
+  if(d==='registo'){V.fotoRosto=u;V.descRosto=desc||null;telApp()}else if(d==='meu'){E.rostos[E.opId]=u;if(desc)E.rostosDesc[E.opId]=desc;gravar()}else telApp()}
+let FAP=null;
+function carregarScript(src){return new Promise((ok,er)=>{const x=document.createElement('script');x.src=src;x.onload=ok;x.onerror=er;document.head.appendChild(x)})}
+function carregarFA(){if(FAP)return FAP;const M='https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/model/';
+  FAP=carregarScript('https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js')
+    .then(()=>Promise.all([faceapi.nets.tinyFaceDetector.loadFromUri(M),faceapi.nets.faceLandmark68Net.loadFromUri(M),faceapi.nets.faceRecognitionNet.loadFromUri(M)]))
+    .then(()=>faceapi).catch(e=>{FAP=null;throw e});return FAP}
+async function detetar(el){const f=await carregarFA();return await f.detectSingleFace(el,new f.TinyFaceDetectorOptions({inputSize:416,scoreThreshold:.45})).withFaceLandmarks().withFaceDescriptor()}
+async function descritor(el){const r=await detetar(el);return r?Array.from(r.descriptor):null}
+const distD=(a,b)=>Math.sqrt(a.reduce((q,x,i)=>q+(x-b[i])**2,0));
+const amostras=x=>!x?[]:(typeof x[0]==='number'?[x]:x);
+function camMsg(t){const e=document.getElementById('camMsg');if(e)e.textContent=t}
+function pontos(r,cor){const c=document.getElementById('camPts'),v=document.getElementById('vid');if(!c||!v||!v.videoWidth)return;
+  const W=c.clientWidth,H=c.clientHeight,k=window.devicePixelRatio||1;if(c.width!==W*k){c.width=W*k;c.height=H*k}
+  const g=c.getContext('2d');g.setTransform(k,0,0,k,0,0);g.clearRect(0,0,W,H);if(!r)return;
+  const s=Math.max(W/v.videoWidth,H/v.videoHeight),ox=(W-v.videoWidth*s)/2,oy=(H-v.videoHeight*s)/2;
+  g.fillStyle=cor||'#3fb4ef';r.landmarks.positions.forEach(p=>{g.beginPath();g.arc(ox+p.x*s,oy+p.y*s,2.2,0,7);g.fill()})}
+function melhor(d){let best=null,bd=9;Object.entries(E.rostosDesc).forEach(([id,x])=>{if(!OP(id))return;amostras(x).forEach(a=>{const k=distD(d,a);if(k<bd){bd=k;best=id}})});return{best,bd}}
+const LIMIAR=0.55;
+async function dispararReal(){}
+async function lerRosto(){const cam=V.cam;camMsg('A preparar a câmara…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Tente com rede.');return}
+  const lidas=[];let ultimo=0,foto=null;camMsg('Olhe para a câmara, com a cara dentro da moldura.');
+  const volta=async()=>{if(V.cam!==cam)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r&&r.detection.score>.6&&Date.now()-ultimo>350){lidas.push(Array.from(r.descriptor));ultimo=Date.now();
+        const pg=document.getElementById('camProg');if(pg)pg.style.width=(lidas.length/3*100)+'%';
+        if(lidas.length===1){const c=document.createElement('canvas'),k=480/v.videoWidth;c.width=480;c.height=v.videoHeight*k;const g=c.getContext('2d');g.translate(c.width,0);g.scale(-1,1);g.drawImage(v,0,0,c.width,c.height);foto=c.toDataURL('image/jpeg',.75)}
+        camMsg('A ler o rosto… '+lidas.length+' de 3');
+        if(lidas.length>=3){pontos(r,'#3d9a2b');camMsg('Rosto registado ✓');setTimeout(()=>{if(V.cam===cam)camFeita(foto,lidas)},700);return}}
+      else if(!r)camMsg('Não vejo a cara. Ponha-a dentro da moldura, com boa luz.')}
+    setTimeout(volta,250)};volta()}
+async function reconhecerReal(){const cam=V.cam;camMsg('A preparar o reconhecimento…');
+  try{await carregarFA()}catch(e){camMsg('Sem rede para carregar o reconhecimento. Entre com o nome e o código.');return}
+  if(!Object.keys(E.rostosDesc).length){pararCam();V={ecra:'inicio',erroRosto:'Neste telemóvel ainda não há nenhum rosto registado. Entre com o nome e o código e carregue em «Registar o meu rosto».'};return telApp()}
+  const fim=Date.now()+12000;let mais=9,quem=null,viu=false;camMsg('A reconhecer o seu rosto…');
+  const volta=async()=>{if(V.cam!==cam||cam.ok)return;const v=document.getElementById('vid');
+    if(v&&v.videoWidth){let r=null;try{r=await detetar(v)}catch(e){}
+      if(V.cam!==cam)return;pontos(r);
+      if(r){viu=true;const {best,bd}=melhor(Array.from(r.descriptor));if(bd<mais){mais=bd;quem=best}
+        if(best&&bd<LIMIAR){pontos(r,'#3d9a2b');camMsg('Rosto reconhecido ✓');pararCam();setTimeout(()=>{cam.ok=OP(best).nome;telApp();setTimeout(()=>{E.opId=best;E.via='rosto';V={ecra:'inicio'};gravar()},900)},500);return}
+        camMsg('A comparar o rosto…')}else camMsg('Ponha a cara dentro da moldura…')}
+    if(Date.now()>fim){pararCam();const sem=Math.max(0,Math.round((1-mais)*100));
+      V={ecra:'inicio',erroRosto:viu?`Não reconheci a cara (teste: o mais parecido foi ${quem?OP(quem).nome:'—'}, ${sem}% de semelhança; para entrar é preciso mais de ${Math.round((1-LIMIAR)*100)}%). Entre com o nome e o código.`:'Não consegui ver a cara. Tente com mais luz. Entre com o nome e o código.'};return telApp()}
+    setTimeout(volta,250)};volta()}
+function reconhecer(){if(!V.cam||V.cam.modo!=='login')return;pararCam();const id=E.simRosto,o=id&&E.rostos[id]&&OP(id);
+  if(!o){V={ecra:'inicio',erroRosto:true};return telApp()}
+  V.cam.ok=o.nome;telApp();setTimeout(()=>{E.opId=o.id;E.via='rosto';V={ecra:'inicio'};gravar()},1100)}
+
+
+// ---------- ecrãs ----------
+function telApp(){
+  const a=document.getElementById('app');
+  document.getElementById('ecra').className='ecra '+marcaAtual();
+  if(V.cam){a.innerHTML=ecraCam();ligarCam();return}
+  const LK=new URLSearchParams(location.search).get('lk');if(LK){a.innerHTML=ecraLink(LK);return}
+  if(!E.opId){a.innerHTML=`<div class="corpo login ${E.tema==='escuro'?'escuro':''}">
+    <button class="tema" onclick="E.tema=E.tema==='escuro'?'claro':'escuro';gravar()">${E.tema==='escuro'?'☀ Claro':'☾ Escuro'}</button>
+    <div class="login-logo"><img src="img/logo-grupo-vertical${E.tema==='escuro'?'-neg':''}.png" alt="Ryrox Grupo"><div class="login-nome">REGISTO DE PONTO</div></div>
+    <button class="face-btn" onclick="V={ecra:'inicio',cam:{modo:'login'}};telApp()"><span class="face-ic">${FACE(40)}</span>Entrar com o rosto<small>Basta olhar para o telemóvel</small></button>
+    <div class="ou">ou</div>
+    <input class="campo" id="lNome" placeholder="Utilizador" autocomplete="username">
+    <div style="position:relative"><input class="campo" id="lCod" inputmode="numeric" maxlength="4" placeholder="Código" type="password" style="padding-right:52px" onkeydown="if(event.key==='Enter')login()"><button type="button" title="Mostrar ou esconder o código" onclick="const c=document.getElementById('lCod');c.type=c.type==='password'?'text':'password';this.textContent=c.type==='password'?'👁':'🙈'" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);border:0;background:none;font-size:22px;cursor:pointer;padding:6px">👁</button></div>
+    <div class="erro" id="lErro">${V.erroRosto?esc(typeof V.erroRosto==='string'?V.erroRosto:'Não reconheci a cara. Entre com o nome e o código.'):''}</div>
+    <button class="btn p" onclick="login()">Entrar</button></div>`;return}
+  const op=OP(E.opId),M=MARCAS[marcaAtual()]||MARCAS.agro,n=E.fila.length;
+  const top=`<div class="app-top"><img src="${M.logo}" alt="${M.nome}"><div style="margin-left:8px;line-height:1.15"><small style="display:block;font:600 11px var(--f);letter-spacing:.14em;opacity:.8">REGISTO DE PONTO</small><small>${esc(op.nome)}</small></div><button class="sair" onclick="E.opId=null;E.modo=null;V={ecra:'inicio'};gravar()">Sair</button></div>`+
+    (n?`<div class="fila">Sem rede: ${n} picagem(ns) guardada(s) no telemóvel. Enviam-se sozinhas quando houver rede.</div>`:'');
+  // gerência: escolhe ao entrar se vai picar o seu ponto ou só ver (administração)
+  if(eGerencia()&&!E.modo&&!aberto()){a.innerHTML=top+`<div class="corpo">${ecraEscolha()}</div>`;return}
+  if(E.modo==='adm'){if(!['adm','admPic','admDia','pedidos'].includes(V.ecra))V={ecra:'adm'};
+    a.innerHTML=top.replace('REGISTO DE PONTO','ADMINISTRAÇÃO')+`<div class="corpo">${V.ecra==='admPic'?ecraAdmPic():V.ecra==='admDia'?ecraAdmDia():V.ecra==='pedidos'?ecraPedidos():ecraAdm()}</div>`+navAdm();return}
+  if(emPausa()&&V.ecra!=='inicio')V={ecra:'inicio'};
+  let c=V.ecra==='entEq'?ecraEntEq():V.ecra==='transf'?ecraTransf():V.ecra==='novoTrab'?ecraNovoTrab():V.ecra==='entrada'?ecraEntrada():V.ecra==='paragem'?ecraParagem():V.ecra==='saida'?ecraSaida():V.ecra==='registos'?ecraRegistos():V.ecra==='registo'?ecraRegisto():V.ecra==='pedidos'?ecraPedidos():ecraInicio();
+  if(!gpsOk()&&V.ecra!=='inicio')c=avisoGps()+c;
+  a.innerHTML=top+`<div class="corpo">${c}</div>`+(['entrada','saida','paragem','entEq','transf','novoTrab'].includes(V.ecra)||emPausa()?'':navBaixo());
+  if(V.ecra==='entrada')listaTr();
+  if(REC&&!document.getElementById(REC.id)){const r=REC.r;REC=null;r.stop()}
+}
+
+function ecraInicio(){
+  const t=aberto();let c='';
+  if(!t){c=(!gpsOk()?avisoGps():'')+`<div class="cart" style="text-align:center"><p class="mudo">Fora de serviço</p><div class="grande">${agora().slice(11,16)}</div>
+    ${eChefeEq()?`<button class="btn p" onclick="V={ecra:'entEq',q:novaEq()};telApp()">Picar ENTRADA da equipa</button>`:`<button class="btn p" onclick="V={ecra:'entrada',e:novaEntrada()};telApp()">Picar ENTRADA</button>`}</div>
+    ${V.ntOk?'<div class="aviso-a">Pedido para juntar trabalhador enviado. Fica à espera de autorização.</div>':''}
+    ${ePrest()?`<button class="mini" onclick="V={ecra:'novoTrab',nt:{nome:'',apelido:'',nif:'',tel:''}};telApp()">+ Pedir para juntar um trabalhador da minha empresa</button>`:''}`}
+  else if(emPausa(t))return ecraPausa(t,emPausa(t));
+  else{const m=t.maquinaId&&MQ(t.maquinaId),emAlm=t.almocoIni&&!t.almocoFim,emMan=manutAberta(t),man=t.manut||[];
+    c=avisosHtml(t)+`<div class="cart"><span class="chip hab">${emAlm?'Em almoço':emMan?'Em paragem':'Em serviço'}</span><h3 style="margin-top:6px">${esc(t.servico)}${t.desc?' · '+esc(t.desc):''}</h3>${t.local?`<div class="mudo">📌 ${esc(t.local)}</div>`:''}
+      <div class="linha"><span>Entrada</span><b>${hh(t.entrada)}${t.eventos[0]&&t.eventos[0].pos?' · 📍 local registado':''}</b></div>
+      <div class="linha"><span>Trator</span><b>${m?esc(m.codigo+' · '+m.modelo):'Sem trator'}</b></div>${difHtml(t)}
+      ${t.almocoIni?`<div class="linha"><span>Almoço</span><b>${hh(t.almocoIni)} – ${hh(t.almocoFim)}</b></div>`:''}
+      ${man.length?`<div class="linha"><span>Paragens</span><b>${man.map(x=>hh(x.ini)+' – '+hh(x.fim)+' · '+esc(nomeP(x))).join('<br>')}</b></div>`:''}</div>
+      ${t.equipa?equipaHtml(t):''}
+      ${!gpsOk()?avisoGps():''}
+      ${!t.almocoIni&&!emMan?`<button class="btn s" onclick="almoco('ini')"><span class="ico">${ICO.almoco()}</span>Iniciar almoço</button>`:''}
+      ${emAlm?`<button class="btn a" onclick="almoco('fim')"><span class="ico">${ICO.almoco()}</span>Terminar almoço</button>`:''}
+      ${!emAlm&&!emMan?`<button class="btn s" onclick="manutencao('ini')"><span class="ico">${ICO.parar()}</span>Iniciar paragem</button>`:''}
+      ${emMan?`<button class="btn a" onclick="manutencao('fim')"><span class="ico">${ICO.parar()}</span>Terminar paragem</button>`:''}
+      <div class="trab"><div><small>A trabalhar desde as ${hh(t.entrada)}</small><div class="cron-t" id="cronT" data-ini="${t.entrada}" data-menos="${t.almocoIni&&t.almocoFim?Math.round((new Date(t.almocoFim)-new Date(t.almocoIni))/1000):0}">${cronTrab(t.entrada,t.almocoIni&&t.almocoFim?(new Date(t.almocoFim)-new Date(t.almocoIni))/1000:0)}</div><small>${t.almocoFim?'sem contar o almoço':'tempo de trabalho'}</small></div>
+      <button class="btn v" ${emAlm||emMan?'disabled':''} onclick="abrirSaida()">Picar SAÍDA</button>
+      <button class="meu-dia" onclick="V.verDia=!V.verDia;telApp()">📋 ${V.verDia?'Esconder o meu dia':'Ver o meu dia · horas e paragens'}</button></div>
+      ${V.verDia?diaHtml(t):''}
+      ${emAlm||emMan?`<p class="mudo" style="margin-top:6px">Para picar a saída, termine primeiro ${emAlm?'o almoço':'a paragem'}.</p>`:''}`}
+  if(!t)c+=(APP?E.rostosDesc[E.opId]:E.rostos[E.opId])?`<p style="text-align:center;margin:14px 0 0"><button class="mini" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()">Registar o rosto outra vez</button></p>`
+    :`<div class="cart" style="margin-top:14px"><b>Registe o seu rosto</b><p class="mudo" style="margin:4px 0 0">Da próxima vez entra só a olhar para o telemóvel.</p><button class="btn s" onclick="V.cam={modo:'guardar',destino:'meu'};telApp()"><span class="ic-face">${FACE(20)}</span> Registar o meu rosto</button></div>`;
+  return c}
+
+// ---------- falar em vez de escrever ----------
+// O telemóvel passa a fala a texto (Android: Google; iPhone: Apple). Cada frase fica um tópico; o trabalhador confirma.
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition;let REC=null;
+const porConfirmar=(o,k)=>{const x=V[o];return x&&x.dit&&x.dit[k]&&!(x.val&&x.val[k])&&String(x[k]||'').trim()};
+function topicos(txt){const t=' '+txt.replace(/\s+/g,' ')+' ';
+  return t.replace(/(?<!\p{L})(é pá|epá|pá|pronto|tipo|hum+|ah+|eh+|então|portanto|olha|okay|ok)(?!\p{L})/giu,' ')
+    .split(/(?<!\p{L})(?:e depois|depois disso|e também|também|e outra coisa|outra coisa|e mais|mais uma coisa)(?!\p{L})|[.;!?]+/iu)
+    .map(x=>x.replace(/\s+/g,' ').replace(/^[\s,e]+|[\s,]+$/gi,'').trim()).filter(x=>x.length>2)
+    .map(x=>x[0].toUpperCase()+x.slice(1))}
+function campoVoz(o,k,ph){const x=V[o],id='vz_'+o+'_'+k,on=REC&&REC.id===id;x.dit=x.dit||{};x.val=x.val||{};
+  return `<div class="voz">${SR?`<button class="mic ${on?'on':''}" onclick="falar('${o}','${k}')"><span class="mc">${on?'<svg width="16" height="16" viewBox="0 0 24 24" fill="#fff"><rect x="6" y="6" width="12" height="12" rx="2"/></svg>':'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M9 21h6"/></svg>'}</span>${on?'A ouvir… carregue para parar':'Carregue e fale'}</button><div class="vz-int" id="${id}_i">${on?'A ouvir… fale com calma; cada frase fica um tópico.':''}</div>`:''}
+  <textarea class="campo" id="${id}" rows="4" placeholder="${esc(ph)}" oninput="V.${o}.${k}=this.value;if(typeof pronto==='function')pronto()">${esc(x[k]||'')}</textarea>
+  ${porConfirmar(o,k)?`<div class="vz-msg">Leia os tópicos. Corrija se for preciso e confirme.</div><button class="btn p" onclick="V.${o}.val.${k}=true;telApp()">✓ Está certo · confirmar</button>`
+    :x.dit[k]&&x.val[k]?'<div class="vz-ok">✓ Texto confirmado</div>':''}</div>`}
+function falar(o,k){const id='vz_'+o+'_'+k;
+  if(REC){const mesmo=REC.id===id;REC.r.stop();REC=null;if(mesmo)return telApp()}
+  const r=new SR();r.lang='pt-PT';r.continuous=true;r.interimResults=true;
+  r.onresult=ev=>{let int='';for(let i=ev.resultIndex;i<ev.results.length;i++){const q=ev.results[i];
+      if(q.isFinal){const tp=topicos(q[0].transcript);if(tp.length){const cur=String(V[o][k]||'').replace(/\s+$/,'');
+        V[o][k]=(cur?cur+'\n':'')+tp.map(x=>'• '+x).join('\n');V[o].dit[k]=true;V[o].val[k]=false;
+        const ta=document.getElementById(id);if(ta)ta.value=V[o][k]}}
+      else int+=q[0].transcript}
+    const el=document.getElementById(id+'_i');if(el)el.textContent=int?'… '+int:'A ouvir…'};
+  r.onerror=ev=>{const m={'not-allowed':'O microfone foi recusado. Carregue em «Permitir» quando o telemóvel perguntar.','network':'Sem rede para passar a fala a texto. Escreva, ou use o microfone do teclado do telemóvel.','no-speech':'Não ouvi nada. Carregue outra vez e fale.'}[ev.error]||'Não consegui ouvir ('+ev.error+').';
+    REC=null;telApp();const el=document.getElementById(id+'_i');if(el)el.innerHTML='<span class="vz-msg">'+m+'</span>'};
+  r.onend=()=>{if(REC&&REC.r===r){REC=null;telApp()}};
+  REC={id,r};try{r.start()}catch(e){REC=null}telApp()}
+function novaEntrada(){const u=meus().find(x=>x.maquinaId);return {maq:u?u.maquinaId:undefined,q:'',om:null,oc:null,gas:null,ad:null,geral:null,notaGeral:'',servico:null,desc:'',local:''}}
+const catNiv=v=>v<17?'abaixo':v<50?'min':v<83?'meio':'max';
+function txtNiv(v){return ({abaixo:'Abaixo do mínimo',min:'No mínimo',meio:'Entre o mínimo e o máximo',max:'No máximo'})[catNiv(v)]}
+function txtPct(v){return v+' %'}
+function gauge(k,tipo){const e=V.e,v=e[k];return `<div class="gauge ${tipo==='oleo'?'oleo':''} ${v==null?'vazio':''}"><input type="range" min="0" max="${tipo==='oleo'?99:100}" step="${tipo==='oleo'?3:5}" value="${v??50}"
+  oninput="this.parentNode.classList.remove('vazio');this.parentNode.querySelector('.val').textContent=${tipo==='oleo'?'txtNiv':'txtPct'}(+this.value)" onchange="V.e.${k}=+this.value;pronto()"><div class="val">${v==null?'Arraste para indicar':tipo==='oleo'?txtNiv(v):txtPct(v)}</div></div>`}
+function faltaEntrada(){const e=V.e,f=[];
+  if(e.maq===undefined)f.push(e.novo?'criar o trator':'o trator');
+  if(e.maq&&e.servico!==INTERNO){if(e.om==null)f.push('o óleo do motor');if(e.oc==null)f.push('o óleo da caixa');if(e.gas==null)f.push('o gasóleo');if(e.ad==null)f.push('o AdBlue');if(!e.geral)f.push('o estado geral');if(e.geral==='nok'&&!e.notaGeral.trim())f.push('a descrição do que não está OK')}
+  if(!e.servico)f.push('o serviço');
+  if((e.servico==='Outros'||e.servico===INTERNO)&&!e.desc.trim())f.push(e.servico===INTERNO?'o que vai fazer ou onde está':'a descrição do serviço');
+  const vis=[e.geral==='nok'&&e.maq&&e.servico!==INTERNO?'notaGeral':null,e.servico==='Outros'||e.servico===INTERNO?'desc':null].filter(Boolean);
+  if(vis.some(k=>porConfirmar('e',k)))f.push('confirmar o texto que ditou');
+  if(!gpsOk())f.push('a localização');return f}
+function pronto(){const b=document.getElementById('btEnt'),f=faltaEntrada(),m=document.getElementById('falta');if(b)b.disabled=!!f.length;if(m)m.textContent=f.length?'Falta: '+f.join(', ')+'.':''}
+function ecraEntrada(){const e=V.e,m=e.maq&&MQ(e.maq);let c=`<div class="cart"><h3>Entrada · ${agora().slice(11,16)}</h3>
+  <div class="passo"><i>1</i>Trator</div>
+  ${m?`<div class="linha"><span><b>${esc(m.codigo)}</b> · ${esc(m.modelo)}</span><button class="mini" style="margin:0" onclick="V.e.maq=undefined;telApp()">Trocar</button></div>`
+     :e.maq===null?`<div class="linha"><span><b>Sem trator hoje</b></span><button class="mini" style="margin:0" onclick="V.e.maq=undefined;telApp()">Trocar</button></div>`
+     :e.novo?formNovo():`<input class="campo pesq" id="trq" placeholder="Procurar trator (código, matrícula, modelo)" value="${esc(e.q)}" oninput="V.e.q=this.value;listaTr()"><div class="tr-lista" id="trl"></div>`}`;
+  const vf=m&&e.servico!==INTERNO;
+  if(m&&e.servico===INTERNO)c+=`<p class="mudo" style="margin:8px 0 0">Trabalhos internos: não é preciso fazer a verificação do trator.</p>`;
+  if(vf)c+=`<div class="passo"><i>2</i>Verificação do trator</div>
+  <div class="ck-l">Óleo do motor</div>${gauge('om','oleo')}
+  <div class="ck-l">Óleo da caixa</div>${gauge('oc','oleo')}
+  <div class="ck-l">Gasóleo</div>${gauge('gas','pct')}
+  <div class="ck-l">AdBlue</div>${gauge('ad','pct')}
+  <div class="ck-l">Estado geral do trator</div><div class="seg">${[['ok','✓ OK'],['nok','✗ Não OK']].map(([v,n])=>`<button class="${e.geral===v?'on':''}" onclick="V.e.geral='${v}';telApp()">${n}</button>`).join('')}</div>
+  ${e.geral==='nok'?`${campoVoz('e','notaGeral','Fale ou escreva o que não está OK')}
+   <div style="display:flex;flex-wrap:wrap;gap:6px;margin:6px 0">${(e.fotos||[]).map((f,i)=>`<span style="position:relative"><img src="${f}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button onclick="V.e.fotos.splice(${i},1);telApp()" style="position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:#b3261e;color:#fff;cursor:pointer">×</button></span>`).join('')}</div>
+   <label class="btn s" style="text-align:center;display:block">📷 Juntar fotografia<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{(V.e.fotos=V.e.fotos||[]).push(u);telApp()},900)"></label>`:''}`;
+  c+=`<div class="passo"><i>${vf?3:2}</i>Serviço de hoje</div>
+  <div class="svs">${SERVICOS.map(s=>`<button class="${e.servico===s?'on':''}" onclick="V.e.servico='${s}';telApp()">${s}</button>`).join('')}
+  <button class="int ${e.servico===INTERNO?'on':''}" onclick="V.e.servico='${INTERNO}';telApp()">🏠 ${INTERNO} (para a empresa)</button></div>
+  ${e.servico==='Outros'?campoVoz('e','desc','Fale ou escreva o serviço que vai fazer'):''}
+  ${e.servico===INTERNO?campoVoz('e','desc','Fale ou escreva o que vai fazer e onde (ex.: limpeza da oficina em Viana)'):''}
+  <div class="passo">Onde vai trabalhar? <small style="text-transform:none;letter-spacing:0;font-weight:500">(opcional)</small></div>
+  <input class="campo" list="locaisAnt" placeholder="Herdade, cliente ou outra nota" value="${esc(e.local)}" oninput="V.e.local=this.value">
+  <datalist id="locaisAnt">${[...new Set(E.turnos.map(t=>t.local).filter(Boolean))].map(l=>`<option value="${esc(l)}">`).join('')}</datalist>
+  <p class="mudo" style="margin:12px 0 4px">📍 A localização é registada sozinha ao picar.</p>
+  <div class="erro" id="falta"></div>
+  <button class="btn p" id="btEnt" onclick="entrar()">Picar ENTRADA</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`;
+  setTimeout(pronto);return c}
+function listaTr(){const el=document.getElementById('trl');if(!el)return;const q=norm(V.e.q),u=meus().find(x=>x.maquinaId);
+  let l=MAQS().filter(m=>!q||norm(m.codigo+' '+m.matricula+' '+m.modelo).includes(q));
+  if(u)l.sort((a,b)=>(b.id===u.maquinaId)-(a.id===u.maquinaId));
+  el.innerHTML=l.map(m=>`<button onclick="V.e.maq='${m.id}';telApp()"><b>${esc(m.codigo)}</b> · ${esc(m.modelo)} <small>${esc(m.matricula||'')}${m.dono?' · '+esc(m.dono):''}${m.novo?' · criado no telemóvel':''}${u&&m.id===u.maquinaId?' · último que usou':''}</small></button>`).join('')+
+    (l.length?'':`<p class="mudo" style="padding:8px 10px;margin:0">Nenhum trator com «${esc(V.e.q)}».</p>`)+
+    `<button onclick="V.e.maq=null;telApp()"><b>Sem trator hoje</b></button>`+
+    `<button onclick="V.e.novo={mat:V.e.q&&/\d/.test(V.e.q)?V.e.q:'',mod:'',cod:'',dono:''};telApp()" style="color:#1f5c12"><b>+ O meu trator não está na lista · criar</b></button>`}
+function formNovo(){const n=V.e.novo,d=igual(n.mat,n.cod);return `<div class="cart" style="border:1.5px dashed #0f1e36;margin:6px 0"><b>Criar trator novo</b>
+  <input class="campo" placeholder="Matrícula (ex.: CH-99-BU)" value="${esc(n.mat)}" oninput="V.e.novo.mat=this.value;verDup()">
+  <input class="campo" placeholder="Marca e modelo (ex.: John Deere 5095M)" value="${esc(n.mod)}" oninput="V.e.novo.mod=this.value">
+  <input class="campo" placeholder="Código ou n.º do trator (se tiver)" value="${esc(n.cod)}" oninput="V.e.novo.cod=this.value;verDup()">
+  <input class="campo" placeholder="De quem é? (Ryrox, ou nome do parceiro)" value="${esc(n.dono)}" oninput="V.e.novo.dono=this.value">
+  <div id="dup">${dupHtml(d)}</div><div class="erro" id="nErro"></div>
+  <button class="btn p" onclick="criarTrator()">Criar e usar este trator</button><button class="btn s" onclick="V.e.novo=null;telApp()">Cancelar</button></div>`}
+function dupHtml(d){return d?`<div class="alerta"><b>Este trator já existe</b><br>${esc(d.codigo)} · ${esc(d.modelo)}${d.matricula?' · '+esc(d.matricula):''}<br><button class="mini" onclick="V.e.maq='${d.id}';V.e.novo=null;telApp()">Usar este</button></div>`:''}
+function verDup(){const el=document.getElementById('dup');if(el)el.innerHTML=dupHtml(igual(V.e.novo.mat,V.e.novo.cod))}
+function criarTrator(){const n=V.e.novo,er=m=>{document.getElementById('nErro').textContent=m};
+  if(!chave(n.mat)&&!chave(n.cod))return er('Escreva a matrícula (ou o código, se não tiver matrícula).');
+  if(!n.mod.trim())return er('Escreva a marca e o modelo.');
+  if(igual(n.mat,n.cod))return verDup();
+  const m={id:'novo-'+Date.now(),codigo:chave(n.cod)||chave(n.mat),modelo:n.mod.trim(),matricula:n.mat.trim().toUpperCase(),dono:n.dono.trim(),novo:true,criadoPor:E.opId,em:agora()};
+  E.maqNovas=E.maqNovas||[];E.maqNovas.push(m);V.e.maq=m.id;V.e.novo=null;gravar()}
+function entrar(){if(faltaEntrada().length)return pronto();somPronto();pedirNotif();const e=V.e,h=agora();
+  const t={id:'S-'+Date.now(),operadorId:E.opId,entrada:h,saida:null,almocoIni:null,almocoFim:null,maquinaId:e.maq||null,
+    verif:e.maq&&e.servico!==INTERNO?{oleoMotor:catNiv(e.om),oleoMotor_v:e.om,oleoCaixa:catNiv(e.oc),oleoCaixa_v:e.oc,gasoleo:e.gas,adblue:e.ad,geral:e.geral,notaGeral:e.geral==='nok'?e.notaGeral.trim():'',fotos:e.geral==='nok'?(e.fotos||[]):[]}:null,
+    servico:e.servico,interno:e.servico===INTERNO,desc:e.desc.trim(),local:(e.local||'').trim(),guia:null,fez:'',via:E.via,eventos:[]};
+  E.turnos.push(t);marcar(t,'entrada');V={ecra:'inicio'};gravar()}
+function almoco(q){if(!gpsOk())return telApp();somPronto();pedirNotif();const t=aberto();if(q==='ini')t.almocoIni=agora();else t.almocoFim=agora();marcar(t,'almoco_'+q);gravar()}
+const manutAberta=t=>(t.manut||[]).some(x=>!x.fim);
+// Paragens (t.manut): cada uma com motivo. Avaria e dano levam fotografias e vão ao Ricardo para validar a responsabilidade.
+const MOTIVOS={manutencao:{n:'Manutenção',c:'#1f5f9e'},avaria:{n:'Avaria',c:'#b3261e'},dano:{n:'Dano',c:'#b3261e'},cliente:{n:'Pedido ou espera do cliente',c:'#5b5f6b'},outro:{n:'Outro motivo',c:'#5b5f6b'}};
+const RESPS={minha:'Minha (trabalhador)',cliente:'Do cliente',ryrox:'Da Ryrox (máquina, equipamento)',terreno:'Do estado do terreno',outra:'Outra'};
+const motivoP=x=>x.motivo||'manutencao';
+const icMotivo=m=>({manutencao:ICO.manut,avaria:ICO.avaria,dano:ICO.dano,cliente:ICO.cliente})[m]||ICO.parar;
+const nomeP=x=>MOTIVOS[motivoP(x)].n;
+function iniciarParagem(m){if(!gpsOk())return telApp();somPronto();pedirNotif();const t=aberto();t.manut=t.manut||[];
+  t.manut.push({id:'PG-'+Date.now(),ini:agora(),fim:null,motivo:m,desc:'',resp:'',fotos:[],dit:{},val:{}});marcar(t,'paragem_ini_'+m);V={ecra:'inicio'};gravar()}
+function faltaParagem(x){const m=motivoP(x),f=[];if(m==='manutencao')return f;
+  if(!String(x.desc||'').trim())f.push(m==='avaria'?'descrever a avaria':m==='dano'?'descrever o dano':'descrever o motivo');
+  else if(x.dit&&x.dit.desc&&!(x.val&&x.val.desc))f.push('confirmar o texto que ditou');
+  if(!x.resp)f.push('dizer de quem é a responsabilidade');
+  if((m==='avaria'||m==='dano')&&!(x.fotos||[]).length)f.push('juntar pelo menos uma fotografia');return f}
+function manutencao(q){if(!gpsOk())return telApp();const t=aberto();t.manut=t.manut||[];
+  if(q==='ini'){V={ecra:'paragem'};return telApp()}
+  const x=t.manut.find(y=>!y.fim),f=faltaParagem(x);if(f.length){const e=document.getElementById('pgErro');if(e)e.textContent='Para terminar falta: '+f.join(', ')+'.';return}
+  x.fim=agora();delete x.dit;delete x.val;marcar(t,'paragem_fim_'+motivoP(x));
+  if(motivoP(x)==='avaria'||motivoP(x)==='dano'){E.pedidos=E.pedidos||[];E.pedidos.push({id:'P-'+Date.now(),tipo:'paragem',turnoId:t.id,paragemId:x.id,de:E.opId,campo:'paragem',em:agora(),estado:'pendente',resp:respPedidos(),delegado:null,motivo:x.desc})}
+  gravar()}
+function ecraParagem(){return `<div class="cart"><h3>Iniciar paragem · ${agora().slice(11,16)}</h3><p class="mudo" style="margin:0 0 8px">Porque vai parar?</p>
+  ${Object.entries(MOTIVOS).map(([k,m])=>`<button class="btn s" style="text-align:left;border-left:6px solid ${m.c}" onclick="iniciarParagem('${k}')"><span class="ico">${icMotivo(k)()}</span>${m.n}</button>`).join('')}
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+const minMan=t=>(t.manut||[]).reduce((a,x)=>a+((x.fim?new Date(x.fim):new Date(agora()))-new Date(x.ini))/6e4,0);
+
+// ---------- avisos com apito ----------
+// Almoço ou manutenção há mais de 1 hora, ou longe do sítio onde picou a entrada: o telemóvel apita, vibra e avisa.
+const LIM_ALMOCO=60, LIM_MANUT=60, LONGE_KM=2, REPETIR_MIN=10, ADIAR_MIN=30;
+const minDesde=h=>(new Date(agora())-new Date(h))/6e4;
+const fmin=m=>{m=Math.floor(m);return m<60?m+' min':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+function avisosDe(t){if(!t||t.saida)return [];const a=[],ad=E.adiar||{},ok=k=>!(ad[t.id+k]&&Date.now()<ad[t.id+k]);
+  if(t.almocoIni&&!t.almocoFim&&minDesde(t.almocoIni)>=LIM_ALMOCO&&ok('almoco'))a.push({k:'almoco',tit:'Ainda está em almoço?',msg:`Iniciou o almoço às ${hh(t.almocoIni)} (há ${fmin(minDesde(t.almocoIni))}). Se já voltou ao trabalho, carregue em «Terminar almoço».`,bt:[['Terminar almoço',"almoco('fim')"],['Ainda estou em almoço',`adiar('${t.id}','almoco')`]]});
+  const mo=(t.manut||[]).find(x=>!x.fim);
+  if(mo&&minDesde(mo.ini)>=LIM_MANUT&&ok('manut'))a.push({k:'manut',tit:'Ainda está em paragem ('+nomeP(mo)+')?',msg:`Iniciou a paragem às ${hh(mo.ini)} (há ${fmin(minDesde(mo.ini))}). Se já terminou, carregue em «Terminar paragem».`,bt:[['Terminar paragem',"V={ecra:'inicio'};telApp()"],['Ainda estou parado',`adiar('${t.id}','manut')`]]});
+  const e0=t.eventos.find(e=>e.tipo==='entrada'),p=POS_ULT;
+  if(e0&&e0.pos&&p&&!(t.almocoIni&&!t.almocoFim)&&!mo){const km=dist([e0.pos.lat,e0.pos.lon],[p.lat,p.lon]);
+    if(km>LONGE_KM&&ok('longe'))a.push({k:'longe',tit:'Saiu do sítio onde picou a entrada',msg:`Está a ${km<10?km.toFixed(1):Math.round(km)} km de onde picou a entrada. Se já acabou o trabalho, não se esqueça de picar a SAÍDA.`,bt:[['Picar SAÍDA','abrirSaida()'],['Continuo a trabalhar',`adiar('${t.id}','longe')`]]})}
+  return a}
+function avisosHtml(t){return avisosDe(t).map(x=>`<div class="apito"><b>🔔 ${x.tit}</b>${x.msg}<br>${x.bt.map(([n,f])=>`<button class="mini" onclick="${f}">${n}</button>`).join('')}</div>`).join('')}
+function adiar(id,k){E.adiar=E.adiar||{};E.adiar[id+k]=Date.now()+ADIAR_MIN*6e4;const t=E.turnos.find(x=>x.id===id);if(t)t.eventos.push({tipo:'aviso_adiado_'+k,hora:agora(),pos:posAgora()});gravar()}
+let POS_ULT=null,AC=null;
+function somPronto(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function apitar(){try{somPronto();[0,.35,.7].forEach(d=>{const o=AC.createOscillator(),g=AC.createGain();o.frequency.value=1150;o.type='square';g.gain.value=.25;o.connect(g);g.connect(AC.destination);o.start(AC.currentTime+d);o.stop(AC.currentTime+d+.22)})}catch(e){}
+  if(navigator.vibrate)navigator.vibrate([400,200,400,200,400])}
+function pedirNotif(){if(APP&&'Notification' in window&&Notification.permission==='default')Notification.requestPermission()}
+function notificar(x){if(!(APP&&'Notification' in window&&Notification.permission==='granted'))return;
+  const o={body:x.msg,tag:'ponto-'+x.k,renotify:true,icon:'icons/icon-192.png',vibrate:[400,200,400]};
+  navigator.serviceWorker&&navigator.serviceWorker.ready?navigator.serviceWorker.ready.then(r=>r.showNotification('RYROX Registo de Ponto · '+x.tit,o)).catch(()=>{}):new Notification(x.tit,o)}
+function vigiar(){if(!E.opId)return;const t=aberto();if(!t)return;const p=posAgora();if(p)POS_ULT=p;
+  const av=avisosDe(t);E.apitou=E.apitou||{};let mudou=false;
+  av.forEach(x=>{const k=t.id+x.k,u=E.apitou[k];if(!u||Date.now()-u>=REPETIR_MIN*6e4){E.apitou[k]=Date.now();apitar();notificar(x);t.eventos.push({tipo:'aviso_'+x.k,hora:agora(),pos:p});mudou=true}});
+  if(mudou)gravar();else if(V.ecra==='inicio'&&!V.cam)telApp()}
+setInterval(vigiar,20000);
+addEventListener('storage',ev=>{if(ev.key===CH&&ev.newValue){try{E=JSON.parse(ev.newValue);(E.opsNovos||[]).forEach(o=>{if(!D.operadores.some(x=>x.id===o.id))D.operadores.push(o)});desenhar()}catch(e){}}});
+function abrirSaida(){const t=aberto();V={ecra:'saida',s:{guia:'',fez:t.desc||'',dit:{},val:{}}};telApp()}
+function ecraSaida(){const t=aberto(),s=V.s;return `<div class="cart"><h3>Saída · ${agora().slice(11,16)}</h3>
+  ${t.interno?`<div class="passo">Trabalhos internos · o que fez hoje</div>${campoVoz('s','fez','Fale ou escreva o que fez e onde esteve')}`
+   :`<div class="passo">N.º da guia diária</div><input class="campo" inputmode="numeric" placeholder="N.º da guia (ex.: 0457)" value="${esc(s.guia)}" oninput="V.s.guia=this.value.trim()" onpaste="return false">
+     <div class="passo">Repita o n.º da guia</div><input class="campo" inputmode="numeric" placeholder="Escreva outra vez o mesmo número" value="${esc(s.guia2||'')}" oninput="V.s.guia2=this.value.trim()" onpaste="return false" autocomplete="off">
+     <p class="mudo" style="margin:4px 0 0">É o número da guia que preencheu hoje no cliente.</p>`}
+  <div class="erro" id="sErro"></div>
+  <button class="btn v" onclick="sair()">Confirmar SAÍDA</button>
+  <button class="btn s" onclick="V={ecra:'inicio'};telApp()">Voltar</button></div>`}
+function sair(){const t=aberto(),s=V.s,er=m=>{document.getElementById('sErro').textContent=m};
+  if(!gpsOk())return telApp();
+  if(t.equipa){const e0=t.eventos.find(e=>/^entrada/.test(e.tipo)),p=posAgora();if(e0&&e0.pos&&p){const km=dist([e0.pos.lat,e0.pos.lon],[p.lat,p.lon]);if(km>MESMO_SITIO_KM)return er(`A saída da equipa pica-se no mesmo sítio onde picou a entrada (está a ${km.toFixed(1)} km). Volte lá, ou transfira quem não está.`)}}
+  if(!t.interno&&!s.guia)return er('Falta o número da guia diária. Sem ele não pode picar a saída.');
+  if(!t.interno&&s.guia!==(s.guia2||''))return er('Os dois números da guia não são iguais. Confirme na folha da guia e escreva outra vez.');
+  if(t.interno&&!s.fez.trim())return er('Diga ou escreva o que fez hoje.');
+  if(t.interno&&porConfirmar('s','fez'))return er('Confirme o texto que ditou («Está certo»).');
+  t.saida=agora();if(t.interno)t.fez=s.fez.trim();else t.guia=s.guia;marcar(t,'saida');
+  if(t.equipa){t.equipa.filter(m=>m.estado==='ativo').forEach(m=>m.saida=t.saida);pedirConferencia(t,E.opId)}
+  V={ecra:'inicio'};gravar()}
+
+// ---------- barra de baixo ----------
+// Quem recebe os pedidos: por omissão o Ricardo (administrador). Só o administrador muda quem recebe e delega.
+const ADMIN_PEDIDOS='op-ricardo';
+const respPedidos=()=>E.respPedidos||ADMIN_PEDIDOS;
+const RESP_PEDIDOS='op-ricardo'; // valor guardado em pedidos antigos
+const eAdminP=()=>E.opId===ADMIN_PEDIDOS;
+const eResp=()=>E.opId===respPedidos()||eAdminP();
+const pedidosParaMim=()=>(E.pedidos||[]).filter(p=>p.estado==='pendente'&&(p.delegado?p.delegado===E.opId:(eAdminP()||E.opId===(p.resp||respPedidos()))));
+const IC={ponto:'<path d="M12 7v5l3 2"/><circle cx="12" cy="12" r="8.5"/>',reg:'<path d="M7 3h8l4 4v14H7z"/><path d="M10 11h6M10 15h6M10 7h3"/>',ped:'<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>'};
+const navIc=k=>`<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${IC[k]}</svg>`;
+// ---------- arranque do trator (JDLink) e picagem ----------
+// A hora a que o motor ligou vem do JDLink (dono: Smart Farm). No ensaio simula-se por baixo do telemóvel.
+const LIM_DIF_A=5,LIM_DIF_B=10;
+const keyArr=t=>t.maquinaId+'|'+t.entrada.slice(0,10);
+function arranqueDe(t){if(!t||!t.maquinaId)return null;const h=(E.jdArr||{})[keyArr(t)];return h?t.entrada.slice(0,11)+h+':00':null}
+function difArr(t){const a=arranqueDe(t);return a?Math.round((new Date(t.entrada)-new Date(a))/6e4):null}
+function difHtml(t,curto){const d=difArr(t);if(d==null)return curto?'<span class="mudo">—</span>':'';const ad=Math.abs(d),c=ad>=LIM_DIF_B?'#c62828':ad>=LIM_DIF_A?'#a86b00':'#2f7d1f',m=MQ(t.maquinaId)||{};
+  if(curto)return `<b style="color:${c};white-space:nowrap">${ad>=LIM_DIF_A?'⚠ ':''}${ad} min</b>`;
+  return ad<LIM_DIF_A?`<div class="de" style="color:#2f7d1f;margin-top:4px">✓ O trator ${esc(m.codigo)} arrancou às ${hh(arranqueDe(t))} · picou às ${hh(t.entrada)}</div>`
+   :`<div class="de" style="background:${ad>=LIM_DIF_B?'#fdecea':'#fff4d6'};border-radius:8px;padding:6px 8px;color:${c};margin-top:4px">⚠ O trator ${esc(m.codigo)} arrancou às <b>${hh(arranqueDe(t))}</b> e picou o ponto às <b>${hh(t.entrada)}</b>: <b>${ad} min</b> de diferença (${d>0?'picou depois de ligar o trator':'ligou o trator depois de picar'}).</div>`}
+
+// ---------- administração (só ver; não pica ponto) ----------
+const eGerencia=()=>(OP(E.opId)||{}).marca==='grupo';
+function ecraEscolha(){const o=OP(E.opId);return `<div style="text-align:center;margin:20px 0 14px"><h3 style="margin:0">Olá, ${esc(o.nome)}</h3><p class="mudo">O que vai fazer?</p></div>
+  <button class="reg-c" style="padding:18px" onclick="E.modo='ponto';V={ecra:'inicio'};gravar()"><div style="display:flex;align-items:center;gap:12px"><span class="rg-ic" style="--c:#3d9a2b;width:46px;height:46px">${ICO.relogio(24,'#fff')}</span><div><b style="font-size:17px">Registar o meu ponto</b><br><small>Picar entrada num serviço, com ou sem trator</small></div></div></button>
+  <button class="reg-c" style="padding:18px" onclick="E.modo='adm';V={ecra:'adm'};gravar()"><div style="display:flex;align-items:center;gap:12px"><span class="rg-ic" style="--c:#0f1e36;width:46px;height:46px">${navIc('ped').replace('stroke="currentColor"','stroke="#fff"')}</span><div><b style="font-size:17px">Entrar como administrador</b><br><small>Ver quem está a trabalhar, as picagens e os pedidos. Não pica ponto.</small></div></div></button>`}
+function navAdm(){const sec=V.ecra==='admPic'||V.ecra==='admDia'?'reg':V.ecra==='pedidos'?'ped':'ponto',pm=pedidosParaMim().length;
+  const b=(k,ic,n,go,bol)=>`<button class="${sec===k?'on':''}" onclick="${go}">${navIc(ic)}${n}${bol?`<span class="bol">${bol}</span>`:''}</button>`;
+  return `<nav class="nav-b">${b('ponto','ponto','Agora',"V={ecra:'adm'};telApp()")}${b('reg','reg','Picagens',"V={ecra:'admPic'};telApp()")}${b('ped','ped','Pedidos',"V={ecra:'pedidos'};telApp()",pm)}<button onclick="E.modo=null;gravar()">${navIc('ponto')}Meu ponto</button></nav>`}
+function estadoAgora(t){const p=emPausa(t);return p?(p.k==='almoco'?{k:'alm',n:'Em almoço',c:'#e08a1e',desde:p.ini}:{k:'par',n:'Paragem · '+nomeP(p.p),c:MOTIVOS[motivoP(p.p)].c,desde:p.ini}):{k:'trab',n:'A trabalhar',c:'#3d9a2b',desde:t.entrada}}
+// escolher empresas: uma, várias juntas ou todas (nenhuma marcada = todas)
+function chipsEmp(k){const f=V[k],sel=f.emps||[];const ch=(on,cor,txt,go)=>`<button onclick="${go};telApp()" style="border:1.5px solid ${on?cor:'#d4d9e2'};background:${on?cor:'#fff'};color:${on?'#fff':'#0f1e36'};border-radius:20px;padding:7px 12px;font:600 13px var(--f);cursor:pointer;display:inline-flex;align-items:center;gap:6px">${txt}</button>`;
+  return `<div style="display:flex;flex-wrap:wrap;gap:6px;margin:4px 0 10px">${ch(!sel.length,'#0f1e36','Todas',`V.${k}.emps=[]`)}${Object.entries(EMPRESAS).map(([e,x])=>{const on=sel.includes(e),c=CORES_EMP[e]||'#5b5f6b';
+    return ch(on,c,`<span style="width:9px;height:9px;border-radius:50%;background:${on?'#fff':c}"></span>${esc(x.n.replace(' (Udine)',''))}`,`V.${k}.emps=${on?`V.${k}.emps.filter(x=>x!=='${e}')`:`[...V.${k}.emps,'${e}']`}`)}).join('')}</div>`}
+function ecraAdm(){const hoje=agora().slice(0,10),f=V.fa=V.fa||{emps:[],est:''};f.emps=f.emps||[];
+  const ppl=D.operadores.filter(o=>o.empresa!=='teste'&&(!f.emps.length||f.emps.includes(o.empresa)));
+  const R=ppl.map(o=>{const t=E.turnos.filter(t=>t.entrada.slice(0,10)===hoje&&(t.operadorId===o.id||(t.equipa||[]).some(m=>m.op===o.id))).sort((a,b)=>b.entrada.localeCompare(a.entrada))[0];
+    const mb=t&&t.equipa&&t.equipa.find(m=>m.op===o.id),viaEq=t&&t.operadorId!==o.id;let est;
+    if(!t)est={k:'nao',n:'Não picou',c:'#9aa0ad'};else if(t.saida||(viaEq&&mb&&mb.estado==='transferido'))est={k:'saiu',n:'Saiu',c:'#5b5f6b',h:t.saida||(mb&&mb.saida)};else est=estadoAgora(t);
+    const m=t&&!viaEq&&t.maquinaId?MQ(t.maquinaId):null,dif=t&&!viaEq?difArr(t):null;return {o,t,est,m,viaEq,mb,dif}});
+  const n=k=>R.filter(r=>k==='par'?['alm','par'].includes(r.est.k):k==='trator'?r.m&&r.est.k!=='nao'&&r.est.k!=='saiu':k==='dif'?r.dif!=null&&Math.abs(r.dif)>=LIM_DIF_A:r.est.k===k).length;
+  const tl=(k,txt,cor)=>`<button class="tile ${f.est===k?'on':''}" style="${cor?'background:'+cor+';color:#fff':''}" onclick="V.fa.est=V.fa.est==='${k}'?'':'${k}';telApp()"><b>${k==='picou'?R.filter(r=>r.est.k!=='nao').length:n(k)}</b><small style="${cor?'color:#fff':''}">${txt}</small></button>`;
+  const L=R.filter(r=>!f.est||(f.est==='picou'?r.est.k!=='nao':f.est==='par'?['alm','par'].includes(r.est.k):f.est==='trator'?r.m&&!['nao','saiu'].includes(r.est.k):f.est==='dif'?r.dif!=null&&Math.abs(r.dif)>=LIM_DIF_A:r.est.k===f.est))
+    .sort((a,b)=>{const o={trab:0,par:1,alm:1,nao:2,saiu:3};return (Math.abs(b.dif||0)>=LIM_DIF_A)-(Math.abs(a.dif||0)>=LIM_DIF_A)||o[a.est.k]-o[b.est.k]||a.o.nome.localeCompare(b.o.nome)});
+  return `<h3 style="margin:0 0 8px">Agora · ${agora().slice(11,16)}</h3>
+  <div class="tot3">${tl('picou','picaram hoje','#0f1e36')}${tl('nao','não picaram','#9aa0ad')}${tl('trab','a trabalhar','#3d9a2b')}${tl('par','almoço / paragem','#e08a1e')}${tl('trator','com trator','#1f5f9e')}${tl('dif','⚠ trator ≠ ponto',n('dif')?'#c62828':'')}</div>
+  ${chipsEmp('fa')}${f.est?`<p class="mudo" style="margin:-4px 0 6px">Filtro: ${({picou:'picaram hoje',nao:'não picaram',trab:'a trabalhar',par:'almoço ou paragem',trator:'com trator',dif:'diferença entre o arranque do trator e o ponto'})[f.est]} · <a href="#" onclick="V.fa.est='';telApp();return false">tirar</a></p>`:''}
+  <div style="overflow-x:auto;margin:0 -4px"><table class="tb-adm"><tr><th>Pessoa</th><th>Estado</th><th>Entrada</th><th>Trator</th><th>Dif.</th></tr>`+
+  (L.length?L.map(r=>`<tr class="${r.t?'ab':''}" ${r.t?`onclick="V={ecra:'admDia',id:'${r.t.id}',volta:'adm'};telApp()"`:''}><td><b>${esc(r.o.nome)}</b><br><small class="mudo">${r.t?esc(r.t.servico)+(r.viaEq?' · equipa de '+esc((OP(r.t.operadorId)||{}).nome||''):''):esc(EMPRESAS[r.o.empresa]?.n||'')}</small></td>
+    <td><span class="est-p" style="background:${r.est.c}">${esc(r.est.k==='par'?'Paragem':r.est.n)}</span>${r.est.k==='saiu'?'<br><small>'+hh(r.est.h)+'</small>':''}</td><td>${r.t?hh(r.t.entrada):'—'}</td>
+    <td>${r.m?'<b>'+esc(r.m.codigo)+'</b>':r.viaEq?(r.mb&&r.mb.maq?'🔧':'✋'):'—'}</td><td>${r.t&&!r.viaEq?difHtml(r.t,true):'—'}</td></tr>`).join(''):'<tr><td colspan="5" class="mudo">Ninguém com este filtro.</td></tr>')+`</table></div>
+  <p class="mudo" style="font-size:12px;margin-top:8px">Dif. = minutos entre o arranque do trator (JDLink) e a picagem da entrada. ⚠ a partir de ${LIM_DIF_A} min, vermelho a partir de ${LIM_DIF_B} min. Carregue numa linha para abrir o dia.</p>`}
+function ecraAdmPic(){const f=V.fp=V.fp||{modo:'dia',dia:agora().slice(0,10),de:agora().slice(0,8)+'01',ate:agora().slice(0,10),emps:[],q:''};f.emps=f.emps||[];
+  const L=E.turnos.filter(t=>{const d=t.entrada.slice(0,10);if(f.modo==='dia'&&d!==f.dia)return false;if(f.modo==='int'&&(d<f.de||d>f.ate))return false;if(f.emps.length&&!f.emps.includes(empDe(t.operadorId)))return false;
+    const q=norm(f.q);return !q||q.split(' ').every(p=>(textoTurno(t)+' '+norm((OP(t.operadorId)||{}).nome||'')).includes(p))}).sort((a,b)=>b.entrada.localeCompare(a.entrada));
+  const tot=L.reduce((a,t)=>a+(horasTrab(t)||0)*(t.equipa?t.equipa.length:1),0);
+  return `<h3 style="margin:0 0 8px">Picagens</h3><div class="seg" style="margin:0 0 6px">${[['dia','Dia'],['int','Intervalo']].map(([k,n])=>`<button class="${f.modo===k?'on':''}" onclick="V.fp.modo='${k}';telApp()">${n}</button>`).join('')}</div>
+  ${f.modo==='dia'?`<input class="campo" type="date" value="${f.dia}" onchange="V.fp.dia=this.value||agora().slice(0,10);telApp()">`:`<div class="duas"><div><label style="font-size:12px;color:#667;font-weight:600">De</label><input class="campo" type="date" value="${f.de}" onchange="V.fp.de=this.value;telApp()"></div><div><label style="font-size:12px;color:#667;font-weight:600">Até</label><input class="campo" type="date" value="${f.ate}" onchange="V.fp.ate=this.value;telApp()"></div></div>`}
+  ${chipsEmp('fp')}
+  <input class="campo pesq" id="apQ" placeholder="🔍 Procurar: nome, serviço, herdade, guia, trator…" value="${esc(f.q)}" oninput="V.fp.q=this.value;clearTimeout(window._aq);window._aq=setTimeout(()=>{telApp();const i=document.getElementById('apQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)">
+  <div class="tot3" style="grid-template-columns:1fr 1fr"><div><b>${L.length}</b><small>picagens</small></div><div><b>${fh(tot)}</b><small>horas (todas as pessoas)</small></div></div>`+
+  (L.length?L.map(t=>{const o=OP(t.operadorId)||{nome:'?'};return `<button class="reg-c" onclick="V={ecra:'admDia',id:'${t.id}',volta:'admPic',fp:V.fp};telApp()"><div style="display:flex;justify-content:space-between"><b>${esc(o.nome)}${t.equipa?' · equipa '+t.equipa.length:''}</b><b>${fh(horasTrab(t))}</b></div>
+    <div style="display:flex;gap:14px;margin:3px 0"><span>${dd(t.entrada)} · Entrada <b>${hh(t.entrada)}</b></span><span>Saída <b>${t.saida?hh(t.saida):'—'}</b></span></div><small>${esc(EMPRESAS[empDe(t.operadorId)]?.n||'')} · ${esc(t.servico)}${t.guia?' · guia '+esc(t.guia):''}${t.local?' · 📌 '+esc(t.local):''}</small></button>`}).join(''):'<p class="mudo">Não há picagens com esta pesquisa.</p>')}
+function ecraAdmDia(){const t=E.turnos.find(x=>x.id===V.id);if(!t)return ecraAdm();const o=OP(t.operadorId)||{};
+  return `<button class="voltar" onclick="V={ecra:'${V.volta||'adm'}',fp:V.fp};telApp()"><b>‹</b> Voltar</button><h3 style="margin:0">${esc(o.nome||'')}</h3><p class="mudo" style="margin:2px 0 8px">${esc(EMPRESAS[empDe(t.operadorId)]?.n||'')}${t.local?' · 📌 '+esc(t.local):''}</p>`+
+   (t.equipa?equipaVer(t):'')+diaHtml(t)}
+function equipaVer(t){return `<div class="cart"><h3>Equipa · ${t.equipa.length}</h3>${t.equipa.map(m=>`<div class="linha"><span>${esc((OP(m.op)||{}).nome||m.op)}<br><small>${m.maq?'🔧 com máquina':'✋ sem máquina'}${m.estado==='transferido'?' · transferido às '+hh(m.saida):''}</small></span><b>${hh(t.entrada)}–${m.saida?hh(m.saida):'…'}</b></div>`).join('')}</div>`}
+function navBaixo(){const sec=V.ecra==='registos'||V.ecra==='registo'?'reg':V.ecra==='pedidos'?'ped':'ponto';
+  const meusPend=(E.pedidos||[]).filter(p=>p.de===E.opId&&p.estado==='pendente').length,pm=pedidosParaMim().length;
+  const b=(k,n,go,bol)=>`<button class="${sec===k?'on':''}" onclick="${go}">${navIc(k)}${n}${bol?`<span class="bol">${bol}</span>`:''}</button>`;
+  const vePed=eResp()||(E.pedidos||[]).some(p=>p.delegado===E.opId);
+  return `<nav class="nav-b">${b('ponto','Ponto',"V={ecra:'inicio'};telApp()")}${b('reg','Registos',"V={ecra:'registos'};telApp()",meusPend)}${vePed?b('ped','Pedidos',"V={ecra:'pedidos'};telApp()",pm):''}${eGerencia()?`<button onclick="E.modo='adm';V={ecra:'adm'};gravar()">${navIc('ped')}Administração</button>`:''}</nav>`}
+
+// ---------- ícones do almoço e da manutenção ----------
+const SV_=(n,c,d)=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
+const ICO={relogio:(n=22,c='currentColor')=>SV_(n,c,'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>'),
+  avaria:(n=22,c='currentColor')=>SV_(n,c,'<path d="M12 3.5 2.8 19.5h18.4z"/><path d="M12 10v4.2M12 17.2v.1"/>'),
+  dano:(n=22,c='currentColor')=>SV_(n,c,'<rect x="3.5" y="3.5" width="17" height="17" rx="2.5"/><path d="M9 3.5l2.5 5-3 3 4 4-1.5 5"/>'),
+  cliente:(n=22,c='currentColor')=>SV_(n,c,'<circle cx="12" cy="8" r="3.6"/><path d="M4.8 20c.8-3.8 3.7-5.8 7.2-5.8s6.4 2 7.2 5.8"/>'),
+  trator:(n=22,c='currentColor')=>SV_(n,c,'<circle cx="7.5" cy="16" r="4"/><circle cx="7.5" cy="16" r="1.2"/><circle cx="18.5" cy="17.5" r="2.5"/><path d="M4 11.5V5.5h6.5l1.8 6H17l2.6 3.6M10.5 5.5v6M12.3 11.5H4"/>'),
+  servico:(n=22,c='currentColor')=>SV_(n,c,'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.8h6V4M8.5 12l2.2 2.2L15.5 9.5M8.5 17.5h7"/>'),
+  guia:(n=22,c='currentColor')=>SV_(n,c,'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 15.5h6M9 9h2"/>'),parar:(n=22,c='currentColor')=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M10 9v6M14 9v6"/></svg>`,almoco:(n=22,c='currentColor')=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M7 3v8M4.5 3v5a2.5 2.5 0 0 0 5 0V3M7 11v10"/><path d="M17 21V3c-2.2 1-3.5 3.6-3.5 7v3H17"/></svg>`,
+  manut:(n=22,c='currentColor')=>`<svg width="${n}" height="${n}" viewBox="0 0 24 24" fill="none" stroke="${c}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/><path d="M3.2 3.2l1.6-.5 7 7"/><path d="M14.2 14.2l5.6 5.6" stroke-width="3.6"/><path d="M12.4 12.4l1.8 1.8"/></svg>`};
+const cronTxt=ini=>{const sg=Math.max(0,Math.floor((new Date(agora())-new Date(ini))/1000));return [Math.floor(sg/3600),Math.floor(sg/60)%60,sg%60].map(x=>String(x).padStart(2,'0')).join(':')};
+const cronTrab=(ini,menos)=>{const sg=Math.max(0,Math.floor((new Date(agora())-new Date(ini))/1000-(+menos||0)));return [Math.floor(sg/3600),Math.floor(sg/60)%60,sg%60].map(x=>String(x).padStart(2,'0')).join(':')};
+setInterval(()=>{const el=document.getElementById('cron');if(el)el.textContent=cronTxt(el.dataset.ini);const an=document.getElementById('anTempo');if(an){if(podeAnular(an.dataset.ini))document.getElementById('anR').textContent=restoAnular(an.dataset.ini);else telApp()}const t=document.getElementById('cronT');if(t)t.textContent=cronTrab(t.dataset.ini,t.dataset.menos)},1000);
+// enquanto o almoço ou a manutenção estão abertos, o ecrã fica preso nesse contador até carregar em «Acabar»
+function emPausa(t){t=t||aberto();if(!t)return null;if(t.almocoIni&&!t.almocoFim)return {k:'almoco',ini:t.almocoIni};const m=(t.manut||[]).find(x=>!x.fim);return m?{k:'manut',ini:m.ini,p:m}:null}
+function formParagem(x){const m=motivoP(x);if(m==='manutencao')return '';V.pp=x;x.dit=x.dit||{};x.val=x.val||{};
+  return `<div class="cart" style="margin-top:10px"><div class="passo">${m==='avaria'?'O que avariou?':m==='dano'?'Que dano foi?':'O que aconteceu?'}</div>${campoVoz('pp','desc','Fale ou escreva')}
+  <div class="passo">De quem é a responsabilidade?</div><div class="svs">${Object.entries(RESPS).map(([k,n])=>`<button class="${x.resp===k?'on':''}" onclick="V.pp.resp='${k}';gravar()">${n}</button>`).join('')}</div>
+  ${m==='avaria'||m==='dano'?`<div class="passo">Fotografias (obrigatório)</div><div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 6px">${(x.fotos||[]).map((f,i)=>`<span style="position:relative"><img src="${f}" style="width:64px;height:64px;object-fit:cover;border-radius:8px"><button onclick="V.pp.fotos.splice(${i},1);gravar()" style="position:absolute;top:-6px;right:-6px;border:0;border-radius:50%;width:22px;height:22px;background:#b3261e;color:#fff;cursor:pointer">×</button></span>`).join('')}</div>
+   <label class="btn s" style="text-align:center;display:block">📷 Juntar fotografia<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{V.pp.fotos.push(u);gravar()},1000)"></label>
+   <p class="mudo" style="margin:4px 0 0">A avaria ou o dano segue para validação de quem é a responsabilidade.</p>`:''}</div>`}
+function ecraPausa(t,p){const a=p.k==='almoco';return avisosHtml(t)+`<div class="pausa ${a?'alm':'man'}" ${a?'':`style="background:${MOTIVOS[motivoP(p.p)].c}"`}><div class="ico-g">${(a?ICO.almoco:icMotivo(motivoP(p.p)))(40,'#fff')}</div>
+  <div class="tit"><span class="ponto-v"></span>${a?'Em almoço':'Em paragem'}</div>${a?'':`<div class="sub" style="font-size:16px;font-weight:700;opacity:1">${esc(nomeP(p.p))}</div>`}
+  <div class="cron" id="cron" data-ini="${p.ini}">${cronTxt(p.ini)}</div><div class="sub">Iniciou às ${hh(p.ini)} · o tempo está a contar</div></div>
+  ${a?'':formParagem(p.p)}<div class="erro" id="pgErro"></div>
+  <button class="btn fim" onclick="${a?"almoco('fim')":"manutencao('fim')"}"><span class="ico">${(a?ICO.almoco:ICO.parar)(22)}</span>Terminar ${a?'almoço':'paragem'}</button>
+  <p class="trinco">🔒 Enquanto não terminar ${a?'o almoço':'a paragem'}, não pode picar a saída nem fazer outra coisa.</p>
+  ${podeAnular(p.ini)?`<button class="btn s" style="margin-top:10px;border-color:#b3261e;color:#b3261e" onclick="anularPausa()">↩ Anular · enganei-me</button><p class="trinco" id="anTempo" data-ini="${p.ini}">Pode anular durante mais <b id="anR">${restoAnular(p.ini)}</b>. ${a?'O almoço':'A paragem'} anulado${a?'':'a'} não conta.</p>`:''}`}
+// engano: nos primeiros 5 minutos pode anular o almoço ou a paragem, e não conta
+const ANULAR_MIN=5;
+const segDesde=h=>(new Date(agora())-new Date(h))/1000;
+const podeAnular=h=>segDesde(h)<ANULAR_MIN*60;
+const restoAnular=h=>{const r=Math.max(0,Math.ceil(ANULAR_MIN*60-segDesde(h)));return Math.floor(r/60)+':'+String(r%60).padStart(2,'0')};
+function anularPausa(){const t=aberto(),p=emPausa(t);if(!p||!podeAnular(p.ini))return telApp();
+  t.anuladas=t.anuladas||[];
+  if(p.k==='almoco'){t.anuladas.push({tipo:'Almoço',ini:p.ini,em:agora()});t.almocoIni=null;t.almocoFim=null}
+  else{t.anuladas.push({tipo:'Paragem · '+nomeP(p.p),ini:p.ini,em:agora()});t.manut=t.manut.filter(x=>x!==p.p)}
+  marcar(t,'anulada_'+(p.k==='almoco'?'almoco':'paragem'));V={ecra:'inicio'};gravar()}
+
+// ---------- os meus registos ----------
+const CAMPOS={trabalho:'Horas de entrada e saída',almoco:'Horas do almoço',entrada:'Hora de entrada',saida:'Hora de saída',almocoIni:'Início do almoço',almocoFim:'Fim do almoço',manut:'Paragem',maquinaId:'Trator',servico:'Serviço',outro:'Outra coisa'};
+const valCampo=(t,c,ref)=>c==='trabalho'?hh(t.entrada)+' – '+hh(t.saida):c==='almoco'?hh(t.almocoIni)+' – '+hh(t.almocoFim):ref&&c==='manut'?((x=>x?hh(x.ini)+'–'+hh(x.fim)+' '+nomeP(x):'')((t.manut||[]).find(y=>y.id===ref))):c==='maquinaId'?(t.maquinaId?(MQ(t.maquinaId)||{}).codigo:'Sem trator'):c==='manut'?((t.manut||[]).map(x=>hh(x.ini)+'–'+hh(x.fim)+' '+nomeP(x)).join(', ')||'—'):c==='servico'?t.servico:c==='outro'?'':hh(t[c]);
+function estadoTurno(t){const p=(E.pedidos||[]).filter(x=>x.turnoId===t.id);let g='';
+  if(!t.saida)g+='<span class="tag am">Em serviço</span>';
+  else if(!t.interno&&!t.guia)g+='<span class="tag vm">Sem guia</span>';
+  if(!t.interno&&t.saida&&!t.guiaFoto)g+='<span class="tag">Sem fotografia da guia</span>';
+  if((t.hist||[]).length)g+='<span class="tag">✎ Corrigido</span>';
+  p.forEach(x=>g+=`<span class="tag ${x.estado==='pendente'?'am':x.estado==='aprovado'?'vd':'vm'}">Pedido ${x.estado}</span>`);return g}
+const DSEM=['dom','seg','ter','qua','qui','sex','sáb'];
+// pesquisa nos registos: mês, dia ou intervalo de dias, e texto (serviço, herdade/cliente, guia, trator, notas)
+function textoTurno(t){const m=t.maquinaId&&MQ(t.maquinaId);return norm([t.servico,t.desc,t.local,t.guia&&'guia '+t.guia,t.fez,m&&m.codigo,m&&m.modelo,...(t.manut||[]).map(x=>nomeP(x)+' '+(x.desc||''))].filter(Boolean).join(' '))}
+function filtroReg(){const f=V.f=V.f||{modo:'mes',mes:agora().slice(0,7),dia:agora().slice(0,10),de:agora().slice(0,8)+'01',ate:agora().slice(0,10),q:''};
+  return meus().filter(t=>{const d=t.entrada.slice(0,10);
+    if(f.modo==='mes'&&d.slice(0,7)!==f.mes)return false;if(f.modo==='dia'&&d!==f.dia)return false;if(f.modo==='int'&&(d<(f.de||'0')||d>(f.ate||'9')))return false;
+    const q=norm(f.q);return !q||q.split(' ').every(p=>textoTurno(t).includes(p))})}
+function ecraRegistos(){const L=filtroReg(),f=V.f,tot=L.reduce((a,t)=>a+(horasTrab(t)||0),0);
+  const servs=[...new Set(meus().map(t=>t.servico))];const per={mes:'no mês',dia:'no dia',int:'no período'}[f.modo];
+  return `<h3 style="margin:0 0 8px">Os meus registos</h3>
+  <div class="seg" style="margin:0 0 6px">${[['mes','Mês'],['dia','Dia'],['int','Intervalo']].map(([k,n])=>`<button class="${f.modo===k?'on':''}" onclick="V.f.modo='${k}';telApp()">${n}</button>`).join('')}</div>
+  ${f.modo==='mes'?`<input class="campo" type="month" value="${f.mes}" onchange="V.f.mes=this.value||agora().slice(0,7);telApp()">`
+   :f.modo==='dia'?`<input class="campo" type="date" value="${f.dia}" onchange="V.f.dia=this.value||agora().slice(0,10);telApp()">`
+   :`<div class="duas"><div><label style="font-size:12px;color:#667;font-weight:600">De</label><input class="campo" type="date" value="${f.de}" onchange="V.f.de=this.value;telApp()"></div><div><label style="font-size:12px;color:#667;font-weight:600">Até</label><input class="campo" type="date" value="${f.ate}" onchange="V.f.ate=this.value;telApp()"></div></div>`}
+  <input class="campo pesq" id="regQ" placeholder="🔍 Procurar: herbicida, herdade, cliente, guia, trator…" value="${esc(f.q)}" oninput="V.f.q=this.value;clearTimeout(window._rq);window._rq=setTimeout(()=>{telApp();const i=document.getElementById('regQ');if(i){i.focus();i.setSelectionRange(i.value.length,i.value.length)}},350)">
+  ${servs.length>1?`<div style="display:flex;flex-wrap:wrap;gap:6px;margin:0 0 8px">${servs.map(sv=>`<button class="tag" style="border:0;cursor:pointer;${norm(f.q)===norm(sv)?'background:#0f1e36;color:#fff':''}" onclick="V.f.q=norm(V.f.q)===norm('${esc(sv)}')?'':'${esc(sv)}';telApp()">${esc(sv)}</button>`).join('')}</div>`:''}
+  <div class="tot3" style="grid-template-columns:1fr 1fr"><div><b>${L.length}</b><small>picagens ${per}</small></div><div><b>${fh(tot)}</b><small>horas de trabalho ${per}</small></div></div>`+
+  (L.length?L.map(t=>`<button class="reg-c" onclick="V={ecra:'registo',id:'${t.id}',f:V.f};telApp()"><div style="display:flex;justify-content:space-between;align-items:baseline"><b>${dd(t.entrada)} · ${DSEM[new Date(t.entrada).getDay()]}</b><b>${fh(horasTrab(t))}</b></div>
+   <div style="display:flex;gap:14px;margin:3px 0"><span>Entrada <b>${hh(t.entrada)}</b></span><span>Saída <b>${t.saida?hh(t.saida):'—'}</b></span></div>
+   <small>${esc(t.servico)}${t.maquinaId?' · '+esc((MQ(t.maquinaId)||{}).codigo||''):''}${t.guia?' · guia '+esc(t.guia):''}</small>${t.local?`<br><small>📌 ${esc(t.local)}</small>`:''}<br>${estadoTurno(t)}</button>`).join(''):'<p class="mudo">Não há picagens com esta pesquisa.</p>')}
+function corrigir(t,campo,para){t.hist=t.hist||[];t.hist.push({em:agora(),por:E.opId,campo,de:campo==='guiaFoto'?(t.guiaFoto?'fotografia':'—'):t[campo]??'',para:campo==='guiaFoto'?'fotografia nova':para});t[campo]=para;if(!E.rede){t.sync=false;if(!E.fila.includes(t.id))E.fila.push(t.id)}}
+function detLinha(t,campo,ref){const ps=(E.pedidos||[]).filter(p=>p.turnoId===t.id&&p.campo===campo&&(p.ref||null)===(ref||null)),p=ps[ps.length-1];if(!p)return '';
+  const nm=id=>esc((OP(id)||{}).nome||'');
+  if(p.estado==='pendente')return `<div class="de" style="margin-top:4px">Pedido ${dd(p.em)} ${hh(p.em)}: <b>${esc(p.atual||'—')}</b> → <b>${esc(p.novoTxt||p.novo||'—')}</b>${p.delegado?` · está com ${nm(p.delegado)}`:''}</div>`;
+  return `<div class="de" style="margin-top:4px;background:${p.estado==='aprovado'?'#eef8ea':'#fdecea'};border-radius:8px;padding:6px 8px">${p.estado==='aprovado'?'✓ Validado':'✗ Recusado'} por <b>${nm(p.decididoPor)}</b> · ${dd(p.decididoEm)} ${hh(p.decididoEm)}${p.delegadoPor?` (delegado por ${nm(p.delegadoPor)})`:''}<br>Estava <b>${esc(p.atual||'—')}</b>${p.estado==='aprovado'?` · ficou <b>${esc(p.novoTxt||p.novo||'—')}</b>`:''}${p.nota?`<br>Nota: ${esc(p.nota)}`:''}</div>`}
+function estLinha(t,campo,ref){const ps=(E.pedidos||[]).filter(p=>p.turnoId===t.id&&p.campo===campo&&(p.ref||null)===(ref||null));const p=ps[ps.length-1];
+  if(p)return p.estado==='pendente'?'<span class="st esp">⏳ À espera de validação</span>':p.estado==='aprovado'?'<span class="st ok">✓ Corrigido</span>':'<span class="st rec">✗ Pedido recusado</span>';
+  if((t.hist||[]).some(h=>h.campo===campo))return '<span class="st ok">✎ Corrigido por si</span>';return '<span class="st ok">✓ Está certo</span>'}
+const durTxt=(a,b)=>a&&b?fmin((new Date(b)-new Date(a))/6e4):'—';
+// cada registo do dia num cartão: o que é, início, fim, tempo, estado e um só botão para corrigir
+function linhasDia(t){const m=t.maquinaId&&MQ(t.maquinaId),H=[];
+  H.push({n:'Trabalho (entrada e saída)',ic:ICO.relogio,c:'#0f1e36',extra:difHtml(t),campo:'trabalho',ini:t.entrada,fim:t.saida,h:t.entrada});
+  if(t.almocoIni)H.push({n:'Almoço',ic:ICO.almoco,c:'#e08a1e',campo:'almoco',ini:t.almocoIni,fim:t.almocoFim,h:t.almocoIni});
+  (t.manut||[]).forEach(x=>{const mc=MOTIVOS[motivoP(x)].c;H.push({n:'Paragem · '+nomeP(x),ic:icMotivo(motivoP(x)),c:mc==='#5b5f6b'?'#9aa0ad':mc==='#1f5f9e'?'#3fb4ef':'#e5534b',campo:'manut',ref:x.id,ini:x.ini,fim:x.fim,h:x.ini,
+    extra:(x.desc?'<div class="mudo" style="white-space:pre-line">'+esc(x.desc)+'</div>':'')+(x.resp?'<small>Responsabilidade: <b>'+esc(RESPS[x.respFinal||x.resp])+'</b>'+(x.respFinal?' (validada)':'')+'</small>':'')})});
+  H.slice(1).sort((a,b)=>a.h.localeCompare(b.h));
+  const D2=[{n:'Trator',ic:ICO.trator,c:'#5b5f6b',campo:'maquinaId',v:m?esc(m.codigo+' · '+m.modelo):'Sem trator'},{n:'Serviço',ic:ICO.servico,c:'#5b5f6b',campo:'servico',v:esc(t.servico)+(t.desc?' · '+esc(t.desc):'')}];
+  if(!t.interno&&t.saida)D2.push({n:'Guia diária',ic:ICO.guia,c:'#1f5f9e',campo:'guia',v:'N.º '+esc(t.guia||'—')+(t.guiaFoto?' · 📷 com fotografia':' · sem fotografia'),direto:true});
+  if(t.interno&&t.saida)D2.push({n:'O que fez',ic:ICO.servico,c:'#1f5f9e',campo:'fez',v:esc(t.fez||'—'),direto:true});
+  return {H:[H[0],...H.slice(1).sort((a,b)=>a.h.localeCompare(b.h))],D2}}
+function selDe(l){const x=V.x;return l.direto?x.dirig===l.campo:x.campo===l.campo&&(x.ref||null)===(l.ref||null)}
+function abrirLinha(campo,ref,dir,ini,fim){const x=V.x;if(dir){x.dirig=x.dirig===campo?'':campo;x.campo=''}else{const j=x.campo===campo&&(x.ref||null)===(ref||null);x.campo=j?'':campo;x.ref=ref||null;x.dirig='';x.novo='';x.ini=ini?ini.slice(11,16):'';x.fim=fim?fim.slice(11,16):'';x.motivo='';x.dit={};x.val={}}telApp()}
+function formPedido(t){const x=V.x,hor=['trabalho','almoco','manut'].includes(x.campo);
+  return `<div class="rg-f"><b style="color:#b3261e">Pedir correção</b>
+   ${hor?`<p class="mudo" style="margin:4px 0">Mude só a hora que está errada.</p><div class="duas"><div><label>Início certo</label><input class="campo" type="time" value="${esc(x.ini)}" oninput="V.x.ini=this.value"></div><div><label>Fim certo</label><input class="campo" type="time" value="${esc(x.fim)}" oninput="V.x.fim=this.value"></div></div>${x.campo!=='trabalho'?`<label style="font-size:13px"><input type="checkbox" ${x.novo==='anular'?'checked':''} onchange="V.x.novo=this.checked?'anular':''"> ${x.campo==='almoco'?'Não fiz este almoço':'Não houve esta paragem'}</label>`:''}`
+    :x.campo==='servico'?`<select class="campo" onchange="V.x.novo=this.value"><option value="">Qual era o serviço certo?</option>${[...SERVICOS,INTERNO].map(v=>`<option ${x.novo===v?'selected':''}>${v}</option>`).join('')}</select>`
+    :x.campo==='maquinaId'?`<select class="campo" onchange="V.x.novo=this.value"><option value="">Qual era o trator certo?</option>${MAQS().map(q=>`<option value="${q.id}" ${x.novo===q.id?'selected':''}>${esc(q.codigo+' · '+q.modelo)}</option>`).join('')}<option value="-">Sem trator</option></select>`:''}
+   <div class="passo">${x.campo==='outro'?'O que não está bem?':'Porquê?'}</div>${campoVoz('x','motivo','Explique o que aconteceu')}
+   <div class="erro" id="pErro"></div><button class="btn p" onclick="pedirAlteracao()">Enviar pedido</button><button class="btn s" onclick="V.x.campo='';telApp()">Cancelar</button></div>`}
+function cartaoLinha(t,l){const sel=selDe(l);
+  return `<div class="rg ${sel?'sel':''}" style="--c:${l.c}" ${sel?'id="formPed"':''}><div class="rg-top"><span class="rg-n"><span class="rg-ic">${(l.ic||ICO.parar)(18,'#fff')}</span>${l.n}</span>${l.direto?'':estLinha(t,l.campo,l.ref)}</div>${l.direto?'':detLinha(t,l.campo,l.ref)}
+   ${'ini' in l?`<div class="rg-h"><div><small>Início</small><b>${hh(l.ini)}</b></div><div><small>Fim</small><b>${l.fim?hh(l.fim):'—'}</b></div><div><small>Tempo</small><b>${l.campo==='trabalho'?(t.saida?fh(horasTrab(t)):'—'):durTxt(l.ini,l.fim)}</b></div></div>`:`<div class="rg-v">${l.v}</div>`}${l.extra||''}
+   ${sel?'':`<button class="rg-bt ${l.direto?'dir':''}" onclick="abrirLinha('${l.campo}',${l.ref?`'${l.ref}'`:'null'},${!!l.direto},'${l.ini||''}','${l.fim||''}')">${l.direto?'✎ Corrigir':'✎ Pedir correção'}</button>`}
+   ${sel&&!l.direto?formPedido(t):''}${sel&&l.direto?formDireto(t,l.campo):''}</div>`}
+function formDireto(t,campo){const x=V.x;
+  if(campo==='guia')return `<div class="rg-f" style="border-color:#cfe0f3"><div class="duas"><div><label>N.º da guia</label><input class="campo" inputmode="numeric" value="${esc(x.guia)}" oninput="V.x.guia=this.value.trim()" onpaste="return false"></div><div><label>Repita o n.º</label><input class="campo" inputmode="numeric" value="${esc(x.guia2)}" oninput="V.x.guia2=this.value.trim()" onpaste="return false" autocomplete="off"></div></div>
+   <div class="erro" id="gErro"></div><button class="btn p" onclick="guardarGuia()">Guardar o n.º da guia</button>
+   ${t.guiaFoto?`<img src="${t.guiaFoto}" style="width:100%;border-radius:10px;margin:6px 0">`:''}<label class="btn s" style="text-align:center;display:block">📷 ${t.guiaFoto?'Trocar a fotografia da guia':'Juntar fotografia da guia'}<input type="file" accept="image/*" capture="environment" hidden onchange="comprimir(this.files[0],u=>{const t=E.turnos.find(x=>x.id===V.id);corrigir(t,'guiaFoto',u);gravar()},1400)"></label>
+   <button class="btn s" onclick="V.x.dirig='';telApp()">Fechar</button></div>`;
+  return `<div class="rg-f" style="border-color:#cfe0f3">${campoVoz('x','fez','O que fez e onde esteve')}<div class="erro" id="gErro"></div><button class="btn p" onclick="guardarFez()">Guardar</button><button class="btn s" onclick="V.x.dirig='';telApp()">Fechar</button></div>`}
+function ecraRegisto(){const t=E.turnos.find(x=>x.id===V.id);if(!t)return ecraRegistos();const x=V.x=V.x||{guia:t.guia||'',guia2:'',fez:t.fez||'',campo:'',ref:null,novo:'',ini:'',fim:'',motivo:'',dit:{},val:{}};
+  const P=(E.pedidos||[]).filter(p=>p.turnoId===t.id),L=linhasDia(t);
+  let c=`<button class="mini" onclick="V={ecra:'registos',f:V.f};telApp()">‹ Os meus registos</button>
+  <div class="cart"><h3>${dd(t.entrada)} · ${DSEM[new Date(t.entrada).getDay()]} · ${esc(t.servico)}</h3>${t.local?`<div class="mudo">📌 ${esc(t.local)}</div>`:''}${totaisDia(t)}${barraDia(t)}</div>
+  <p class="mudo" style="margin:4px 2px 0">Veja cada registo. Se algum estiver mal, carregue no botão vermelho desse registo.</p>
+  <div class="sec-t">Horas do dia</div>${L.H.map(l=>cartaoLinha(t,l)).join('')}
+  <div class="sec-t">Dados do dia</div>${L.D2.map(l=>cartaoLinha(t,l)).join('')}
+  ${x.campo==='outro'?`<div class="rg sel" style="--c:#b3261e" id="formPed"><div class="rg-n">Outra coisa não está bem</div>${formPedido(t)}</div>`:`<button class="rg-bt" style="margin-bottom:12px" onclick="abrirLinha('outro',null,false)">✎ Outra coisa não está bem</button>`}`;
+  if(P.length)c+=`<div class="cart"><h3>Pedidos deste dia</h3>${P.map(pedHtml).join('')}</div>`;
+  if((t.hist||[]).length)c+=`<div class="cart"><h3>Correções feitas</h3>${t.hist.map(h=>`<div class="linha"><span>${dd(h.em)} ${hh(h.em)} · ${esc(({guia:'Guia',guiaFoto:'Fotografia da guia',fez:'O que fez'})[h.campo]||CAMPOS[h.campo]||h.campo)}</span><b>${esc(h.de||'—')} → ${esc(h.para)}</b></div>`).join('')}</div>`;
+  return c}
+function guardarGuia(){const t=E.turnos.find(x=>x.id===V.id),x=V.x,er=m=>{document.getElementById('gErro').textContent=m};
+  if(!x.guia)return er('Escreva o n.º da guia.');if(x.guia!==x.guia2)return er('Os dois números não são iguais. Confirme na folha da guia.');
+  if(x.guia===t.guia)return er('É o mesmo número que já estava.');corrigir(t,'guia',x.guia);V.x=null;gravar()}
+function guardarFez(){const t=E.turnos.find(x=>x.id===V.id),x=V.x;if(!x.fez.trim())return document.getElementById('gErro').textContent='Escreva o que fez.';
+  if(porConfirmar('x','fez'))return document.getElementById('gErro').textContent='Confirme o texto que ditou.';corrigir(t,'fez',x.fez.trim());V.x=null;gravar()}
+function pedirAlteracao(){const t=E.turnos.find(x=>x.id===V.id),x=V.x,er=m=>{document.getElementById('pErro').textContent=m};
+  if(!x.campo)return er('Escolha o que está mal.');
+  const hor=['trabalho','almoco','manut'].includes(x.campo);
+  if(hor&&x.novo!=='anular'){const L2=linhasDia(t),l=[...L2.H].find(y=>y.campo===x.campo&&(y.ref||null)===(x.ref||null))||{};
+    if(!x.ini&&!x.fim)return er('Indique as horas certas.');if(x.ini===(l.ini||'').slice(11,16)&&x.fim===(l.fim||'').slice(11,16))return er('As horas são iguais às que estão. Mude a hora que está errada.');
+    if(x.ini&&x.fim&&x.fim<x.ini)return er('A hora de fim não pode ser antes da hora de início.');x.novo=(x.ini||'—')+' – '+(x.fim||'—')}
+  else if(!hor&&x.campo!=='outro'&&!x.novo)return er('Indique como devia estar.');
+  if(!x.motivo.trim())return er('Diga porquê.');if(porConfirmar('x','motivo'))return er('Confirme o texto que ditou.');
+  E.pedidos=E.pedidos||[];E.pedidos.push({id:'P-'+Date.now(),turnoId:t.id,de:E.opId,campo:x.campo,ref:x.ref||null,atual:valCampo(t,x.campo,x.ref),novo:x.novo,novoTxt:x.campo==='maquinaId'?(x.novo==='-'?'Sem trator':(MQ(x.novo)||{}).codigo):x.novo==='anular'?(x.campo==='almoco'?'não houve almoço':'não houve paragem'):x.novo,ini:x.ini,fim:x.fim,motivo:x.motivo.trim(),em:agora(),estado:'pendente',resp:respPedidos(),delegado:null,sync:E.rede});
+  V.x=null;gravar()}
+function pedHtml(p){if(p.tipo==='paragem')return pedParHtml(p);if(p.tipo==='equipa')return pedEqHtml(p);if(p.tipo==='novoTrab')return pedNtHtml(p);const t=E.turnos.find(x=>x.id===p.turnoId),o=OP(p.de)||{},dg=p.delegado&&OP(p.delegado),dc=p.decididoPor&&OP(p.decididoPor);
+  return `<div class="ped"><span class="tag ${p.estado==='pendente'?'am':p.estado==='aprovado'?'vd':'vm'}">${p.estado}</span> <b>${esc(CAMPOS[p.campo])}</b>
+   <div class="de">${esc(o.nome||'')} · dia ${t?dd(t.entrada):''} · pedido ${dd(p.em)} ${hh(p.em)}</div>
+   <div>Está <b>${esc(p.atual||'—')}</b>${p.novoTxt?` → devia ser <b>${esc(p.novoTxt)}</b>`:''}</div><div class="mudo" style="white-space:pre-line">${esc(p.motivo)}</div>
+   <div class="de">${dg?'Delegado a <b>'+esc(dg.nome)+'</b>'+(p.delegadoPor?' por '+esc((OP(p.delegadoPor)||{}).nome||'')+' · '+dd(p.delegadoEm)+' '+hh(p.delegadoEm):''):'Com '+esc((OP(p.resp||respPedidos())||{}).nome||'a validação')}${dc?' · decidido por '+esc(dc.nome)+(p.nota?': '+esc(p.nota):''):''}</div></div>`}
+
+// totais e barra do dia (as paragens contam como horas de trabalho; o almoço não)
+function minAlmoco(t){if(!t.almocoIni)return 0;return ((t.almocoFim?new Date(t.almocoFim):new Date(agora()))-new Date(t.almocoIni))/6e4}
+function totaisDia(t){const fim=t.saida||agora(),tot=(new Date(fim)-new Date(t.entrada))/6e4,al=minAlmoco(t),pa=minMan(t);
+  return `<div class="tot3"><div><b>${fmin(tot-al)}</b><small>horas de trabalho${t.saida?'':' (até agora)'}</small></div><div><b>${(t.manut||[]).length?fmin(pa):'—'}</b><small>paragens (${(t.manut||[]).length})</small></div><div><b>${al?fmin(al):'—'}</b><small>almoço</small></div></div>`}
+function barraDia(t){const a=new Date(t.entrada),b=new Date(t.saida||agora()),T=Math.max(1,b-a),pc=h=>Math.max(0,Math.min(100,(new Date(h)-a)/T*100));
+  const seg=(i,f,c,tt)=>`<i style="left:${pc(i)}%;width:${Math.max(.8,pc(f||agora())-pc(i))}%;background:${c}" title="${esc(tt)}"></i>`;
+  let h='';if(t.almocoIni)h+=seg(t.almocoIni,t.almocoFim,'#e08a1e','Almoço');(t.manut||[]).forEach(x=>h+=seg(x.ini,x.fim,MOTIVOS[motivoP(x)].c==='#5b5f6b'?'#9aa0ad':MOTIVOS[motivoP(x)].c==='#1f5f9e'?'#3fb4ef':'#e5534b',nomeP(x)));
+  const us=[...new Set((t.manut||[]).map(motivoP))];
+  return `<div class="barra">${h}</div><div class="barra-h"><span>${hh(t.entrada)}</span><span>${t.saida?hh(t.saida):'agora '+agora().slice(11,16)}</span></div>
+   <div class="leg"><span style="--c:#0f1e36">Trabalho</span>${t.almocoIni?'<span style="--c:#e08a1e">Almoço</span>':''}${us.map(m=>`<span style="--c:${MOTIVOS[m].c==='#5b5f6b'?'#9aa0ad':MOTIVOS[m].c==='#1f5f9e'?'#3fb4ef':'#e5534b'}">${MOTIVOS[m].n}</span>`).join('')}</div>`}
+// registo do dia: entrada, almoço, cada paragem com motivo, saída
+function diaHtml(t){const L=[[t.entrada,'Entrada','']];if(t.almocoIni)L.push([t.almocoIni,'Almoço',hh(t.almocoIni)+' – '+hh(t.almocoFim)]);
+  (t.manut||[]).forEach(x=>{const pd=(E.pedidos||[]).find(p=>p.paragemId===x.id);L.push([x.ini,'Paragem · '+nomeP(x),hh(x.ini)+' – '+hh(x.fim)+(x.fim?' ('+fmin((new Date(x.fim)-new Date(x.ini))/6e4)+')':''),
+    (x.desc?'<div class="mudo" style="white-space:pre-line">'+esc(x.desc)+'</div>':'')+(x.resp?'<small>Responsabilidade indicada: <b>'+esc(RESPS[x.resp])+'</b>'+(x.respFinal?' · validada: <b>'+esc(RESPS[x.respFinal])+'</b>':'')+'</small>':'')+(pd?' <span class="tag '+(pd.estado==='pendente'?'am':pd.estado==='aprovado'?'vd':'vm')+'">'+(pd.estado==='pendente'?'à espera de validação':pd.estado==='aprovado'?'validado':pd.estado)+'</span>':'')+((x.fotos||[]).length?'<div>'+x.fotos.map(f=>'<img src="'+f+'" style="width:48px;height:48px;object-fit:cover;border-radius:6px;margin:3px 3px 0 0">').join('')+'</div>':'')])});
+  if(t.saida)L.push([t.saida,'Saída','']);L.sort((a,b)=>a[0].localeCompare(b[0]));
+  return `<div class="cart"><h3>Registo do dia · ${dd(t.entrada)}</h3>${totaisDia(t)}${barraDia(t)}${L.map(([h,n,v,x])=>`<div class="linha" style="display:block"><div style="display:flex;justify-content:space-between"><span>${n}</span><b>${v||hh(h)}</b></div>${x||''}</div>`).join('')}
+</div>`}
+
+function parDe(p){const t=E.turnos.find(x=>x.id===p.turnoId);return t&&(t.manut||[]).find(x=>x.id===p.paragemId)}
+function verImg(u){const w=window.open();if(w)w.document.write('<img src="'+u+'" style="max-width:100%">')}
+function pedParHtml(p){const t=E.turnos.find(x=>x.id===p.turnoId),x=parDe(p)||{},o=OP(p.de)||{},dg=p.delegado&&OP(p.delegado),dc=p.decididoPor&&OP(p.decididoPor),m=t&&t.maquinaId&&MQ(t.maquinaId);
+  return `<div class="ped" style="border-left:5px solid #b3261e"><span class="tag ${p.estado==='pendente'?'am':p.estado==='aprovado'?'vd':'vm'}">${p.estado==='aprovado'?'validado':p.estado}</span> <b>${esc(nomeP(x))} · validar responsabilidade</b>
+   <div class="de">${esc(o.nome||'')} · dia ${t?dd(t.entrada):''} · ${hh(x.ini)}–${hh(x.fim)}${x.fim?' ('+fmin((new Date(x.fim)-new Date(x.ini))/6e4)+')':''}${m?' · '+esc(m.codigo):''}</div>
+   <div class="mudo" style="white-space:pre-line">${esc(x.desc||'')}</div><div>Responsabilidade indicada: <b>${esc(RESPS[x.resp]||'—')}</b>${x.respFinal?' · validada: <b>'+esc(RESPS[x.respFinal])+'</b>':''}</div>
+   ${(x.fotos||[]).length?'<div>'+x.fotos.map(f=>'<img src="'+f+'" onclick="verImg(this.src)" style="width:56px;height:56px;object-fit:cover;border-radius:6px;margin:3px 3px 0 0;cursor:pointer">').join('')+'</div>':''}
+   <div class="de">${dg?'Delegado a <b>'+esc(dg.nome)+'</b>'+(p.delegadoPor?' por '+esc((OP(p.delegadoPor)||{}).nome||'')+' · '+dd(p.delegadoEm)+' '+hh(p.delegadoEm):''):'Com '+esc((OP(p.resp||respPedidos())||{}).nome||'a validação')}${dc?' · decidido por '+esc(dc.nome)+(p.nota?': '+esc(p.nota):''):''}</div></div>`}
+
+// ---------- pedidos de alteração (Ricardo e a quem ele delegar) ----------
+const CORES_EMP={ryrox:'#0f1e36',alaranjado:'#e08a1e',opusculos:'#5b8c2a',algarvio:'#1f5f9e',arrasto:'#7a4fa0'};
+const iniciais=n=>n.replace(/\(.*\)/,'').split(' ').filter(Boolean).slice(0,2).map(x=>x[0]).join('').toUpperCase();
+function pendVisiveis(){return (E.pedidos||[]).filter(p=>p.estado==='pendente'&&(eAdminP()||(p.delegado?p.delegado===E.opId:E.opId===(p.resp||respPedidos()))))}
+const empPed=p=>empDe(p.de)||'ryrox';
+function ecraPedidos(){const P=pendVisiveis(),pg=V.pg=V.pg||{},todos=E.pedidos||[],hoje=agora().slice(0,10);
+  const deleg=todos.filter(p=>p.estado==='pendente'&&p.delegado).length,DIAS_DEC=3,desde=new Date(Date.now()-(DIAS_DEC-1)*864e5).toISOString().slice(0,10),
+   decAll=todos.filter(p=>p.estado!=='pendente'&&(p.decididoEm||'').slice(0,10)>=desde),porVer=decAll.filter(p=>eAdminP()&&p.decididoPor!==E.opId&&!p.vistoAdmin).length,
+   dec=porVer||decAll.length,disc=todos.filter(p=>p.discordia&&!p.discordia.resolvida).length;
+  const vista=pg.vista||'pend',tb=(k,n,txt,cor)=>`<button class="tile ${vista===k&&!pg.emp&&!pg.op?'on':''}" style="${cor?'background:'+cor+';color:#fff':''}" onclick="V.pg={vista:'${k}'};telApp()"><b>${n}</b><small style="${cor?'color:#fff':''}">${txt}</small></button>`;
+  const tiles=`<div class="tot3" style="grid-template-columns:1fr 1fr">${tb('pend',P.length,'por aprovar','#c62828')}${tb('deleg',deleg,'delegados')}${tb('dec',dec,porVer?'decididos por outros · por ver':'decididos (3 dias)',porVer?'#1f5f9e':'')}${eAdminP()?tb('disc',disc,'discórdias',disc?'#7a4fa0':''):''}</div>`;
+  const nav=(t,volta)=>`${volta?`<button class="voltar" onclick="${volta};telApp()"><b>‹</b> Voltar</button>`:''}<h3 style="margin:0 0 10px">${t}</h3>`;
+  const pessoaBt=(id,n,sub,go)=>{const o=OP(id)||{nome:id};return `<button class="reg-c" onclick="${go};telApp()"><div style="display:flex;align-items:center;gap:10px"><span class="rg-ic" style="--c:${CORES_EMP[empDe(id)]||'#5b5f6b'};width:40px;height:40px;font:700 14px var(--f)">${iniciais(o.nome)}</span><div style="flex:1"><b>${esc(o.nome)}</b><br><small>${sub}</small></div><span style="background:#0f1e36;color:#fff;border-radius:14px;padding:3px 11px;font:700 15px var(--f)">${n}</span><span style="color:#99a">›</span></div></button>`};
+  // delegados: quem tem pedidos delegados por fazer
+  if(vista==='deleg'){const D2=todos.filter(p=>p.estado==='pendente'&&p.delegado&&(eAdminP()||p.delegado===E.opId));
+    if(pg.op){const L=D2.filter(p=>p.delegado===pg.op);return nav('Delegados a '+esc((OP(pg.op)||{}).nome||''),"V.pg={vista:'deleg'}")+(L.length?L.map(p=>pedHtml(p).replace(/<\/div>$/,'')+(eAdminP()?`<button class="mini" onclick="delegar('${p.id}',null)">Tirar a delegação (volta para mim)</button>`:'')+'</div>').join(''):'<p class="mudo">Já não há pedidos delegados a esta pessoa. ✓</p>')}
+    const g={};D2.forEach(p=>(g[p.delegado]=g[p.delegado]||[]).push(p));
+    return nav('Pedidos delegados',"V.pg={}")+tiles+(Object.keys(g).length?Object.entries(g).sort((a,b)=>b[1].length-a[1].length).map(([id,ps])=>pessoaBt(id,ps.length,esc(EMPRESAS[empDe(id)]?.n||'')+' · por fazer',`V.pg={vista:'deleg',op:'${id}'}`)).join(''):'<p class="mudo">Não há pedidos delegados por fazer.</p>')}
+  // decididos hoje: quem decidiu e o quê
+  if(vista==='dec'){const D3=decAll.filter(p=>eAdminP()||p.decididoPor===E.opId||p.delegado===E.opId);
+    if(pg.op){const L=D3.filter(p=>p.decididoPor===pg.op).reverse();setTimeout(()=>{if(eAdminP()&&pg.op!==E.opId){let m=0;L.forEach(p=>{if(!p.vistoAdmin){p.vistoAdmin=agora();m=1}});if(m)try{localStorage.setItem(CH,JSON.stringify(E))}catch(e){}}},400);
+      return nav('Decididos por '+esc((OP(pg.op)||{}).nome||'')+' · 3 dias',"V.pg={vista:'dec'}")+(eAdminP()&&pg.op!==E.opId?'<p class="mudo" style="margin:-4px 0 8px">Ao abrir, ficam vistos. Se não concordar com algum, carregue em «Não concordo».</p>':'')+
+        L.map(p=>pedHtml(p).replace(/<\/div>$/,'')+(p.vistoAdmin?'':'<span class="tag am">novo</span>')+(eAdminP()&&pg.op!==E.opId?(p.discordia?`<div class="de" style="background:#f1e9f7;border-radius:8px;padding:6px 8px;margin-top:6px">✗ Não concorda · ${esc(p.discordia.nota)}${p.discordia.resolvida?' · resolvido: '+esc(p.discordia.resolucao||''):''}</div>`
+          :V.disc===p.id?`<input class="campo" id="dc_${p.id}" placeholder="Porque não concorda? (para falar depois)"><div style="display:flex;gap:6px"><button class="btn s" style="flex:1;border-color:#7a4fa0;color:#7a4fa0" onclick="discordar('${p.id}')">Guardar discórdia</button><button class="btn s" style="flex:1" onclick="V.disc=null;telApp()">Cancelar</button></div>`
+          :`<div style="display:flex;gap:6px;justify-content:flex-end;margin-top:6px"><span class="st ok" style="align-self:center">✓ Visto</span><button class="rg-bt" style="margin:0;background:#7a4fa0" onclick="V.disc='${p.id}';telApp()">✗ Não concordo</button></div>`):'')+'</div>').join('')}
+    const g={};D3.forEach(p=>(g[p.decididoPor]=g[p.decididoPor]||[]).push(p));
+    return nav('Decididos nos últimos 3 dias',"V.pg={}")+tiles+(Object.keys(g).length?Object.entries(g).sort((a,b)=>(a[0]===E.opId)-(b[0]===E.opId)).map(([id,ps])=>{const nv=ps.filter(p=>eAdminP()&&id!==E.opId&&!p.vistoAdmin).length;
+      return pessoaBt(id,ps.length,(nv?'<b style="color:#1f5f9e">'+nv+' por ver</b> · ':'')+ps.filter(p=>p.estado==='aprovado').length+' aprovado(s) · '+ps.filter(p=>p.estado==='recusado').length+' recusado(s)'+(id===E.opId?' · (eu)':''),`V.pg={vista:'dec',op:'${id}'}`)}).join(''):'<p class="mudo">Ninguém decidiu pedidos nos últimos 3 dias.</p>')}
+  if(vista==='disc'){const L=todos.filter(p=>p.discordia).sort((a,b)=>(!!a.discordia.resolvida)-(!!b.discordia.resolvida));
+    return nav('Discórdias',"V.pg={}")+tiles+'<p class="mudo" style="margin:0 0 8px">Decisões de outras pessoas com que não concordou. Fale com quem decidiu e marque como resolvido.</p>'+
+      (L.length?L.map(p=>pedHtml(p).replace(/<\/div>$/,'')+`<div class="de" style="background:#f1e9f7;border-radius:8px;padding:6px 8px;margin-top:6px">✗ Não concordou (${dd(p.discordia.em)} ${hh(p.discordia.em)}): ${esc(p.discordia.nota)}${p.discordia.resolvida?'<br>✓ Resolvido '+dd(p.discordia.resolvida)+': '+esc(p.discordia.resolucao||''):''}</div>`+
+        (p.discordia.resolvida?'':`<input class="campo" id="rs_${p.id}" placeholder="O que ficou combinado"><button class="btn p" onclick="resolverDisc('${p.id}')">✓ Marcar como resolvido</button>`)+'</div>').join(''):'<p class="mudo">Não há discórdias. ✓</p>')}
+  // 3) pedidos de uma pessoa
+  if(pg.op){const L=P.filter(p=>p.de===pg.op),o=OP(pg.op)||{},emp=empDe(pg.op);
+    return nav(esc(o.nome||''),"V.pg={vista:'pend',emp:'"+emp+"'}")+`<p class="mudo" style="margin:-6px 0 10px">${esc(EMPRESAS[emp]?.n||'')} · ${L.length} por aprovar</p>`+
+      (L.length?L.map(p=>pedHtml(p).replace(/<\/div>$/,'')+(p.tipo==='paragem'?`<div class="passo">Responsabilidade (confirme ou corrija)</div><select class="campo" id="rf_${p.id}">${Object.entries(RESPS).map(([k,n])=>`<option value="${k}" ${(parDe(p)||{}).resp===k?'selected':''}>${n}</option>`).join('')}</select>`:'')+`<input class="campo" id="nt_${p.id}" placeholder="Nota (obrigatória para recusar)">
+    <div class="duo" style="display:flex;gap:6px"><button class="btn p" style="flex:1" onclick="decidirPedido('${p.id}','aprovado')">✓ ${({paragem:'Validar',equipa:'Conferido',novoTrab:'Autorizar'})[p.tipo]||'Aprovar'}</button><button class="btn s" style="flex:1" onclick="decidirPedido('${p.id}','recusado')">✗ Recusar</button></div>
+    ${eResp()?`<div class="passo">Delegar a outra pessoa</div>${selPessoa('dl_'+p.id,`delegar('${p.id}',this.value)`,E.opId)}`:''}</div>`).join(''):'<p class="mudo">Já não há pedidos desta pessoa. ✓</p>')}
+  // 2) pessoas de uma empresa com pedidos
+  if(pg.emp){const L=P.filter(p=>empPed(p)===pg.emp),por={};L.forEach(p=>(por[p.de]=por[p.de]||[]).push(p));const e=EMPRESAS[pg.emp]||{n:pg.emp};
+    return nav(esc(e.n),"V.pg={vista:'pend'}")+`<p class="mudo" style="margin:-6px 0 10px">${L.length} pedido(s) por aprovar · carregue numa pessoa</p>`+
+      (Object.keys(por).length?Object.entries(por).sort((a,b)=>b[1].length-a[1].length).map(([id,ps])=>{const o=OP(id)||{nome:id},tipos=[...new Set(ps.map(p=>({paragem:'Avaria/dano',equipa:'Conferir ponto',novoTrab:'Novo trabalhador'})[p.tipo]||'Correção de registo'))];
+        return `<button class="reg-c" onclick="V.pg={vista:'pend',emp:'${pg.emp}',op:'${id}'};telApp()"><div style="display:flex;align-items:center;gap:10px"><span class="rg-ic" style="--c:${CORES_EMP[pg.emp]||'#5b5f6b'};width:40px;height:40px;font:700 14px var(--f)">${iniciais(o.nome)}</span>
+          <div style="flex:1"><b>${esc(o.nome)}</b><br><small>${tipos.join(' · ')}</small></div><span style="background:#c62828;color:#fff;border-radius:14px;padding:3px 11px;font:700 15px var(--f)">${ps.length}</span><span style="color:#99a">›</span></div></button>`}).join(''):'<p class="mudo">Não há pedidos por aprovar nesta empresa. ✓</p>')}
+  // 1) empresas, por grupo
+  let c=nav('Pedidos')+tiles+Object.entries(GRUPOS).map(([g,gn])=>`<div class="sec-t">${gn}</div>`+Object.entries(EMPRESAS).filter(([,e])=>e.g===g).map(([k,e])=>{const n=P.filter(p=>empPed(p)===k).length,pes=new Set(P.filter(p=>empPed(p)===k).map(p=>p.de)).size;
+    return `<button class="reg-c" style="${n?'':'opacity:.6'}" onclick="V.pg={vista:'pend',emp:'${k}'};telApp()"><div style="display:flex;align-items:center;gap:10px"><span class="rg-ic" style="--c:${CORES_EMP[k]||'#5b5f6b'};width:42px;height:42px;font:700 14px var(--f)">${iniciais(e.n)}</span>
+      <div style="flex:1"><b>${esc(e.n)}</b><br><small>${n?pes+' pessoa(s) com pedidos':'sem pedidos por aprovar'}</small></div>${n?`<span style="background:#c62828;color:#fff;border-radius:14px;padding:3px 11px;font:700 15px var(--f)">${n}</span>`:'<span class="st ok">✓</span>'}<span style="color:#99a">›</span></div></button>`}).join('')).join('');
+  if(eAdminP()){const del=todos.filter(p=>p.estado==='pendente'&&p.delegado),cont=contPend();
+    if(del.length)c+=`<div class="sec-t">Delegados a outras pessoas</div>`+Object.entries(del.reduce((a,p)=>(a[p.delegado]=(a[p.delegado]||0)+1,a),{})).map(([id,n])=>`<div class="linha"><span>${esc((OP(id)||{}).nome||id)} <small class="mudo">· ${esc(EMPRESAS[empDe(id)]?.n||'')}</small></span><b>${n}</b></div>`).join('');
+    c+=`<details class="cart" style="margin-top:14px;background:#f2f4f8"><summary style="cursor:pointer;font-weight:700">⚙ Quem recebe os pedidos novos · <span style="font-weight:500">${esc((OP(respPedidos())||{}).nome||'')}${respPedidos()===ADMIN_PEDIDOS?' (eu)':''}</span></summary>
+      <div class="passo">Mudar para</div>${selPessoa('resp',"E.respPedidos=this.value;gravar()")}${respPedidos()!==ADMIN_PEDIDOS?`<button class="mini" onclick="E.respPedidos=null;gravar()">Voltar a receber eu</button>`:''}
+      <p class="mudo" style="margin:4px 0 0">Os trabalhadores só veem «Enviar pedido». Continua a ver todos os pedidos e pode delegar.</p></details>`}
+  const feitos=todos.filter(p=>p.estado!=='pendente'&&(eAdminP()||p.delegado===E.opId||p.decididoPor===E.opId)).slice(-5).reverse();
+  if(feitos.length)c+=`<details style="margin-top:8px"><summary style="cursor:pointer;font-weight:700;padding:6px 0">Últimos decididos (${feitos.length})</summary>${feitos.map(pedHtml).join('')}</details>`;
+  return c}
+function discordar(id){const p=E.pedidos.find(x=>x.id===id),n=(document.getElementById('dc_'+id)||{}).value||'';if(!n.trim())return alert('Escreva porque não concorda.');
+  p.discordia={em:agora(),por:E.opId,nota:n.trim()};p.vistoAdmin=p.vistoAdmin||agora();V.disc=null;gravar()}
+function resolverDisc(id){const p=E.pedidos.find(x=>x.id===id),n=(document.getElementById('rs_'+id)||{}).value||'';p.discordia.resolvida=agora();p.discordia.resolucao=n.trim();gravar()}
+function delegar(id,quem){const p=E.pedidos.find(x=>x.id===id);if(!eResp())return;p.delegado=quem;p.delegadoEm=quem?agora():null;p.delegadoPor=quem?E.opId:null;gravar()}
+function decidirPedido(id,est){const p=E.pedidos.find(x=>x.id===id),nota=(document.getElementById('nt_'+id)||{}).value||'';
+  if(est==='recusado'&&!nota.trim())return alert('Escreva a nota a explicar porque recusa.');
+  p.estado=est;p.decididoPor=E.opId;p.decididoEm=agora();p.nota=nota.trim();
+  if(p.tipo==='equipa')return gravar();
+  if(p.tipo==='novoTrab'){if(est==='aprovado'){const id='op-'+(p.nif||'n'+Date.now()),o={id,nome:p.nome+' '+p.apelido,nomeCompleto:p.nome+' '+p.apelido,marca:'crew',empresa:p.empresa,cod:p.nif?p.nif.slice(-4):String(1000+Math.floor(Math.random()*9000)),novo:true,autorizadoPor:E.opId,em:agora()};
+    E.opsNovos=E.opsNovos||[];E.opsNovos.push(o);D.operadores.push(o);p.novoId=id}return gravar()}
+  if(p.tipo==='paragem'){const x=parDe(p);if(x&&est==='aprovado')x.respFinal=(document.getElementById('rf_'+p.id)||{}).value||x.resp;return gravar()}
+  if(est==='aprovado'){const t=E.turnos.find(x=>x.id===p.turnoId);
+    const dia=t.entrada.slice(0,11),hs=v=>v&&v!=='—'?dia+v+':00':null;
+    if(p.campo==='trabalho'){if(hs(p.ini))corrigir(t,'entrada',hs(p.ini));if(hs(p.fim))corrigir(t,'saida',hs(p.fim))}
+    else if(p.campo==='almoco'){if(p.novo==='anular'){corrigir(t,'almocoIni',null);t.almocoFim=null}else{if(hs(p.ini))corrigir(t,'almocoIni',hs(p.ini));if(hs(p.fim))corrigir(t,'almocoFim',hs(p.fim))}}
+    else if(p.campo==='manut'){const x=(t.manut||[]).find(y=>y.id===p.ref);if(x){t.hist=t.hist||[];t.hist.push({em:agora(),por:E.opId,campo:'manut',de:hh(x.ini)+'–'+hh(x.fim),para:p.novoTxt});if(p.novo==='anular')t.manut=t.manut.filter(y=>y!==x);else{if(hs(p.ini))x.ini=hs(p.ini);if(hs(p.fim))x.fim=hs(p.fim)}}}
+    else if(['entrada','saida','almocoIni','almocoFim'].includes(p.campo))corrigir(t,p.campo,t.entrada.slice(0,11)+p.novo+':00');
+    else if(p.campo==='servico'){corrigir(t,'servico',p.novo);t.interno=p.novo===INTERNO}
+    else if(p.campo==='maquinaId')corrigir(t,'maquinaId',p.novo==='-'?null:p.novo);
+    else p.aplicar='No escritório';}
+  gravar()}
+
+// ---------- escritório ----------
+function escritorio(){const el=document.getElementById('esc');if(!el)return;
+  const T=[...E.turnos].sort((a,b)=>b.entrada.localeCompare(a.entrada));
+  document.getElementById('escSync').textContent=E.fila.length?E.fila.length+' por chegar (sem rede)':'tudo recebido';
+  if(!T.length){el.innerHTML='<p class="vazio">Ainda não há picagens. Pique uma entrada no telemóvel.</p>';return}
+  const niv=(c,v)=>`<span class="${c==='abaixo'?'mau':''}">${({abaixo:'abaixo do mín.',min:'no mínimo',meio:'entre mín. e máx.',max:'no máximo'})[c]}</span>`;
+  el.innerHTML=`<table><tr><th>Trabalhador</th><th>Dia</th><th>Entrada</th><th>Almoço</th><th>Paragens</th><th>Saída</th><th>Horas</th><th>Trator e verificação</th><th>Serviço</th><th>Guia / o que fez</th><th>Local da entrada</th><th>Local da saída</th></tr>`+
+  T.map(t=>{const o=OP(t.operadorId),m=t.maquinaId&&MQ(t.maquinaId),v=t.verif,ent=t.eventos.find(e=>e.tipo==='entrada'),sa=t.eventos.find(e=>e.tipo==='saida');
+    const mauV=v&&(v.oleoMotor==='abaixo'||v.oleoCaixa==='abaixo'||v.geral==='nok');
+    return `<tr><td><b>${esc(o?o.nome:t.operadorId)}</b>${t.via==='rosto'?' <small>(rosto)</small>':''}${t.via==='link'?' <small>(por link)</small>':''}<br><small class="mudo">${esc(EMPRESAS[empDe(t.operadorId)]?.n||'')}</small>${t.equipa?'<br><small><b>Equipa '+t.equipa.length+'</b> ('+t.equipa.filter(m=>m.maq).length+' com máquina): '+t.equipa.map(m=>esc((OP(m.op)||{}).nome||'')+(m.estado==='transferido'?' ↗':'')).join(', ')+'</small>':''}${avisosEsc(t)}${(t.anuladas||[]).length?'<br><small>↩ anulado por engano: '+t.anuladas.map(x=>esc(x.tipo)+' '+hh(x.ini)+'→'+hh(x.em)).join(', ')+'</small>':''}${(t.hist||[]).length?'<br><small>✎ corrigido: '+t.hist.map(h=>esc(({guia:'guia',guiaFoto:'foto da guia',fez:'o que fez'})[h.campo]||CAMPOS[h.campo]||h.campo)+' '+esc(h.campo==='guiaFoto'?'':(String(h.de||'—').slice(11,16)||h.de||'—'))+(h.campo==='guiaFoto'?'':' → '+esc(String(h.para||'').length>16?String(h.para).slice(11,16):h.para))+' (por '+esc((OP(h.por)||{}).nome||'')+' '+dd(h.em)+' '+hh(h.em)+')').join('; ')+'</small>':''}${t.sync===false?'<br><small class="mau">sem rede · por chegar</small>':''}</td><td>${dd(t.entrada)}</td><td>${hh(t.entrada)}<br>${difArr(t)!=null?'<small>trator '+hh(arranqueDe(t))+'</small><br>'+difHtml(t,true):''}</td><td>${t.almocoIni?hh(t.almocoIni)+'–'+hh(t.almocoFim):'—'}</td><td>${(t.manut||[]).length?'<b>'+fmin(minMan(t))+'</b><br><small>'+t.manut.map(x=>hh(x.ini)+'–'+(x.fim?hh(x.fim):'…')+' '+esc(nomeP(x))+(x.resp?' · resp.: '+esc(RESPS[x.respFinal||x.resp])+(x.respFinal?' ✓':''):'')+((x.fotos||[]).length?' · 📷'+x.fotos.length:'')).join('<br>')+'</small>':'—'}</td><td>${t.saida?hh(t.saida):'<i>em serviço</i>'}</td><td>${fh(horasTrab(t))}</td>
+    <td class="${mauV?'c-mau':''}">${m?`<b>${esc(m.codigo)}</b> ${esc(m.modelo)}${m.novo?' <small class="mau">(novo)</small>':''}${m.dono?' <small>· '+esc(m.dono)+'</small>':''}${!v?'<br><small>Trabalhos internos · sem verificação</small>':`<br><small>Óleo motor ${niv(v.oleoMotor)} · caixa ${niv(v.oleoCaixa)}<br>Gasóleo ${v.gasoleo} % · AdBlue ${v.adblue} %<br>Estado geral: ${v.geral==='ok'?'<span class="bom">OK</span>':'<span class="mau">Não OK</span>'}${v.notaGeral?' · '+esc(v.notaGeral):''}</small>${(v.fotos||[]).length?'<br>'+v.fotos.map(f=>`<img src="${f}" onclick="window.open().document.write('<img src='+this.src+' style=max-width:100%>')" style="width:48px;height:48px;object-fit:cover;border-radius:6px;margin:3px 3px 0 0;cursor:pointer">`).join(''):''}`}`:'Sem trator'}</td>
+    <td>${esc(t.servico)}${t.desc?'<br><small>'+esc(t.desc)+'</small>':''}${t.local?'<br><small>📌 '+esc(t.local)+'</small>':''}</td>
+    <td>${t.interno?(t.fez?'<small>'+esc(t.fez)+'</small>':'—'):(t.guia?'Guia n.º <b>'+esc(t.guia)+'</b>'+(t.guiaFoto?'<br><img src="'+t.guiaFoto+'" style="width:48px;height:48px;object-fit:cover;border-radius:6px">':''):(t.saida?'<span class="mau">sem guia</span>':'—'))}</td>
+    <td><small>${ent?nomeLocal(ent.pos):'—'}</small></td><td><small>${sa?nomeLocal(sa.pos):'—'}</small></td></tr>`}).join('')+`</table>
+  ${novosHtml()}${(E.pedidos||[]).length?'<h4 style="margin-top:18px">Pedidos de alteração</h4>'+[...E.pedidos].reverse().map(pedHtml).join(''):''}
+  <p class="mudo" style="margin-top:10px">As horas do trator, o GPS do JDLink e o resto cruzam-se depois no processo de validação. Aqui fica só o que o trabalhador picou.</p>`}
+
+function novosHtml(){const N=E.maqNovas||[];if(!N.length)return '';
+  return `<h4 style="margin-top:18px">Tratores criados no telemóvel · confirmar e passar para o Smart Farm</h4><table><tr><th>Código</th><th>Matrícula</th><th>Modelo</th><th>De quem é</th><th>Criado por</th><th>Quando</th><th>Repetido?</th></tr>`+
+  N.map(m=>{const d=igual(m.matricula,m.codigo,m.id);return `<tr><td><b>${esc(m.codigo)}</b></td><td>${esc(m.matricula)}</td><td>${esc(m.modelo)}</td><td>${esc(m.dono||'—')}</td><td>${esc((OP(m.criadoPor)||{}).nome||'')}</td><td>${dd(m.em)} ${hh(m.em)}</td><td class="${d?'c-mau':''}">${d?'<span class="mau">igual a '+esc(d.codigo)+'</span>':'<span class="bom">não</span>'}</td></tr>`}).join('')+`</table>`}
+function avisosEsc(t){const n={almoco:'almoço > 1 h',manut:'paragem > 1 h',longe:'longe da entrada'},v=t.eventos.filter(e=>e.tipo.startsWith('aviso_')&&!e.tipo.startsWith('aviso_adiado'));
+  if(!v.length)return '';const g={};v.forEach(e=>{const k=e.tipo.slice(6);(g[k]=g[k]||[]).push(hh(e.hora))});
+  return '<br><small class="mau">🔔 '+Object.entries(g).map(([k,h])=>n[k]+' ('+h.join(', ')+')').join(' · ')+'</small>'}
+// simulação: andar com o relógio para a frente para ver os avisos
+function passarTempo(min){const t=E.opId&&aberto();if(!t)return alert('Pique primeiro uma entrada.');const r=h=>h&&new Date(new Date(h)-new Date().getTimezoneOffset()*6e4-min*6e4).toISOString().slice(0,19);
+  t.entrada=r(t.entrada);if(t.almocoIni)t.almocoIni=r(t.almocoIni);if(t.almocoFim)t.almocoFim=r(t.almocoFim);(t.manut||[]).forEach(x=>{x.ini=r(x.ini);if(x.fim)x.fim=r(x.fim)});
+  t.eventos.forEach(e=>e.hora=r(e.hora));E.apitou={};E.adiar={};somPronto();gravar();vigiar()}
+function desenharSim(){const el=document.getElementById('simGps');if(!el)return;
+  const com=D.operadores.filter(o=>E.rostos[o.id]);
+  el.innerHTML=`<b>Simulação do GPS do telemóvel</b> (na aplicação é automático)<select onchange="E.gps=this.value;gravar();vigiar()">`+
+  LOCAIS.map(l=>`<option value="${l.id}" ${E.gps===l.id?'selected':''}>Estou na ${esc(l.nome)}</option>`).join('')+
+  `<option value="longe" ${E.gps==='longe'?'selected':''}>Estou longe (noutro cliente)</option><option value="off" ${E.gps==='off'?'selected':''}>Localização desligada</option></select>`+
+  `<br><b>Quem está à frente da câmara</b> (para «Entrar com o rosto»)<select onchange="E.simRosto=this.value;gravar()"><option value="">Ninguém com rosto registado</option>`+
+  com.map(o=>`<option value="${o.id}" ${E.simRosto===o.id?'selected':''}>${esc(o.nome)}</option>`).join('')+`</select>`+
+  (()=>{const L=E.turnos.filter(t=>t.maquinaId&&t.entrada.slice(0,10)===agora().slice(0,10));return L.length?`<br><b>Arranque do trator (JDLink)</b> — hora a que o motor ligou hoje:`+L.map(t=>`<div style="display:flex;gap:6px;align-items:center;margin:3px 0"><span style="flex:1">${esc((OP(t.operadorId)||{}).nome||'')} · ${esc((MQ(t.maquinaId)||{}).codigo||'')} · picou ${hh(t.entrada)}</span><input type="time" value="${(E.jdArr||{})[keyArr(t)]||''}" onchange="(E.jdArr=E.jdArr||{})['${keyArr(t)}']=this.value;gravar()"></div>`).join(''):''})()+
+  `<br><b>Avisos</b> (almoço ou paragem há mais de 1 hora; fora do sítio da entrada) <button class="mini" onclick="passarTempo(61)">⏩ Passar 1 hora</button> <button class="mini" onclick="vigiar()">Verificar já</button>`}
+function desenhar(){desenharSim();telApp();escritorio();const b=document.getElementById('btRede');b.className='rede '+(E.rede?'on':'off');b.textContent=E.rede?'● Com rede':'○ Sem rede'}
+setInterval(()=>{document.getElementById('relogio').textContent=agora().slice(11,16)},1000);
+document.getElementById('relogio').textContent=agora().slice(11,16);
+if(APP){E.rede=navigator.onLine;addEventListener('online',()=>{E.rede=true;sincronizar();gravar()});addEventListener('offline',()=>{E.rede=false;gravar()});
+  pedirGps();addEventListener('visibilitychange',()=>{if(!document.hidden&&GPSERR!=null)pedirGps()});
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{})}
+desenhar();
+</script>
+</body>
+</html>
