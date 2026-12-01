@@ -259,7 +259,7 @@ main{grid-template-columns:420px 1fr}
 <body>
 <header class="topo">
   <img src="img/logo-grupo.png" alt="Ryrox Grupo" title="Voltar ao início" style="height:46px;cursor:pointer" onclick="inicio()"><div style="border-left:1px solid var(--linha);padding-left:16px"><b>RYROX <span>ONE</span></b><br><small>Uma só entrada para todas as plataformas</small></div>
-  <div class="minuta">Protótipo. Contas de teste: <b>Tratorista</b> / 5555, <b>Manuel</b> / 6666, <b>Udine</b> / 1111, <b>David</b> / 2222, <b>Bruno</b> / 7777, <b>Luís</b> / 8888; <b>Ricardo</b> e <b>Rosa</b>: o primeiro código de 4 números fica a ser o seu.</div>
+  <div class="minuta">Protótipo. Contas de teste: <b>Tratorista</b> / 5555, <b>Manuel</b> / 6666, <b>Udine</b> / 1111, <b>David</b> / 2222, <b>Bruno</b> / 7777, <b>Luís</b> / 8888; <b>Rosa</b>: o primeiro código de 4 números fica a ser o seu.</div>
 </header>
 <main>
   <section>
@@ -287,9 +287,9 @@ main{grid-template-columns:420px 1fr}
 <script>
 const APP=matchMedia('(display-mode: standalone)').matches||navigator.standalone===true||/[?&]app=1/.test(location.search);
 if(APP)document.documentElement.classList.add('app');
-const CH='ryrox-one-minuta',SESSAO='ryrox-sessao',OUTROS=['ryrox-ponto-minuta','ryrox-despesas-minuta'];
+const CH='ryrox-one-minuta',SESSAO='ryrox-sessao',OUTROS=['ryrox-ponto-minuta','ryrox-despesas-minuta','ryrox-combustivel-minuta'];
 const OPS=[
-  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerente',admin:true},
+  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'8881',marca:'grupo',funcao:'Gerente',admin:true},
   {id:'op-rosa',nome:'Rosa',nomeCompleto:'Rosa',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerência',admin:true},
   {id:'op-teste-agro1',nome:'Tratorista',nomeCompleto:'Tratorista Teste',cod:'5555',marca:'agro',funcao:'Tratorista'},
   {id:'op-teste-agro2',nome:'Manuel',nomeCompleto:'Manuel Teste',cod:'6666',marca:'agro',funcao:'Chefe de equipa',chefe:true},
@@ -302,10 +302,10 @@ const OP=id=>OPS.find(o=>o.id===id);
 const MARCAS={grupo:{nome:'Ryrox Grupo',logo:'img/logo-grupo-neg.png'},agro:{nome:'Ryrox Agro',logo:'img/logo-agro-neg.png'},crew:{nome:'Ryrox Crew',logo:'img/logo-crew-neg.png'},industria:{nome:'Ryrox Indústria',logo:'img/logo-industria-neg.png'}};
 const P=d=>`<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${d}</svg>`;
 const PLATAFORMAS=[
-  {id:'ponto',nome:'Registo de Ponto',url:'../ponto/?app=1',cor:'#008bd2',ic:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',sso:false},
+  {id:'ponto',nome:'Registo de Ponto',url:'../ponto/?app=1',cor:'#008bd2',ic:'<circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/>',sso:true},
   {id:'despesas',nome:'Despesas',url:'../despesas/?app=1',cor:'#0f1e36',ic:'<path d="M7 3h10a2 2 0 0 1 2 2v16l-3-2-2 2-2-2-2 2-2-2-3 2V5a2 2 0 0 1 2-2z"/><path d="M9.5 9.5a3 3 0 1 1 0 3M8 10.5h4M8 12h4"/>',sso:true},
-  {id:'combustivel',nome:'Combustível',url:'../../combustivel/',cor:'#d68910',ic:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',sso:false},
-  {id:'checkin',nome:'Check-in / Check-out',url:'../../checkin/mobile.html',cor:'#5b6b82',ic:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',sso:false},
+  {id:'combustivel',nome:'Combustível',url:'../../combustivel/?app=1',cor:'#d68910',ic:'<path d="M4 21V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v16M3 21h12M4 10h10"/><path d="M14 8l3 3v6a1.5 1.5 0 0 0 3 0V9l-3-3"/>',sso:true},
+  {id:'checkin',nome:'Check-in / Check-out',url:'../../checkin/mobile.html',cor:'#5b6b82',ic:'<rect x="4" y="4" width="16" height="16" rx="2"/><path d="M8 12l3 3 5-6"/>',sso:true},
   {id:'frota',nome:'Frota',breve:true,cor:'#3d9a2b',ic:'<path d="M3 16V8h11v8M14 11h4l3 3v2h-7"/><circle cx="7" cy="17.5" r="1.8"/><circle cx="17" cy="17.5" r="1.8"/>'},
   {id:'epi',nome:'Ferramentas e EPI',breve:true,cor:'#e87722',ic:'<path d="M4 13a8 8 0 0 1 16 0v2H4z"/><path d="M12 5v3M3 15h18"/>'},
   {id:'tecnica',nome:'Técnica',breve:true,cor:'#1f4e8c',ic:'<path d="M14.5 6.5a4 4 0 0 0-5.3 5.3L4 17l3 3 5.2-5.2a4 4 0 0 0 5.3-5.3l-2.4 2.4-2.6-.6-.6-2.6z"/>'}];

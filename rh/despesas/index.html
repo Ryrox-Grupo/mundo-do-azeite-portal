@@ -342,7 +342,7 @@ const CH='ryrox-despesas-minuta', CH_PONTO='ryrox-ponto-minuta';
 
 // ---------- contas de teste (as mesmas do Registo de Ponto) ----------
 const OPS=[
-  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerente',admin:true},
+  {id:'op-ricardo',nome:'Ricardo',nomeCompleto:'Ricardo Luz',cod:'8881',marca:'grupo',funcao:'Gerente',admin:true},
   {id:'op-rosa',nome:'Rosa',nomeCompleto:'Rosa',cod:'',primeiroCodigo:true,marca:'grupo',funcao:'Gerência',admin:true},
   {id:'op-teste-agro1',nome:'Tratorista',nomeCompleto:'Tratorista Teste',cod:'5555',marca:'agro',funcao:'Tratorista',equipa:'teste-agro'},
   {id:'op-teste-agro2',nome:'Manuel',nomeCompleto:'Manuel Teste',cod:'6666',marca:'agro',funcao:'Chefe de equipa',chefe:true,equipa:'teste-agro'},
@@ -397,6 +397,8 @@ const SESSAO='ryrox-sessao';
 function lerSessao(){try{const s=JSON.parse(localStorage.getItem(SESSAO)||'null');if(s&&OP(s.opId)&&Date.now()-new Date(s.em)<12*36e5)return s}catch(e){}return null}
 E.opId=(lerSessao()||{}).opId||null;
 try{const o=JSON.parse(localStorage.getItem('ryrox-one-minuta')||'null');if(o)Object.entries(o.codigos||{}).forEach(([i,v])=>{if(!E.codigos[i])E.codigos[i]=v})}catch(e){}
+// rosto comum: o rosto registado em qualquer plataforma RYROX (mesmo telemóvel) serve em todas
+['ryrox-one-minuta','ryrox-ponto-minuta','ryrox-despesas-minuta','ryrox-combustivel-minuta'].forEach(k=>{try{const o=JSON.parse(localStorage.getItem(k)||'null');if(!o)return;E.rostos=E.rostos||{};E.rostosDesc=E.rostosDesc||{};Object.entries(o.rostosDesc||{}).forEach(([i,v])=>{if(!E.rostosDesc[i])E.rostosDesc[i]=v});Object.entries(o.rostos||{}).forEach(([i,v])=>{if(!E.rostos[i])E.rostos[i]=v})}catch(e){}});
 // O rosto registado no Registo de Ponto (mesmo telemóvel) também serve aqui.
 try{const P=JSON.parse(localStorage.getItem(CH_PONTO)||'null');if(P){Object.entries(P.rostosDesc||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostosDesc[k])E.rostosDesc[k]=v});Object.entries(P.rostos||{}).forEach(([k,v])=>{if(OP(k)&&!E.rostos[k])E.rostos[k]=v});Object.entries(P.codigos||{}).forEach(([k,v])=>{if(!E.codigos[k])E.codigos[k]=v})}}catch(e){}
 let V={ecra:'inicio'};

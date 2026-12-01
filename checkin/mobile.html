@@ -167,7 +167,7 @@ Object.assign(RyroxUI.IC,{
  inicio:'M3 11l9-7 9 7v9h-6v-6H9v6H3z'
 });
 const ic=(k,t)=>RyroxUI.ic(k,t);
-const CONTAS={manuel:['Manuel Silva','6666','Agro'],david:['David','2222','Indústria'],udine:['Udine','1111','Crew']};
+const CONTAS={ricardo:['Ricardo Luz','8881','Grupo'],manuel:['Manuel Silva','6666','Agro'],david:['David','2222','Indústria'],udine:['Udine','1111','Crew']};
 const CATS=[
  {k:'trator',n:'Tratores',ic:'maquinas'},{k:'carrinha',n:'Carrinhas',ic:'carrinha'},{k:'camiao',n:'Camiões',ic:'camiao'},{k:'ligeiro',n:'Ligeiros',ic:'carro'},
  {k:'atrelado',n:'Atrelados',ic:'atrelado'},{k:'maquina',n:'Máquinas e alfaias',ic:'alfaia'},{k:'cliente',n:'Viaturas de clientes',ic:'manutencao'}];
@@ -192,11 +192,12 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const $=id=>document.getElementById(id);
 const estTag=e=>`<span class="est ${e==='ok'?'e-ok':e==='av'?'e-av':'e-mau'}">${e==='ok'?'Sem problemas':e==='av'?'Por fechar':'Com danos'}</span>`;
 let U=null,V={e:'inicio'},S=null;
+const SESSAO='ryrox-sessao';function lerSessao(){try{const s=JSON.parse(localStorage.getItem(SESSAO)||'null');if(s&&Date.now()-new Date(s.em)<12*36e5)return s}catch(e){}return null}function nSessao(x){return String(x||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim()}const OPID={ricardo:'op-ricardo',manuel:'op-teste-agro2',david:'op-teste-ind',udine:'op-teste-crew'};
 
 function tema(){const l=$('login'),e=l.classList.toggle('escuro');l.querySelector('.tema').textContent=e?'Claro':'Escuro';$('lgLogo').src=e?'logo-grupo-vertical-neg.png':'logo-grupo-vertical.png'}
 function entrar(){const a=CONTAS[$('lgU').value.trim().toLowerCase()];if(!a||a[1]!==$('lgC').value.trim()){$('lgE').textContent='Utilizador ou código errado.';return}
- U={nome:a[0],area:a[2]};$('login').style.display='none';ir({e:'inicio'})}
-function sair(){U=null;S=null;$('lgU').value='';$('lgC').value='';$('lgE').textContent='';$('login').style.display='flex'}
+ U={nome:a[0],area:a[2]};const k=$('lgU').value.trim().toLowerCase();localStorage.setItem(SESSAO,JSON.stringify({opId:OPID[k]||'',nome:k.charAt(0).toUpperCase()+k.slice(1),via:'codigo',em:new Date().toISOString(),de:'Check-in / Check-out'}));$('login').style.display='none';ir({e:'inicio'})}
+function sair(){localStorage.removeItem(SESSAO);U=null;S=null;$('lgU').value='';$('lgC').value='';$('lgE').textContent='';$('login').style.display='flex'}
 
 function ir(v){V=v;desenhar();$('c').scrollTop=0}
 function topo(t,s,volta){$('top').innerHTML=volta?`<button class="vol" onclick="${volta}">${ic('voltar',24)}</button><div class="t">${t}${s?`<small>${s}</small>`:''}</div>`
@@ -330,6 +331,8 @@ function ecAlertas(){topo();navb('alertas');
  $('c').innerHTML=`<div class="ola">Alertas</div><div class="mudo" style="margin-bottom:12px">O que ficou por resolver.</div>
  <div class="alerta" onclick="ir({e:'cmp',id:1})"><b>14-TC-83</b> · 3 diferenças entre David e Manuel Silva.</div>
  <div class="alerta"><b>AH-58-QZ</b> · recebido pelo Udine sem o check-out do colega.</div>`}
+// entrada única: quem entrou no RYROX ONE já entra aqui
+(function(){const s=lerSessao();if(!s)return;const k=Object.keys(OPID).find(k=>OPID[k]===s.opId)||Object.keys(CONTAS).find(k=>nSessao(k)===nSessao(s.nome));if(!k||!CONTAS[k])return;const a=CONTAS[k];U={nome:a[0],area:a[2]};$('login').style.display='none';ir({e:'inicio'})})();
 </script>
 </body>
 </html>
