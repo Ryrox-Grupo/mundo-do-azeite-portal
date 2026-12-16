@@ -270,7 +270,7 @@ async function abrir(token, opts = {}) {
       const r = await rpc("sst_assinar", { p_token: token, p_assinatura: enviar, p_dispositivo: navigator.userAgent });
       ultimaAssinatura = assinatura;
       if (opts.assinado) { opts.assinado(); return; }
-      estado.replaceChildren(caixa("ok", "Assinado. Obrigado! · Signed. Thank you!", "Assinatura registada em " + quando(r.assinado_em) + ". Abaixo está o documento assinado. · The signed document is shown below."));
+      estado.replaceChildren(caixa("ok", "Assinado. Obrigado! · Signed. Thank you!", "Assinatura registada em " + quando(r.assinado_em) + ". O documento assinado está mostrado acima. · The signed document is shown above."));
       // mostrar o documento assinado: as assinaturas postas nos sítios certos de cada folha
       if (figuras.some(f => f.marcas.length)) {
         document.querySelectorAll("section.passo").forEach(s => { if (s.querySelector("#paginas") === null) s.hidden = true; });
@@ -281,7 +281,7 @@ async function abrir(token, opts = {}) {
           f.cx.append(im);
         }));
       }
-      estado.scrollIntoView({ behavior: "smooth", block: "start" });
+      window.scrollTo({ top: 0, behavior: "smooth" });
     } catch (e) {
       estado.replaceChildren(caixa("aviso", "Não foi enviado · Not sent", "Verifique a internet e tente outra vez. (" + e.message + ")"));
     }
