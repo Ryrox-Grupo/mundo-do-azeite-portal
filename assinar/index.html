@@ -84,6 +84,18 @@ button:focus-visible, .check input:focus-visible { outline: 3px solid var(--acce
       <button type="button" class="primario" id="assinar" disabled>Assinar · Sign</button>
     </div>
   </section>
+  <section class="passo" id="sec-rub" hidden>
+    <h2><span class="n">4</span><span>Rubrica (as suas iniciais)<span class="en">Initials</span></span></h2>
+    <p style="margin:0 0 8px;opacity:.85">Esta rubrica é posta no topo de todas as folhas. · Your initials go at the top of every page.</p>
+    <div class="pad-box" id="padbox2">
+      <canvas id="pad2" aria-label="Rubrica aqui"></canvas>
+      <div class="linha"></div>
+      <div class="dica" id="dica2">Rubrica aqui · Initials here</div>
+    </div>
+    <div class="acoes">
+      <button type="button" id="limpar2">Limpar · Clear</button>
+    </div>
+  </section>
   <div id="estado" role="status" aria-live="polite"></div>
   <p class="rodape">A assinatura fica registada com a data e a hora. · Your signature is saved with the date and time.</p>
 </template>
@@ -136,6 +148,8 @@ async function abrir(token, opts = {}) {
   let doc = null;
   try { if (token.length >= 24) doc = await rpc("sst_documento", { p_token: token }); } catch (e) {}
   if (!doc) { app.replaceChildren(caixa("aviso", "Link inválido · Invalid link", "Peça um novo link à Ryrox. · Please ask Ryrox for a new link.")); return; }
+  const duplo = /^\[R\]\s*/.test(doc.titulo || "");
+  doc.titulo = (doc.titulo || "").replace(/^\[R\]\s*/, "");
   if (!opts.voltar) cabecalho(doc.trabalhador, doc.titulo);
 
   app.replaceChildren(document.getElementById("tpl").content.cloneNode(true));
@@ -149,13 +163,20 @@ async function abrir(token, opts = {}) {
     document.querySelector(".check > span").textContent = doc.confirmacao;
     document.querySelector(".rodape").textContent = "A assinatura fica registada com a data e a hora.";
   }
+  if (duplo) {
+    document.getElementById("sec-rub").hidden = false;
+    const h3 = document.querySelector(".passo:nth-of-type(3) h2 > span:last-child");
+    if (h3) h3.firstChild.textContent = "Assinatura completa (nos locais de assinatura)";
+  }
   const pagDiv = document.getElementById("paginas");
+  const figuras = [];
   (doc.paginas || []).forEach(p => {
     const f = document.createElement("figure"); f.className = "pag";
     const c = document.createElement("figcaption"); c.textContent = p.titulo;
-    const i = document.createElement("img"); i.alt = p.titulo; i.loading = "lazy";
+    const cx = document.createElement("div"); cx.style.position = "relative";
+    const i = document.createElement("img"); i.alt = p.titulo; i.loading = "lazy"; i.style.display = "block"; i.style.width = "100%";
     if (typeof p.img === "string" && p.img.startsWith("data:image/")) i.src = p.img;
-    f.append(c, i); pagDiv.append(f);
+    cx.append(i); f.append(c, cx); pagDiv.append(f); figuras.push({ cx, marcas: p.marcas || [] });
   });
   const estado = document.getElementById("estado");
   if (doc.assinado_em) estado.replaceChildren(caixa("ok", "Já assinado · Already signed", "Assinado em " + quando(doc.assinado_em) + ". Pode assinar de novo para substituir."));
@@ -181,7 +202,32 @@ async function abrir(token, opts = {}) {
   ["pointerup", "pointercancel", "pointerleave"].forEach(ev => canvas.addEventListener(ev, fim));
   document.getElementById("limpar").addEventListener("click", () => { ctx.clearRect(0, 0, canvas.width, canvas.height); tracos = 0; reusar = false; dica.hidden = false; atualizar(); });
   confirmo.addEventListener("change", atualizar);
-  function atualizar() { btn.disabled = !(confirmo.checked && (tracos > 0 || reusar)); }
+  function atualizar() { btn.disabled = !(confirmo.checked && (tracos > 0 || reusar) && (!duplo || pad2.tem())); }
+
+  // segundo quadro: rubrica (só nos documentos com [R])
+  const pad2 = (function () {
+    const cv = document.getElementById("pad2"), cx2 = cv.getContext("2d"), box = document.getElementById("padbox2"), dc = document.getElementById("dica2");
+    let n = 0, des = false, ult = null;
+    function aj() { if (cv.getBoundingClientRect().width === 0) return; const r = cv.getBoundingClientRect(), dpr = window.devicePixelRatio || 1;
+      cv.width = Math.round(r.width * dpr); cv.height = Math.round(r.height * dpr); cx2.setTransform(dpr, 0, 0, dpr, 0, 0);
+      cx2.lineWidth = 2.6; cx2.lineCap = "round"; cx2.lineJoin = "round"; cx2.strokeStyle = "#12306e"; cx2.fillStyle = "#12306e"; n = 0; dc.hidden = false; }
+    function ps(e) { const r = cv.getBoundingClientRect(); return { x: e.clientX - r.left, y: e.clientY - r.top }; }
+    cv.addEventListener("pointerdown", e => { e.preventDefault(); cv.setPointerCapture(e.pointerId); des = true; ult = ps(e); box.classList.add("ativo"); dc.hidden = true;
+      cx2.beginPath(); cx2.arc(ult.x, ult.y, 1.3, 0, Math.PI * 2); cx2.fill(); });
+    cv.addEventListener("pointermove", e => { if (!des) return; e.preventDefault(); const p = ps(e); cx2.beginPath(); cx2.moveTo(ult.x, ult.y); cx2.lineTo(p.x, p.y); cx2.stroke(); ult = p; });
+    function f2() { if (des) { des = false; n++; box.classList.remove("ativo"); atualizar(); } }
+    ["pointerup", "pointercancel", "pointerleave"].forEach(ev => cv.addEventListener(ev, f2));
+    document.getElementById("limpar2").addEventListener("click", () => { cx2.clearRect(0, 0, cv.width, cv.height); n = 0; dc.hidden = false; atualizar(); });
+    function recorte() {
+      const w = cv.width, hh = cv.height, px = cx2.getImageData(0, 0, w, hh).data;
+      let x0 = w, y0 = hh, x1 = 0, y1 = 0;
+      for (let y = 0; y < hh; y++) for (let x = 0; x < w; x++) if (px[(y * w + x) * 4 + 3] > 10) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+      const m = 8; x0 = Math.max(0, x0 - m); y0 = Math.max(0, y0 - m); x1 = Math.min(w, x1 + m); y1 = Math.min(hh, y1 + m);
+      const c = document.createElement("canvas"); c.width = x1 - x0; c.height = y1 - y0;
+      c.getContext("2d").drawImage(cv, x0, y0, c.width, c.height, 0, 0, c.width, c.height); return c;
+    }
+    return { tem: () => n > 0, aj, recorte };
+  })();
 
   if (opts.reusar && ultimaAssinatura) {
     const b = document.createElement("button"); b.type = "button"; b.className = "reusar"; b.textContent = "Usar a mesma assinatura do anterior";
@@ -211,11 +257,31 @@ async function abrir(token, opts = {}) {
     btn.disabled = true; btn.textContent = "A enviar… · Sending…";
     try {
       const assinatura = png();
-      const r = await rpc("sst_assinar", { p_token: token, p_assinatura: assinatura, p_dispositivo: navigator.userAgent });
+      let enviar = assinatura, rubricaUrl = null;
+      if (duplo) {
+        // assinatura em cima, faixa vazia de 200 px, rubrica em baixo (o servidor separa)
+        const ca = await new Promise(res => { const im = new Image(); im.onload = () => res(im); im.src = assinatura; });
+        const cr = pad2.recorte();
+        rubricaUrl = cr.toDataURL("image/png");
+        const j = document.createElement("canvas"); j.width = Math.max(ca.width, cr.width); j.height = ca.height + 200 + cr.height;
+        const jx = j.getContext("2d"); jx.drawImage(ca, 0, 0); jx.drawImage(cr, 0, ca.height + 200);
+        enviar = j.toDataURL("image/png");
+      }
+      const r = await rpc("sst_assinar", { p_token: token, p_assinatura: enviar, p_dispositivo: navigator.userAgent });
       ultimaAssinatura = assinatura;
       if (opts.assinado) { opts.assinado(); return; }
-      estado.replaceChildren(caixa("ok", "Assinado. Obrigado! · Signed. Thank you!", "Assinatura registada em " + quando(r.assinado_em) + ". Já pode fechar esta página. · You can close this page."));
-      estado.scrollIntoView({ behavior: "smooth", block: "center" });
+      estado.replaceChildren(caixa("ok", "Assinado. Obrigado! · Signed. Thank you!", "Assinatura registada em " + quando(r.assinado_em) + ". Abaixo está o documento assinado. · The signed document is shown below."));
+      // mostrar o documento assinado: as assinaturas postas nos sítios certos de cada folha
+      if (figuras.some(f => f.marcas.length)) {
+        document.querySelectorAll("section.passo").forEach(s => { if (s.querySelector("#paginas") === null) s.hidden = true; });
+        document.querySelector("section.passo h2").lastChild.firstChild.textContent = "Documento assinado";
+        figuras.forEach(f => f.marcas.forEach(m => {
+          const im = document.createElement("img"); im.src = (m.k === "rub" && rubricaUrl) ? rubricaUrl : assinatura;
+          im.style.cssText = "position:absolute;object-fit:contain;pointer-events:none;left:" + (100 * m.x) + "%;top:" + (100 * m.y) + "%;width:" + (100 * m.w) + "%;height:" + (100 * m.h) + "%";
+          f.cx.append(im);
+        }));
+      }
+      estado.scrollIntoView({ behavior: "smooth", block: "start" });
     } catch (e) {
       estado.replaceChildren(caixa("aviso", "Não foi enviado · Not sent", "Verifique a internet e tente outra vez. (" + e.message + ")"));
     }
@@ -223,6 +289,7 @@ async function abrir(token, opts = {}) {
   });
   window.addEventListener("resize", () => { if (!tracos && !reusar) ajustar(); });
   ajustar();
+  if (duplo) pad2.aj();
 }
 
 // Painel do responsável: lista de nomes, cada um com o seu estado
