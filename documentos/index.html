@@ -1,0 +1,71 @@
+<!doctype html><html lang="pt"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Documentos da equipa · Ryrox</title><style>
+*{box-sizing:border-box}body{margin:0;background:#eef1f6;font-family:"Segoe UI",Arial,sans-serif;color:#0F1E36;font-size:16px;line-height:1.4}
+main{max-width:560px;margin:0 auto;padding:0 12px 40px}
+header{background:#0F1E36;color:#fff;border-bottom:4px solid #008BD2;padding:14px 16px}header div{max-width:536px;margin:0 auto}h1{font-size:20px;margin:0}header small{opacity:.75}
+.sim{background:#ffeccb;text-align:center;font-weight:700;font-size:13px;padding:6px}
+section{background:#fff;border-radius:10px;padding:14px;margin-top:12px}h2{font-size:17px;margin:0 0 8px;border-left:4px solid #008BD2;padding-left:8px}h2 small,label small,p small{display:block;font-weight:400;color:#66728a;font-size:12.5px}
+label{display:block;font-weight:600;margin-top:10px}input[type=text],input[type=tel],input[type=email]{width:100%;font:inherit;padding:10px;border:1px solid #cfd6e0;border-radius:8px}
+input.falta{background:#fff3d6;border:2px solid #e8a317}
+.tem{display:flex;justify-content:space-between;gap:8px;padding:7px 0;border-bottom:1px solid #edf0f5}.tem b{color:#1d7a35;white-space:nowrap}
+.doc{border:2px dashed #008BD2;border-radius:10px;padding:14px;text-align:center;margin-top:10px}.doc img{max-width:100%;margin-top:8px;border-radius:6px}
+button,.btn{font:inherit;font-weight:700;border:0;border-radius:8px;padding:11px 16px;background:#008BD2;color:#fff;cursor:pointer;display:inline-block}
+.sec{background:#e4e9f1;color:#0F1E36;font-weight:600;padding:6px 12px;font-size:13px}
+.folha{width:100%;border:1px solid #cfd6e0;border-radius:6px;margin-top:8px;display:block}
+canvas{width:100%;height:120px;border:2px solid #e8a317;background:#fffdf6;border-radius:8px;touch-action:none;display:block}canvas.ok{border-color:#1d7a35;background:#fff}
+#falta{color:#b3261e;font-weight:600;margin:8px 0}#enviar{width:100%;font-size:18px;background:#1d7a35}#enviar:disabled{background:#9aa5b8}
+.lista button{display:flex;justify-content:space-between;width:100%;text-align:left;background:#fff;color:#0F1E36;border-bottom:1px solid #edf0f5;border-radius:0;padding:11px 4px;gap:8px}
+.lista span{font-weight:400;font-size:13px;color:#b3261e;text-align:right}[hidden]{display:none!important}
+.cara{width:170px;height:210px;border:3px dashed #008BD2;border-radius:50%;margin:8px auto;background:#f3f6fb;object-fit:cover;display:block}.chk{font-weight:600;display:flex;gap:8px;align-items:center;margin-top:8px}.chk input{width:22px;height:22px}details summary{cursor:pointer;font-weight:700;color:#008BD2;margin-top:6px}h3{font-size:15px}.msg{background:#dcf8c6;border-radius:10px;padding:10px;margin-bottom:10px}.p{border-bottom:1px solid #edf0f5;padding:10px 0}.p b{display:block}.p span{font-size:13px;color:#b3261e}.p span.v{color:#1d7a35}.p button{margin:6px 6px 0 0;padding:8px 12px;font-size:14px}.wa{background:#1d7a35}</style><body><header><div><h1 id="tit">Documentos</h1><small id="sub">a abrir…</small></div></header><main id="app"></main><script>
+const API='https://dxhpsgyysphzaeatafit.supabase.co/rest/v1/rpc/',KEY='sb_publishable_bCbZeDaIvcuvT1gQ_jDV2A_7F8DarY4';
+const PAG=location.origin+location.pathname;
+async function rpc(n,b){const r=await fetch(API+n,{method:'POST',headers:{apikey:KEY,Authorization:'Bearer '+KEY,'Content-Type':'application/json'},body:JSON.stringify(b)});if(!r.ok)throw new Error((await r.json().catch(()=>({}))).message||r.status);return r.json()}
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const Q=new URLSearchParams(location.search),T=Q.get('t');
+function titulo(a,b){$('#tit').textContent=a;$('#sub').textContent=b;scrollTo(0,0)}
+function pad(c){const g=c.getContext('2d');let on=false;c.width=c.clientWidth*2;c.height=c.clientHeight*2;
+const p=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+c.onpointerdown=e=>{on=true;c.setPointerCapture(e.pointerId);g.lineWidth=5;g.lineCap='round';g.strokeStyle='#0b2a8a';g.beginPath();g.moveTo(...p(e))};
+c.onpointermove=e=>{if(!on)return;g.lineTo(...p(e));g.stroke();c.dataset.f=1;c.classList.add('ok')};c.onpointerup=c.onpointercancel=()=>on=false;
+c.nextElementSibling.onclick=()=>{g.clearRect(0,0,c.width,c.height);delete c.dataset.f;c.classList.remove('ok')}}
+const assina=q=>`<label>${q}</label><canvas></canvas><button class="sec" type="button">Apagar · Clear</button>`;
+const doc=d=>d.h||d.i.map(s=>`<img class="folha" src="${s}">`).join('');
+function ler(f){return new Promise((ok,no)=>{const fim=()=>{const r=new FileReader();r.onload=()=>ok(r.result);r.onerror=no;r.readAsDataURL(f)};
+if(!f.type.startsWith('image/')){if(f.size>5e6)return no(new Error('Ficheiro maior que 5 MB'));return fim()}
+const im=new Image();im.onload=()=>{const k=Math.min(1,1500/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);ok(c.toDataURL('image/jpeg',.72))};im.onerror=fim;im.src=URL.createObjectURL(f)})}
+async function inicio(){try{const d=T&&await rpc('doc_abrir',{p_token:T});if(!d)return erro('Ligação inválida · Invalid link');
+if(d.papel==='gerente'&&!Q.get('eu'))painel(d);else ficha(T,d)}catch(e){erro('Sem ligação. Tente outra vez · '+e.message)}}
+function erro(m){titulo('Documentos','');$('#app').innerHTML=`<section><p>${esc(m)}</p><button onclick="location.reload()">Tentar outra vez</button></section>`}
+function ficha(tk,d){const w=d.ficha,ger=d.papel==='gerente',ja=d.assinado,ups=w.up.filter(u=>!d.ups.includes(u));
+titulo(d.nome,ja?'já enviado · pode juntar o que faltava':'só o que falta · only what is missing');
+const opc=u=>u.startsWith('Certificado')?'<p><small><b>Não é obrigatório.</b> Junta-se depois, quando for emitido · Optional</small></p>':'';
+let h=(ger?`<p><button class="sec" onclick="location.search='?t=${tk}'">‹ Equipa</button></p>`:'')+(ja?'<div class="msg"><b>✔ Recebido. Obrigado · Received, thank you.</b></div>':'');
+h+=`<section><h2>Fotografia da cara<small>Face photo, no cap or glasses · para o ponto</small></h2><div class="cara" id="cara"></div><p style="text-align:center"><label class="btn">🤳 Tirar fotografia<input type="file" id="selfie" accept="image/*" capture="user" hidden></label></p></section>`;
+if(!ja)h+=`<section><h2>Dados<small>Fill in the yellow boxes</small></h2>${w.pedir.map(p=>`<label>${p}<input type="text" class="falta" data-n="${esc(p)}" ${p.startsWith('E-mail')?'data-op="1"':''}></label>`).join('')}${w.dados.map(([a,b])=>`<label>${a}<input type="text" data-n="${esc(a)}" value="${esc(b)}"></label>`).join('')}</section>`;
+if(ups.length)h+=`<section><h2>Documentos em falta<small>Take a photo</small></h2>${ups.map(u=>`<div class="doc"><b>${u}</b>${opc(u)}<br><label class="btn">📷 Tirar fotografia<input type="file" data-u="${esc(u)}" accept="image/*,application/pdf" hidden></label><div class="prev"></div></div>`).join('')}</section>`;
+if(!ja)h+=`<section><h2>Documentos para ler e assinar<small>Read and sign</small></h2>${w.docs.map(x=>`<div class="doc" style="text-align:left"><b>${x.t}</b><details><summary>Ler o documento · Read</summary>${doc(x)}</details><label class="chk"><input type="checkbox" data-n="${esc(x.t)}">Li e assino · I have read and I sign</label></div>`).join('')}</section>
+<section><h2>Assinatura<small>${ger?'Manager signature':'Your signature'} · vale para os documentos marcados</small></h2>${assina(ger?'Assinatura do gerente':'A minha assinatura · My signature')}</section>`;
+h+=`<section><div id="falta"></div><button id="enviar">Enviar · Send</button></section>`;
+$('#app').innerHTML=h;$$('canvas').forEach(pad);let foto=null;const novos={};
+$('#selfie').onchange=async e=>{const f=e.target.files[0];if(!f)return;foto=await ler(f);$('#cara').outerHTML=`<img class="cara" id="cara" src="${foto}">`};
+$$('input[data-u]').forEach(x=>x.onchange=async e=>{const f=e.target.files[0];if(!f)return;try{novos[x.dataset.u]=await ler(f)}catch(err){alert(err.message);return}x.closest('.doc').querySelector('.prev').textContent='✔ '+f.name});
+$('#enviar').onclick=async()=>{const m=[],c=$('canvas');
+if(!ja){if(!foto)m.push('fotografia da cara');$$('input.falta:not([data-op])').forEach(x=>{if(!x.value.trim())m.push(x.dataset.n)});$$('input[type=checkbox]').forEach(x=>{if(!x.checked)m.push('marcar: '+x.dataset.n)});if(!c.dataset.f)m.push('assinatura')}
+else if(!foto&&!Object.keys(novos).length)m.push('escolher uma fotografia');
+if(m.length){$('#falta').textContent='Falta · Missing: '+m.join(', ');return}
+const b=$('#enviar');b.disabled=true;b.textContent='A enviar… · Sending…';
+const r={ups:novos,quando:new Date().toISOString(),aparelho:navigator.userAgent};if(foto)r.foto=foto;
+if(!ja){r.assinatura=c.toDataURL('image/png');r.lidos=$$('input[type=checkbox]:checked').map(x=>x.dataset.n);r.campos=Object.fromEntries($$('input[data-n][type=text]').map(x=>[x.dataset.n,x.value.trim()]))}
+try{await rpc('doc_guardar',{p_token:tk,p_resposta:r});const n=await rpc('doc_abrir',{p_token:tk});ficha(tk,n)}catch(e){b.disabled=false;b.textContent='Enviar · Send';$('#falta').textContent='Não foi enviado. Tente outra vez · '+e.message}}}
+function painel(d){titulo('Documentos da equipa','Opúsculos e Epítomes · '+d.nome);
+const trab=d.lista.filter(p=>p.papel==='trabalhador'),prontos=trab.filter(p=>p.assinado&&!p.empresa),eu=d.lista.find(p=>p.papel==='gerente');
+const zap=p=>'https://wa.me/?text='+encodeURIComponent(p.nome+', preenche e assina os teus documentos (tira também a tua fotografia).\nFill in and sign your documents, with your photo:\n'+PAG+'?t='+p.token);
+$('#app').innerHTML=`<section><h2>1. Envia a cada um a sua ligação<small>Send each worker their own link</small></h2>${trab.map(p=>`<div class="p"><b>${esc(p.nome)}</b><span class="${p.assinado?'v':''}">${p.empresa?'✔ assinado pelos dois':p.assinado?'✔ já assinou · falta a tua':'ainda não preencheu'}</span><br><button class="wa" onclick="window.open('${zap(p)}')">Enviar por WhatsApp</button><button class="sec" onclick="navigator.clipboard.writeText('${PAG}?t=${p.token}').then(()=>this.textContent='✔ Copiada')">Copiar ligação</button></div>`).join('')}</section>
+<section><h2>2. Os teus dados e documentos<small>Your own data</small></h2><p><span>${eu.assinado?'✔ enviado':'por preencher'}</span></p><button onclick="location.search='?t=${T}&eu=1'">Abrir a minha ficha</button></section>
+<section><h2>3. Assinar pela empresa<small>Sign for the company · ${trab.filter(p=>p.assinado).length} de ${trab.length} já assinaram</small></h2>${prontos.length?prontos.map(p=>`<div class="doc" style="text-align:left"><b>${esc(p.nome)}</b><details data-t="${p.token}"><summary>Ver os documentos</summary><div></div></details><label class="chk"><input type="checkbox" checked value="${p.token}">Assino pela empresa</label></div>`).join('')+assina('A minha assinatura, pela empresa')+'<div id="falta"></div><p><button id="todos">Assinar todos · Sign all</button></p>':'<p>Ainda não há nada para assinar. Aparece aqui quando os trabalhadores assinarem.</p>'}<p><button class="sec" onclick="location.reload()">Atualizar</button></p></section>`;
+$$('canvas').forEach(pad);
+$$('details[data-t]').forEach(x=>x.ontoggle=async()=>{const div=x.querySelector('div');if(!x.open||div.innerHTML)return;div.textContent='A abrir…';const n=await rpc('doc_abrir',{p_token:x.dataset.t});div.innerHTML=n.ficha.docs.map(y=>`<h3>${y.t}</h3>`+doc(y)).join('')});
+if(prontos.length)$('#todos').onclick=async()=>{const s=$$('input[type=checkbox]:checked').map(x=>x.value),c=$('canvas');if(!s.length||!c.dataset.f){$('#falta').textContent=s.length?'Falta a assinatura':'Marca pelo menos um';return}
+$('#todos').disabled=true;try{await rpc('doc_empresa',{p_token:T,p_tokens:s,p_assinatura:c.toDataURL('image/png')});inicio()}catch(e){$('#todos').disabled=false;$('#falta').textContent='Não foi enviado. Tente outra vez · '+e.message}}}
+inicio();
+</script></body></html>
